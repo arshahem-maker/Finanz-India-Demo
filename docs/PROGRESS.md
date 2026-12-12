@@ -1,21 +1,21 @@
 # Progress log
 
 Repo: https://github.com/arshahem-maker/Finanz-India-Demo
-Production URL: not deployed yet (Phase 1).
+Production URL: https://finanz-india-demo.vercel.app (placeholder page; health at /api/health)
 
-| Phase                                            | Status                | Branch / PR        |
-| ------------------------------------------------ | --------------------- | ------------------ |
-| 0 · Preflight and scaffold                       | Done, merged (#1)     | `phase-0-scaffold` |
-| 1 · Backend foundation                           | In progress (PR next) | `phase-1-backend`  |
-| 2 · Design system and shell                      | Not started           |                    |
-| 3 · Onboarding, Home, store and sync             | Not started           |                    |
-| 4 · Lesson engine and showcase lesson            | Not started           |                    |
-| 5 · Offer, handoff, partner sim, postback, done  | Not started           |                    |
-| 6 · All content, Tools, Ask, Profile and Privacy | Not started           |                    |
-| 7 · Finanz Engine India console                  | Not started           |                    |
-| 8 · Polish                                       | Not started           |                    |
-| 9 · Hardening and handover                       | Not started           |                    |
-| 10 · Bonus (optional)                            | Not started           |                    |
+| Phase                                            | Status            | Branch / PR        |
+| ------------------------------------------------ | ----------------- | ------------------ |
+| 0 · Preflight and scaffold                       | Done, merged (#1) | `phase-0-scaffold` |
+| 1 · Backend foundation                           | Done, merged (#2) | `phase-1-backend`  |
+| 2 · Design system and shell                      | Not started       |                    |
+| 3 · Onboarding, Home, store and sync             | Not started       |                    |
+| 4 · Lesson engine and showcase lesson            | Not started       |                    |
+| 5 · Offer, handoff, partner sim, postback, done  | Not started       |                    |
+| 6 · All content, Tools, Ask, Profile and Privacy | Not started       |                    |
+| 7 · Finanz Engine India console                  | Not started       |                    |
+| 8 · Polish                                       | Not started       |                    |
+| 9 · Hardening and handover                       | Not started       |                    |
+| 10 · Bonus (optional)                            | Not started       |                    |
 
 ## Phase 0 · Preflight and scaffold
 
@@ -63,4 +63,4 @@ Gate results (local and live):
 - Live RLS script: anonymous sign-in works, the signup trigger creates the rows with 5 hearts, a user cannot read another user's profile, clients cannot read `events`, and anon reads the 3 partners. All 8 checks pass.
 - Advisors (security): no ERROR. Accepted WARN/INFO items are listed in ADR-014.
 
-Still to do in this phase: the production deploy and the public access check (`curl -sI`), then the Playwright prod smoke test.
+Production checks passed: `curl -sI` returns HTTP/2 200 with no login redirect; `/api/health` returns db up in cloud mode; `/api/cron/keepalive` returns 401 without the bearer token and 200 with it; a browser visiting production gets an anonymous Supabase session, and its profile and stats rows exist (5 hearts). The test user was removed afterwards.
