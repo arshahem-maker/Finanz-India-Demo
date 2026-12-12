@@ -19,15 +19,10 @@ export const salaryDaySplit: Lesson = {
       body: "A common starter split for a first job has four buckets: needs (rent, food, travel, bills), family support, saving and investing, and wants. The percentages are a starting point, not a rule. Adjust them to your rent and city.",
     },
     {
-      type: "checklist",
-      id: "split-buckets",
-      title: "YOUR FOUR BUCKETS",
-      items: [
-        { id: "needs", label: "Needs: rent, food, travel, bills" },
-        { id: "family", label: "Family support, if you have it" },
-        { id: "invest", label: "Saving and investing: first, not last" },
-        { id: "wants", label: "Wants: the rest, within a limit you set" },
-      ],
+      type: "splitter",
+      title: "SPLIT YOUR PAY",
+      body: "Start from the India starter split, then move the buckets to fit your rent and city. They always add up to 100%.",
+      footnote: "Illustration only. The percentages are a starting point, not a rule.",
     },
     {
       type: "poll",

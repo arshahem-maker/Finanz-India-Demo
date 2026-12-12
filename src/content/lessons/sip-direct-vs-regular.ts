@@ -26,9 +26,11 @@ export const sipDirectVsRegular: Lesson = {
       glossary: "Direct plan",
     },
     {
-      type: "concept",
-      title: "COMPARE IT YOURSELF",
-      body: "Illustration only, not a prediction. Use the SIP slider in the habit lesson, then compare the same amount and years at a higher yearly cost and a lower one. The gap grows with time.",
+      type: "slider",
+      kind: "expense",
+      title: "SEE THE GAP GROW",
+      body: "Same amount, same growth before costs. Only the yearly fee changes. Move the years and watch the gap.",
+      footnote: "Illustration using an assumed constant growth. Real returns vary and can be negative. Not a prediction.",
     },
     {
       type: "quiz",

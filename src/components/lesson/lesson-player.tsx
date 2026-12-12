@@ -1,5 +1,6 @@
 "use client";
 
+import { CtcCard, EmergencyCard, ExpenseCard, PayoffCard, SplitterCard } from "@/components/lesson/illustration-cards";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -300,7 +301,25 @@ function CardView({
           }
         >
           <p className="text-ink-500">{card.body}</p>
-          <SipSlider footnote={card.footnote} />
+          {card.kind === "sip" && <SipSlider footnote={card.footnote} />}
+          {card.kind === "expense" && <ExpenseCard footnote={card.footnote} />}
+          {card.kind === "payoff" && <PayoffCard footnote={card.footnote} />}
+          {card.kind === "ctc" && <CtcCard footnote={card.footnote} />}
+          {card.kind === "emergency" && <EmergencyCard footnote={card.footnote} />}
+        </Stage>
+      );
+    case "splitter":
+      return (
+        <Stage
+          title={card.title}
+          action={
+            <LimeButton full onClick={onContinue}>
+              Continue
+            </LimeButton>
+          }
+        >
+          <p className="text-ink-500">{card.body}</p>
+          <SplitterCard footnote={card.footnote} />
         </Stage>
       );
     case "quiz":

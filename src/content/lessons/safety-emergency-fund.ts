@@ -29,6 +29,13 @@ export const safetyEmergencyFund: Lesson = {
       body: "Illustration only. If essentials cost ₹30,000 a month, three months is ₹90,000 and six months is ₹1,80,000. Start with the first target, then build towards the second.",
     },
     {
+      type: "slider",
+      kind: "emergency",
+      title: "HOW MANY MONTHS?",
+      body: "Set your essentials and your savings. See how many months you are covered.",
+      footnote: "Illustration only. Aim for three to six months, more if your income is irregular.",
+    },
+    {
       type: "quiz",
       id: "q-emergency-first",
       title: "WHICH FIRST?",
