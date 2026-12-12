@@ -141,7 +141,7 @@ test.describe('Partner journey', () => {
     await next.click();
     await page.waitForURL(`**/done/${ref}`);
 
-    await expect(page.getByRole('heading', { name: 'Account Activated' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Demo account activated' })).toBeVisible();
     for (const label of [
       'Lead created',
       'Handed off to partner',

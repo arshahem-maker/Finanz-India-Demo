@@ -702,7 +702,11 @@ function Results({
       <h1 className="font-display relative text-5xl text-lime-500 uppercase">Your results</h1>
       <p className="relative text-white/75">{lesson.title}</p>
       <div className="relative flex flex-wrap justify-center gap-3">
-        <StatPill dark icon="🎯" value={`${accuracy}%`} label="correct answers" />
+        {lesson.cards.some((c) => c.type === "quiz") ? (
+          <StatPill dark icon="🎯" value={`${accuracy}%`} label="correct answers" />
+        ) : (
+          <StatPill dark icon="✅" value="Done" label="lesson finished" />
+        )}
         <StatPill dark icon="🥝" value={`+${kiwis}`} label="kiwis earned" />
       </div>
       <div className="relative w-full pt-4">
