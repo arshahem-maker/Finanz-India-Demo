@@ -82,7 +82,7 @@ function OfferContent({ offerId }: { offerId: string }) {
               {offer.product}
             </h2>
             <p className="text-sm text-forest-600">
-              Recommended based on your Finanz profile.
+              Suggested from the answers you gave. Not a recommendation of any product.
             </p>
           </div>
 

@@ -212,7 +212,7 @@ export default function PartnerKYCPage({
                 </div>
                 <div className="max-h-32 overflow-y-auto text-xs text-forest-600">
                   <p className="mb-2">
-                    1. I authorize {partnerName} to open a brokerage account in my name.
+                    1. I authorize {partnerName} to open an investing account in my name.
                   </p>
                   <p className="mb-2">
                     2. I consent to receiving communications via email and SMS.
