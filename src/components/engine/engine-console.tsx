@@ -294,12 +294,12 @@ export function EngineConsole() {
                 </label>
                 <ul className="list-disc space-y-1 pl-5 text-white/80">
                   <li>
-                    Investing CPA ₹800 is assumed. Public broker affiliate payouts have been seen
-                    around ₹760 per lead, and account-opening incentives up to ₹1,200.
+                    Investing CPA ₹800 is a demo assumption, not a market rate. Finanz would set it
+                    from its own partner contracts.
                   </li>
                   <li>
-                    Card CPA ₹1,100 is assumed. Public affiliate payouts have been seen at about
-                    ₹440 to ₹2,000 per approved card.
+                    Card CPA ₹1,100 is a demo assumption, not a market rate. The real figure comes
+                    from the partner contract.
                   </li>
                   <li>
                     In production Finanz would onboard as an exchange-approved Authorised Person, or
