@@ -49,6 +49,21 @@ export function EngineConsole() {
   const [includeCohort, setIncludeCohort] = useState(true);
   const [cpa, setCpa] = useState<Record<string, number>>({});
   const [fx, setFx] = useState(DEFAULT_FX_INR_PER_EUR);
+  const [fxSource, setFxSource] = useState<string>("assumed rate, live rate not loaded");
+  useEffect(() => {
+    let active = true;
+    fetch("/api/fx")
+      .then((res) => (res.ok ? (res.json() as Promise<{ inrPerEur: number; date: string }>) : null))
+      .then((rate) => {
+        if (!active || !rate) return;
+        setFx(rate.inrPerEur);
+        setFxSource(`ECB reference rate, ${rate.date}`);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
   const [showAssumptions, setShowAssumptions] = useState(false);
 
   // Cloud: poll the aggregates while the tab is visible.
@@ -154,7 +169,7 @@ export function EngineConsole() {
             <Kpi
               label="Est. partner revenue"
               value={formatINR(revenueInr)}
-              sub={`≈ €${inrToEur(revenueInr, fx).toLocaleString("en-IN")} at ₹${fx} to €1 (assumed)`}
+              sub={`≈ €${inrToEur(revenueInr, fx).toLocaleString("en-IN")} at ₹${fx.toFixed(2)} to €1 (${fxSource})`}
             />
             <Kpi label="Ready for investing (≥80%)" value={maskCount(merged.ready_for_investing)} />
           </section>
