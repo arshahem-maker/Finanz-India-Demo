@@ -55,3 +55,6 @@ lighthouse-*.json
 
 # local Claude Code settings
 .claude/settings.local.json
+
+# Playwright MCP working files
+.playwright-mcp/
