@@ -202,3 +202,12 @@ Phase 6 leftovers (branch `feat/ask-gemini`):
 - Badges: five, derived from progress, streak and the saved split (pure, tested).
 - Not done: the kiwi shop (a cut line in §17, so it waits). The profile cloud route is written but not yet verified against the database; sign-up was rate-limited again at the time.
 
+Phase 7 · Finanz Engine console (branch `feat/engine-console`):
+
+- `/engine` is live: KPI tiles (learners, lessons, accuracy, qualified, opened, activated, est. partner revenue in ₹ and €), the funnel with step conversions, audience breakdowns, the leads table (reference codes only, IST times), and an assumptions drawer with editable CPA and FX.
+- The synthetic cohort is seeded and deterministic (2,000 learners, the spec's stage shares and funnel rates). A toggle includes or removes it.
+- Cloud: `GET /api/engine/overview` calls `engine_overview(30)` and was checked against the database. Local demo mode builds the same shape from the leads on this device, so a journey lead shows up in the table at once.
+- The console polls every five seconds while the tab is visible. A failed poll says so, and the cohort still shows.
+- The Phase 5 acceptance item ("`/engine` renders live data") is now met.
+- Not yet done: a separate `e2e/engine.spec.ts` (the console tests are in `journey.spec.ts`), and the console's daily chart.
+
