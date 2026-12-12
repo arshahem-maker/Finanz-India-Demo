@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // E2E tests
     "e2e/**",
+    // Promo film: its own package, linted by Remotion tooling
+    "video/**",
   ]),
 ]);
 

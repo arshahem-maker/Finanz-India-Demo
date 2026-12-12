@@ -294,3 +294,10 @@ Not done, and why:
 - Fresh re-review: round 5 found wording and consent-display issues. The wording is fixed. The consent behaviour is a product decision: the spec lets a learner continue with nothing shared, but the engine shows "Consent ✗" on leads that were handed off. Needs a decision.
 - Engine raw enums (`first_job`, `25k_50k`) on the console are not yet mapped to labels.
 - Locked offer: "Compare offer" stays disabled until the learning path is complete, so equal weight applies only once the offer unlocks.
+
+## Final build-out (after review round 8)
+
+- Done: Ask refuses fund picks and returns; the euro figure uses the live ECB rate (#55); Finanz AI runs on retrieval with no key (ADR-035); the consent tick, IST times and unsourced figures were fixed (#52, #57); the facts register was checked against SEBI, NSE and AMFI and one fact corrected (#58).
+- Done: migration 0005 applied to the live project after approval; kiwi shop with saffron and teal themes and gold and leaf frames; the engine's leads-per-day chart; the render-once fix found in CI (#59, ADR-036).
+- Done: promo film, 39 seconds, in `video/` and rendered to `exports/deck/promo.mp4` (ADR-037).
+- Not done, by decision: a keyless generated Finanz AI (Gemini needs a key; ADR-035); the optional extras in the spec's cut lines.

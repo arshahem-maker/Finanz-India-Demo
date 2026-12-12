@@ -1,0 +1,21 @@
+{
+  "name": "finanz-promo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "30-45 second promo film for the Finanz India demo. Separate from the Next.js app.",
+  "scripts": {
+    "copy-assets": "node scripts/copy-assets.mjs",
+    "studio": "npm run copy-assets && remotion studio src/index.ts",
+    "render": "npm run copy-assets && remotion render src/index.ts Promo ../exports/deck/promo.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.290",
+    "remotion": "4.0.290",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}

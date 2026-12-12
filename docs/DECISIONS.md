@@ -212,3 +212,10 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - Cloud routes: `GET /api/shop` (balance and owned items), `POST /api/shop/buy` (ownership row first, then a conditional kiwi spend; the ownership row is removed if the spend fails). `POST /api/shop/streak-freeze` is unchanged.
 - Local mode: the same rules run on the device.
 - Cosmetic only: themes change the lime accent tokens. Frames add a ring to the profile heading. Nothing here can buy anything financial.
+
+## ADR-037 · Promo film as a separate Remotion package (Phase 10)
+
+- Decision: the 39-second promo film lives in `video/`, with its own `package.json`, lockfile and dependencies. The root `tsconfig.json`, the ESLint config and the Next build all exclude it. It renders to `exports/deck/promo.mp4`, which is git-ignored, from the deck-kit PNGs and the QR code.
+- Why: MASTER_PROMPT Phase 10 requires it to stay out of the app build. Remotion's dependencies are large and need headless Chromium.
+- Content: every on-screen claim comes from the product or the facts register. The end card says the demo partners are fictional and education is the only purpose.
+- Rendering: `npm run render` inside `video/`. Renders need no ffmpeg install, because Remotion ships its own build.
