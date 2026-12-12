@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Passion_One } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
@@ -34,7 +35,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${passionOne.variable} ${inter.variable} h-full`}>
       <body className="min-h-full">
         <AnonSessionBoot />
-        <PresenterShell>{children}</PresenterShell>
+        {/* Suspense lets the presenter read the URL during prerender of dynamic routes (lesson player). */}
+        <Suspense fallback={null}>
+          <PresenterShell>{children}</PresenterShell>
+        </Suspense>
         <Toaster position="top-center" />
       </body>
     </html>

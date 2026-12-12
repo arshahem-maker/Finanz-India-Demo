@@ -9,9 +9,11 @@ import { LimeButton } from "@/components/brand/lime-button";
 import { SectionTag } from "@/components/brand/section-tag";
 import { Glass } from "@/components/brand/glass";
 import { Spotlight } from "@/components/illustrations";
+import { LESSONS, PATH_LESSONS } from "@/content/lessons";
 import { PATH_TITLES, pathFor } from "@/content/personalization";
 import { daysUntilPayday, greetingForIst } from "@/lib/ist";
 import { readinessScore } from "@/lib/readiness";
+import { MAX_SIP_LESSONS as SIP_TOTAL } from "@/content/lessons";
 import { flushSync } from "@/lib/store/sync";
 import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
@@ -31,6 +33,7 @@ export function HomeScreen() {
   const answers = useAppStore((s) => s.answers);
   const kiwis = useAppStore((s) => s.kiwis);
   const hearts = useAppStore((s) => s.hearts);
+  const progress = useAppStore((s) => s.progress);
 
   // Returning users only. First-time visitors start at onboarding.
   useEffect(() => {
@@ -48,6 +51,26 @@ export function HomeScreen() {
 
   const name = answers.name ?? "friend";
   const path = pathFor(answers);
+
+  // SIP path progress. The spec's path has five lessons, so the meter stays low until Phase 6 adds the rest.
+  const sipIds = PATH_LESSONS["sip-path"];
+  const completedSip = sipIds.filter((id) => progress[id]?.completed);
+  const sipDone = completedSip.length;
+  const nextSipLessonId =
+    sipIds.find((id) => !progress[id]?.completed && LESSONS[id]) ?? "sip-habit-not-hype";
+  const quizAccuracy =
+    completedSip.length === 0
+      ? 0
+      : completedSip.reduce((sum, id) => sum + (progress[id]?.bestScore ?? 0), 0) /
+        completedSip.length /
+        100;
+  const readiness = readinessScore({
+    sipLessonsDone: sipDone,
+    sipLessonsTotal: SIP_TOTAL,
+    checklistConfirmed: 0,
+    checklistTotal: 4,
+    quizAccuracy,
+  });
 
   return (
     <div className="space-y-6 px-4 pt-2 pb-6">
@@ -76,29 +99,44 @@ export function HomeScreen() {
         ))}
       </section>
 
-      <JourneyCard pathTitle={PATH_TITLES[path]} />
+      <JourneyCard
+        pathTitle={PATH_TITLES[path]}
+        done={sipDone}
+        total={SIP_TOTAL}
+        nextLessonId={nextSipLessonId}
+      />
 
       <div className="space-y-4">
         <PaydayCard payday={answers.payday} />
-        <ReadinessCard />
+        <ReadinessCard score={readiness} />
         <MythCard />
       </div>
     </div>
   );
 }
 
-function JourneyCard({ pathTitle }: { pathTitle: string }) {
+function JourneyCard({
+  pathTitle,
+  done,
+  total,
+  nextLessonId,
+}: {
+  pathTitle: string;
+  done: number;
+  total: number;
+  nextLessonId: string;
+}) {
   return (
     <Glass className="bg-forest-700 relative overflow-hidden p-6">
       <Spotlight size={96} className="absolute -top-2 -right-2 opacity-90" />
       <p className="text-xs font-semibold tracking-widest text-lime-300 uppercase">
         Your personal journey
       </p>
-      <h2 className="font-display mt-2 max-w-[13rem] text-3xl leading-[0.95] uppercase">
-        {pathTitle}
-      </h2>
-      <p className="mt-2 text-sm text-white/75">0 of 5 lessons</p>
-      <Link href="/lesson/sip-habit-not-hype" className="mt-5 inline-flex">
+      <h2 className="font-display mt-2 max-w-52 text-3xl leading-[0.95] uppercase">{pathTitle}</h2>
+      <p className="mt-2 text-sm text-white/75">
+        {done} of {total} lessons
+      </p>
+      <Link href={`/lesson/${nextLessonId}`} className="mt-5 inline-flex">
         <LimeButton>Continue · 4 min</LimeButton>
       </Link>
     </Glass>
@@ -158,15 +196,7 @@ function PaydayCard({ payday }: { payday?: number }) {
   );
 }
 
-function ReadinessCard() {
-  // Lesson progress arrives in Phase 4. Until then the meter reads the empty state honestly.
-  const score = readinessScore({
-    sipLessonsDone: 0,
-    sipLessonsTotal: 5,
-    checklistConfirmed: 0,
-    checklistTotal: 4,
-    quizAccuracy: 0,
-  });
+function ReadinessCard({ score }: { score: number }) {
   return (
     <SmartCard title="First-SIP readiness">
       <div className="flex items-center gap-4">
