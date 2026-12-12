@@ -301,3 +301,27 @@ test.describe('Finanz AI', () => {
     await expect(page.getByText("I don't have a lesson on that yet.")).toBeVisible();
   });
 });
+
+test.describe('Interactive lesson cards', () => {
+  async function advanceTo(page: Page, title: string) {
+    for (let i = 0; i < 8; i++) {
+      if (await page.getByText(title, { exact: true }).isVisible()) return;
+      await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    }
+    throw new Error(`card "${title}" not reached`);
+  }
+
+  test('the fee-drag card shows the gap between two yearly costs', async ({ page }) => {
+    await page.goto('/lesson/sip-direct-vs-regular');
+    await advanceTo(page, 'SEE THE GAP GROW');
+    await expect(page.getByText(/The gap after \d+ years/)).toBeVisible();
+    await expect(page.getByText(/Not a prediction/).first()).toBeVisible();
+  });
+
+  test('the payoff card explains the minimum-due trap with a payment slider', async ({ page }) => {
+    await page.goto('/lesson/credit-full-vs-minimum');
+    await advanceTo(page, 'THE LONG TAIL');
+    await expect(page.getByLabel('Monthly payment')).toBeVisible();
+    await expect(page.getByText(/cleared in|never falls/)).toBeVisible();
+  });
+});

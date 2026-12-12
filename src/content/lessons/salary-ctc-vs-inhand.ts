@@ -58,6 +58,13 @@ export const salaryCtcVsInhand: Lesson = {
       ],
     },
     {
+      type: "slider",
+      kind: "ctc",
+      title: "CTC TO MONTHLY PAY",
+      body: "Move the CTC and see how much of it is paid to you each month.",
+      footnote: "Illustration only. Your offer letter and payslip show the real split.",
+    },
+    {
       type: "concept",
       title: "BUDGET FROM IN-HAND",
       body: "Build your budget from the in-hand figure, not from CTC. Ask HR for a sample payslip before you sign, and ask which parts of the package are paid monthly.",

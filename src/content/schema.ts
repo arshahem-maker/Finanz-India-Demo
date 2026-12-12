@@ -30,7 +30,14 @@ export const cardSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("slider"),
-    kind: z.literal("sip"),
+    // sip: monthly habit · expense: yearly fee drag · payoff: card balance · ctc: pay breakdown · emergency: months covered
+    kind: z.enum(["sip", "expense", "payoff", "ctc", "emergency"]),
+    title: z.string().min(1).max(60),
+    body: z.string().min(1).max(240),
+    footnote: z.string().min(1).max(240),
+  }),
+  z.object({
+    type: z.literal("splitter"),
     title: z.string().min(1).max(60),
     body: z.string().min(1).max(240),
     footnote: z.string().min(1).max(240),

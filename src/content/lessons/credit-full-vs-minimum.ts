@@ -19,9 +19,11 @@ export const creditFullVsMinimum: Lesson = {
       glossary: "Minimum amount due",
     },
     {
-      type: "concept",
-      title: "ILLUSTRATION: THE LONG TAIL",
-      body: "Illustration only, not a prediction. A balance of ₹10,000 that is paid down slowly, with interest added each month, can take a long time to clear and cost a lot more than the original purchase. Check the interest rate on your statement.",
+      type: "slider",
+      kind: "payoff",
+      title: "THE LONG TAIL",
+      body: "Move the monthly payment and watch how long a ₹10,000 balance takes to clear.",
+      footnote: "Illustration only, not a prediction. Check the interest rate on your own statement.",
     },
     {
       type: "quiz",
