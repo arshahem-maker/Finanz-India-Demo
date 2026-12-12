@@ -3,19 +3,19 @@
 Repo: https://github.com/arshahem-maker/Finanz-India-Demo
 Production URL: https://finanz-india-demo.vercel.app (placeholder page; health at /api/health)
 
-| Phase                                            | Status            | Branch / PR             |
-| ------------------------------------------------ | ----------------- | ----------------------- |
-| 0 · Preflight and scaffold                       | Done, merged (#1) | `phase-0-scaffold`      |
-| 1 · Backend foundation                           | Done, merged (#2) | `phase-1-backend`       |
-| 2 · Design system and shell                      | In progress (PR)  | `phase-2-design-system` |
-| 3 · Onboarding, Home, store and sync             | Not started       |                         |
-| 4 · Lesson engine and showcase lesson            | Not started       |                         |
-| 5 · Offer, handoff, partner sim, postback, done  | Not started       |                         |
-| 6 · All content, Tools, Ask, Profile and Privacy | Not started       |                         |
-| 7 · Finanz Engine India console                  | Not started       |                         |
-| 8 · Polish                                       | Not started       |                         |
-| 9 · Hardening and handover                       | Not started       |                         |
-| 10 · Bonus (optional)                            | Not started       |                         |
+| Phase                                            | Status                | Branch / PR               |
+| ------------------------------------------------ | --------------------- | ------------------------- |
+| 0 · Preflight and scaffold                       | Done, merged (#1)     | `phase-0-scaffold`        |
+| 1 · Backend foundation                           | Done, merged (#2)     | `phase-1-backend`         |
+| 2 · Design system and shell                      | Done, merged (#4)     | `phase-2-design-system`   |
+| 3 · Onboarding, Home, store and sync             | Done, merged (#5, #6) | `phase-3-onboarding-home` |
+| 4 · Lesson engine and showcase lesson            | Not started           |                           |
+| 5 · Offer, handoff, partner sim, postback, done  | Not started           |                           |
+| 6 · All content, Tools, Ask, Profile and Privacy | Not started           |                           |
+| 7 · Finanz Engine India console                  | Not started           |                           |
+| 8 · Polish                                       | Not started           |                           |
+| 9 · Hardening and handover                       | Not started           |                           |
+| 10 · Bonus (optional)                            | Not started           |                           |
 
 ## Phase 0 · Preflight and scaffold
 
@@ -109,3 +109,10 @@ Known gaps:
 - Lesson routes (`/lesson/...`) and the payday splitter (`/tools`) are Phase 4 and Phase 6. The plan reveal and the journey card link there, so those links are dead until then.
 - Readiness reads zero until lesson progress exists (Phase 4).
 - Cloud sync is verified against production after merge (see the follow-up notes).
+
+Cloud verification (production, after merge):
+
+- A fresh browser onboarded in 3.7 s, from the welcome screen to Home (budget is 20 s).
+- The browser still held a session for a user removed earlier. The 401 triggered the recovery from ADR-019, and the queue drained with cloud mode and 20 welcome kiwis.
+- The database row matches the answers: first job, first SIP, ₹25k–50k, adult, onboarded, 20 kiwis, 5 hearts.
+- Phase 3 is complete.
