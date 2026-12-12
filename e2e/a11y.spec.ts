@@ -57,6 +57,9 @@ for (const path of SCREENS) {
   test(`no serious or critical accessibility issues on ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('main, h1').first()).toBeVisible();
+    // Scan only after the app has hydrated. Before that, controls such as a locked offer's button are
+    // disabled, and a disabled button is faded, which axe reads as low contrast.
+    await page.waitForLoadState('networkidle');
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     const blocking = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     expect(
