@@ -63,7 +63,7 @@ export const sipHabitNotHype: Lesson = {
     {
       type: "concept",
       title: "THE REAL ENEMY: STOPPING",
-      body: "In March 2026, about as many SIPs in India ended as started, by press reports of AMFI data. The habit is the skill.",
+      body: "In the year to March 2026, about 7.2 crore SIPs started and about 6.8 crore ended. The habit is the skill.",
       sourceId: "F-05",
     },
     {

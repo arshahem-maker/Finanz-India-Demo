@@ -22,7 +22,7 @@ export const sipWhenMarketsDip: Lesson = {
       type: "mythfact",
       title: "STOPPING IS THE REAL RISK",
       myth: "Stopping during a fall protects my money.",
-      fact: "In March 2026, about as many SIPs in India ended as started (press reports of AMFI data). Stopping locks in the fall.",
+      fact: "In the year to March 2026, about 6.8 crore SIPs ended in India, against 7.2 crore started. Stopping locks in the fall.",
       sourceId: "F-05",
     },
     {
