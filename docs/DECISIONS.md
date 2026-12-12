@@ -187,3 +187,18 @@ Findings:
 - Decision: the kiwi shop (frames, themes, streak freeze for 100 kiwis) is not built. It is the third cut line in MASTER_PROMPT §17.
 - Why: it is cosmetic, it does not affect the 7-step journey, consent, disclosures, presenter mode or the lead maths, and the time-box after Phase 5 put it after the required items.
 - Consequence: kiwis are still earned and shown, but cannot be spent. Profile does not show a shop. The starting streak freeze and the streak rule still work.
+
+## ADR-035 · Finanz AI without a paid or keyed model (Gemini workaround)
+
+Context. `/api/ask` answers from retrieval first (MiniSearch over the lessons and glossary, free, no key, no data leaves the server). The optional Gemini layer replaces that answer only when `GEMINI_API_KEY` and `GEMINI_MODEL` are set, the learner is signed in and under the daily limit, and the reply passes the compliance check. The project has no key, so the Gemini layer is inert. The spec's own cut line (§17) names this exact case: "Gemini (keep retrieval)".
+
+Options considered, all free:
+
+1. **Keep retrieval only (chosen, live now).** Zero cost, zero keys, works offline in the demo, and every answer is a lesson passage. Trade-off: answers quote lessons rather than rephrasing them. Fund and return picks are refused by pattern (PR #54).
+2. **Free-tier Gemini key from Google AI Studio.** Free with a Google account, no card. This is a key, so it needs the owner to create one and set `GEMINI_API_KEY` and `GEMINI_MODEL` on Vercel. The code path is already written and tested with a stubbed network. Recommended if the owner wants generated wording.
+3. **In-browser model (WebLLM or similar).** No key and no server cost, and it runs on the device. But it downloads a model of several hundred megabytes, needs WebGPU (missing on many phones and in headless browsers), and needs CSP changes for workers and model hosts. It cannot be verified in this environment, so it was not built.
+4. **A hosted free model from another provider.** Still a key, so it has the same set-up cost as option 2 and adds a second vendor.
+
+Decision. Ship option 1 now. Option 2 is a one-minute change for the owner and needs no code. Option 3 is logged as the next step if a fully keyless generated answer is wanted.
+
+Consequence. Finanz AI works for every learner with no key. The answers are retrieval answers, and `/ask` says so through its disclaimer. The Gemini path stays dormant with its tests.
