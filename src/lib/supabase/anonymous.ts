@@ -4,6 +4,8 @@ import { createSupabaseBrowserClient } from "./browser";
 
 let inflight: Promise<User | null> | null = null;
 
+const SIGN_IN_RETRY_DELAYS_MS = [2000, 4000, 8000] as const;
+
 /**
  * Returns the visitor's anonymous user, signing in anonymously when there is no session yet.
  * Single-flight: React strict mode runs effects twice, and two parallel calls must not create
@@ -15,9 +17,15 @@ export function ensureAnonymousSession(): Promise<User | null> {
     const { data: existing } = await supabase.auth.getSession();
     if (existing.session) return existing.session.user;
 
-    const { data, error } = await supabase.auth.signInAnonymously();
-    if (error) throw error;
-    return data.user;
+    // Supabase rate-limits anonymous sign-ups per IP (429). Back off and retry a few times
+    // before giving up, so a shared network does not fail the journey on the first try.
+    for (let attempt = 0; ; attempt++) {
+      const { data, error } = await supabase.auth.signInAnonymously();
+      if (!error) return data.user;
+      const rateLimited = error.status === 429;
+      if (!rateLimited || attempt >= SIGN_IN_RETRY_DELAYS_MS.length) throw error;
+      await new Promise((resolve) => setTimeout(resolve, SIGN_IN_RETRY_DELAYS_MS[attempt]));
+    }
   })();
   return inflight;
 }
