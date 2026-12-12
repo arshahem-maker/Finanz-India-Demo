@@ -189,7 +189,12 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({
-    stats: { kiwis: stats.kiwis + reward.kiwis, hearts: heart.hearts, xp: stats.xp + reward.xp },
+    stats: {
+      kiwis: stats.kiwis + reward.kiwis,
+      hearts: heart.hearts,
+      xp: stats.xp + reward.xp,
+      streak: { count: streak.count, best: streak.best, freezes: streak.freezes, lastActiveDay: streak.lastActiveDay },
+    },
     progress: { lessonId: lesson.id, bestScore, completed: true },
     awarded: reward,
     accuracy: scorePercent,

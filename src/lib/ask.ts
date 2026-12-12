@@ -69,14 +69,30 @@ const index = new MiniSearch<Snippet>({
 });
 index.addAll(DOCUMENTS);
 
-/** The best snippets for a question, one per lesson or term, at most `limit`. */
+// Question words that carry no topic. Removed before looking for a glossary term.
+const STOPWORDS = new Set(["what", "whats", "what's", "is", "a", "an", "the", "how", "do", "does", "work", "works", "vs", "my", "this", "it", "of", "to", "for", "can", "i", "should", "why", "are", "in", "on"]);
+
+function normalise(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[?!.,]/g, " ")
+    .split(/\s+/)
+    .filter((t) => t.length > 0 && !STOPWORDS.has(t));
+}
+
+/** The best snippets for a question, one per lesson or term, at most `limit`. A glossary term named in the
+ * question ranks first, since it is the most direct answer. */
 export function retrieve(question: string, limit = 4): Snippet[] {
   const q = question.trim();
   if (q.length < 2) return [];
+  const tokens = normalise(q);
+  const termHits = DOCUMENTS.filter(
+    (d) => d.id.startsWith("glossary-") && tokens.includes(d.title.toLowerCase()),
+  );
   const seen = new Set<string>();
   const out: Snippet[] = [];
-  for (const hit of index.search(q)) {
-    const doc = DOCUMENTS.find((d) => d.id === hit.id);
+  const candidates = [...termHits, ...index.search(q).map((hit) => DOCUMENTS.find((d) => d.id === hit.id))];
+  for (const doc of candidates) {
     if (!doc || seen.has(doc.href)) continue;
     seen.add(doc.href);
     out.push(doc);

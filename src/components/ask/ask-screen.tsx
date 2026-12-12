@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { answerQuestion, DISCLAIMER, SUGGESTIONS, type Snippet } from "@/lib/ask";
+import { isLocalMode } from "@/lib/lead-client";
 
 interface Turn {
   role: "user" | "assistant";
@@ -16,21 +17,36 @@ const GREETING: Turn = {
   text: "Hi, I'm Finanz AI. Ask me about SIPs, salary, credit or scams. I answer from your lessons.",
 };
 
-/** Finanz AI chat. Retrieval only for now; the optional Gemini layer arrives later. */
-export function AskScreen() {
-  const [turns, setTurns] = useState<Turn[]>([GREETING]);
-  const [draft, setDraft] = useState("");
+/** Cloud asks the server (which may use the optional model). Local mode, or any failure, uses retrieval. */
+async function answerFor(q: string): Promise<{ answer: string; sources: Snippet[] }> {
+  const local = answerQuestion(q);
+  if (isLocalMode()) return local;
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question: q }),
+    });
+    if (!res.ok) return local;
+    const body = (await res.json()) as { answer: string; sources: Snippet[] };
+    return { answer: body.answer, sources: body.sources };
+  } catch {
+    return local;
+  }
+}
 
-  const ask = (question: string) => {
+/** Finanz AI chat. Retrieval only for now; the optional Gemini layer arrives later. */
+export function AskScreen({ initialQuestion = "" }: { initialQuestion?: string }) {
+  const [turns, setTurns] = useState<Turn[]>([GREETING]);
+  const [draft, setDraft] = useState(initialQuestion);
+
+  const ask = async (question: string) => {
     const q = question.trim();
     if (!q) return;
-    const result = answerQuestion(q);
-    setTurns((prev) => [
-      ...prev,
-      { role: "user", text: q },
-      { role: "assistant", text: result.answer, sources: result.sources },
-    ]);
     setDraft("");
+    setTurns((prev) => [...prev, { role: "user", text: q }]);
+    const result = await answerFor(q);
+    setTurns((prev) => [...prev, { role: "assistant", text: result.answer, sources: result.sources }]);
   };
 
   return (

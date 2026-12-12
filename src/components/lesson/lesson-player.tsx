@@ -21,6 +21,7 @@ import { awardForLessonCompletion, HEART_REFILL_MS } from "@/lib/gamification";
 import { haptic } from "@/lib/haptics";
 import { inrWords, formatINR } from "@/lib/money";
 import { sipFutureValue, SIP_RATE_CHIPS } from "@/lib/sip";
+import type { StreakState } from "@/lib/gamification";
 import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
 import { cn } from "@/lib/utils";
@@ -107,7 +108,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
         });
         if (res.ok) {
           const body = (await res.json()) as {
-            stats: { kiwis: number; hearts: number };
+            stats: { kiwis: number; hearts: number; streak?: StreakState };
             accuracy: number;
             awarded: { kiwis: number };
           };
@@ -173,6 +174,15 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
           className="border-forest-700/15 text-forest-700"
         />
       </header>
+
+      {!story && (
+        <Link
+          href={`/ask?q=${encodeURIComponent(lesson.title)}`}
+          className="bg-forest-700 fixed bottom-24 right-4 z-40 rounded-full px-4 py-2 text-sm font-semibold text-lime-300 shadow-lg"
+        >
+          Ask Finanz AI
+        </Link>
+      )}
 
       <main className="flex flex-1 flex-col px-5 pb-6">
         {results ? (
