@@ -156,3 +156,22 @@ Run on the live project. No ERROR-level findings. Accepted WARN and INFO items:
 - Anonymous-access policies on the per-user tables. Anonymous sign-in identifies a visitor, and each policy only exposes that visitor's own rows.
 - Leaked-password protection and MFA are off. The app has no password login, so these do not apply.
 
+## ADR-032 · Security review for handover (findings and status)
+
+Scope: every API route, the admin-key usage, input validation, rendering of user text, client-side secrets, live headers and the dependency tree. Method: code survey, live probes of the production URL, and `npm audit`.
+
+Results:
+- Protected endpoints refuse anonymous calls with 401: export, erase, profile, simulator, the cron route (without its bearer token) and the lead read. Partner postbacks without a valid signature get 400 or 403.
+- No `dangerouslySetInnerHTML` or raw HTML rendering. No secret is referenced by client code. The dev-only kitchen sink returns 404 in production.
+- `npm audit --omit=dev`: 0 vulnerabilities.
+- Headers live: `nosniff`, a strict referrer, a permissions policy, `SAMEORIGIN` framing and a CSP.
+
+Findings:
+- Fixed: the production CSP allowed `'unsafe-eval'`. Production builds no longer include it. Test added for CSP violations on the journey.
+- Accepted, medium: the CSP still allows `'unsafe-inline'` for scripts, which Next's hydration needs without nonces. Nonce-based CSP would need dynamic rendering for every page, which the cache-components setup avoids. Revisit when nonces are compatible with the static shell.
+- Accepted, low: partner postbacks have a five-minute replay window with no nonce. Transitions are idempotent and terminal states cannot be left, so a replay can repeat an event but cannot reverse one.
+- Accepted, low: validation errors return zod's issue list. It describes the schema, not any data.
+- Accepted: local demo mode keeps name, stage, goal and income on the device, in the learner's own browser storage. Cloud mode stores them in the database, behind row-level security.
+- Accepted: the anonymous sign-up rate limit from Supabase applies per IP. The app backs off and retries.
+- Open: the independent review of the live URL. It needs a fresh reviewer with only the brief, which has not been run yet.
+

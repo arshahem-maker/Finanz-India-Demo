@@ -415,3 +415,20 @@ test.describe('Desktop-first pages', () => {
     await expect(page.getByText(/₹0$/)).toHaveCount(0);
   });
 });
+
+test.describe('Content Security Policy', () => {
+  test('the journey runs without content-security-policy violations', async ({ page }) => {
+    const violations: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error' && /Content Security Policy|Refused to/.test(m.text())) violations.push(m.text());
+    });
+    page.on('pageerror', (e) => {
+      if (/Content Security Policy|Refused to/.test(e.message)) violations.push(e.message);
+    });
+    await seedOnboardedDevice(page);
+    await page.goto('/offer/peepal-first-sip');
+    await page.getByRole('button', { name: 'Compare offer' }).waitFor();
+    await createRequest(page);
+    expect(violations).toEqual([]);
+  });
+});
