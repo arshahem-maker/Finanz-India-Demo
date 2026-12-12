@@ -2,6 +2,11 @@ import { lessonSchema, type Lesson } from "../schema";
 import { sipFirstChecklist } from "./sip-first-checklist";
 import { sipHabitNotHype } from "./sip-habit-not-hype";
 import { salaryCtcVsInhand } from "./salary-ctc-vs-inhand";
+import { creditScoreBasics } from "./credit-score-basics";
+import { creditFullVsMinimum } from "./credit-full-vs-minimum";
+import { creditFirstCard } from "./credit-first-card";
+import { sipWhenMarketsDip } from "./sip-when-markets-dip";
+
 import { safetyEmergencyFund } from "./safety-emergency-fund";
 import { safetyWhereToPark } from "./safety-where-to-park";
 import { shieldTipGroups } from "./shield-tip-groups";
@@ -18,6 +23,10 @@ export const LESSONS: Record<string, Lesson> = {
   [sipHabitNotHype.id]: lessonSchema.parse(sipHabitNotHype),
   [sipFirstChecklist.id]: lessonSchema.parse(sipFirstChecklist),
   [salaryCtcVsInhand.id]: lessonSchema.parse(salaryCtcVsInhand),
+  [creditScoreBasics.id]: lessonSchema.parse(creditScoreBasics),
+  [creditFullVsMinimum.id]: lessonSchema.parse(creditFullVsMinimum),
+  [creditFirstCard.id]: lessonSchema.parse(creditFirstCard),
+  [sipWhenMarketsDip.id]: lessonSchema.parse(sipWhenMarketsDip),
   [safetyEmergencyFund.id]: lessonSchema.parse(safetyEmergencyFund),
   [safetyWhereToPark.id]: lessonSchema.parse(safetyWhereToPark),
   [shieldTipGroups.id]: lessonSchema.parse(shieldTipGroups),
@@ -34,6 +43,7 @@ export const LESSONS: Record<string, Lesson> = {
  * incomplete until Phase 6 writes the three missing lessons. Missing ids are simply not in LESSONS yet.
  */
 export const PATH_LESSONS: Record<string, string[]> = {
+  "credit-path": ["credit-score-basics", "credit-full-vs-minimum", "credit-first-card"],
   "safety-path": ["safety-emergency-fund", "safety-where-to-park"],
   "shield-path": ["shield-tip-groups", "shield-upi-kyc-frauds"],
   "salary-path": ["salary-ctc-vs-inhand", "salary-day-split", "salary-lifestyle-creep"],
