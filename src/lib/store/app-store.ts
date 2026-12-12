@@ -6,6 +6,8 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import type { Goal, IncomeBand, Stage } from "@/content/personalization";
 import { applyWrongAnswer, refillHearts, type HeartState } from "@/lib/gamification";
 import { canTransition, type LeadStatus } from "@/lib/lead-machine";
+import { touchStreak, type StreakState } from "@/lib/gamification";
+import { istDayKey } from "@/lib/ist";
 
 export type DataMode = "cloud" | "local";
 
@@ -55,6 +57,7 @@ export interface AppState {
   leads: Record<string, LocalLead>;
   /** The salary split the learner saved in the splitter tool (whole percentages, sum 100). */
   savedSplit: { needs: number; family: number; invest: number; wants: number } | null;
+  streak: StreakState;
 
   setHydrated: (value: boolean) => void;
   setAdult: (value: boolean) => void;
@@ -62,7 +65,7 @@ export interface AppState {
   completeOnboarding: (action: SyncAction) => void;
   setPayday: (payday: number | undefined) => void;
   ackSync: (ids: string[]) => void;
-  reconcile: (stats: { kiwis: number; hearts: number }) => void;
+  reconcile: (stats: { kiwis: number; hearts: number; streak?: StreakState }) => void;
   setMode: (mode: DataMode) => void;
   /** A wrong quiz answer: one heart less, refill clock started. */
   loseHeart: (now: number) => void;
@@ -90,6 +93,7 @@ const INITIAL = {
   pending: [] as SyncAction[],
   leads: {} as Record<string, LocalLead>,
   savedSplit: null as { needs: number; family: number; invest: number; wants: number } | null,
+  streak: { count: 0, best: 0, freezes: 1, lastActiveDay: null } as StreakState,
 };
 
 export const useAppStore = create<AppState>()(
@@ -112,7 +116,8 @@ export const useAppStore = create<AppState>()(
         })),
 
       ackSync: (ids) => set((s) => ({ pending: s.pending.filter((a) => !ids.includes(a.id)) })),
-      reconcile: (stats) => set({ kiwis: stats.kiwis, hearts: stats.hearts }),
+      reconcile: (stats) =>
+        set({ kiwis: stats.kiwis, hearts: stats.hearts, ...(stats.streak ? { streak: stats.streak } : {}) }),
       setMode: (mode) => set({ mode }),
 
       loseHeart: (now) => {
@@ -137,6 +142,7 @@ export const useAppStore = create<AppState>()(
           const prev = s.progress[lessonId] ?? { completed: false, bestScore: 0, attempts: 0 };
           return {
             kiwis: s.kiwis + kiwis,
+            streak: touchStreak(s.streak, istDayKey()),
             progress: {
               ...s.progress,
               [lessonId]: {
@@ -183,6 +189,7 @@ export const useAppStore = create<AppState>()(
         pending: s.pending,
         leads: s.leads,
         savedSplit: s.savedSplit,
+        streak: s.streak,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);

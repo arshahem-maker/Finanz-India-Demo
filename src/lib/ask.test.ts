@@ -44,3 +44,12 @@ describe("Finanz AI retrieval", () => {
     expect(retrieve("a")).toEqual([]);
   });
 });
+
+describe("glossary terms named in a question rank first", () => {
+  it("'What is a SIP?' answers with the SIP definition first", () => {
+    expect(retrieve("What is a SIP?")[0].title).toBe("SIP");
+  });
+  it("'Explain compounding' answers with its definition first", () => {
+    expect(retrieve("Explain compounding")[0].title).toBe("Compounding");
+  });
+});

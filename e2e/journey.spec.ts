@@ -209,7 +209,7 @@ test.describe('Profile and privacy', () => {
   test('the profile shows progress and links to privacy', async ({ page }) => {
     await page.goto('/profile');
     await expect(page.getByText('Privacy and your data')).toBeVisible();
-    await expect(page.getByText('Lessons', { exact: true })).toBeVisible();
+    await expect(page.getByText('Streak', { exact: true })).toBeVisible();
   });
 
   test('download my data produces a JSON file', async ({ page }) => {
@@ -323,5 +323,25 @@ test.describe('Interactive lesson cards', () => {
     await advanceTo(page, 'THE LONG TAIL');
     await expect(page.getByLabel('Monthly payment')).toBeVisible();
     await expect(page.getByText(/cleared in|never falls/)).toBeVisible();
+  });
+});
+
+test.describe('Finanz AI in lessons, profile edits and badges', () => {
+  test('the Ask button in a lesson opens Finanz AI with the topic filled in', async ({ page }) => {
+    await page.goto('/lesson/sip-habit-not-hype');
+    await page.getByRole('link', { name: 'Ask Finanz AI' }).click();
+    await page.waitForURL(/\/ask\?q=/);
+    await expect(page.getByLabel('Ask a question')).not.toHaveValue('');
+  });
+
+  test('editing the goal saves on this device', async ({ page }) => {
+    await page.goto('/profile');
+    await page.getByLabel('Goal').selectOption('emergency_fund');
+    await expect(page.locator('p[role="status"]', { hasText: 'Saved on this device.' })).toBeVisible();
+  });
+
+  test('badges show the first-lesson badge after one lesson is complete', async ({ page }) => {
+    await page.goto('/profile');
+    await expect(page.getByRole('listitem').filter({ hasText: 'First lesson' })).toContainText('earned');
   });
 });

@@ -191,3 +191,14 @@ Re-read against MASTER_PROMPT and the git history on the date of this review.
 - Phases 7, 8 and 9 have not started.
 - Known gaps: ADR-026 (unknown offers return 200), and the SIP chart in the tools is two bars, not the area chart in §8.9.
 
+Phase 6 leftovers (branch `feat/ask-gemini`):
+
+- Cloud export and erase verified against the database on a fresh session: export 200 with every table, erase without confirmation 400, erase with it 204, export after erase 401.
+- `POST /api/ask`: retrieval first. The optional Gemini layer replaces it only when `GEMINI_API_KEY` and `GEMINI_MODEL` are set, the user is signed in, under 20 questions per IST day (`ai_usage`), and the reply passes the compliance check. Otherwise the retrieval answer is returned with no error. Gemini is not exercised live because no key is set; its logic is unit-tested with a stubbed network.
+- The floating "Ask Finanz AI" button in lessons opens `/ask` with the lesson topic pre-filled.
+- Retrieval ranks a glossary term named in the question first ("What is a SIP?" returns the SIP definition).
+- Profile: name, stage, goal and income band are editable (`PATCH /api/profile` in cloud, on-device in local mode). Income is labelled as never shared with a partner.
+- Streak: tracked on-device with the same rule as the server, and returned from the completion route. Best streak shown.
+- Badges: five, derived from progress, streak and the saved split (pure, tested).
+- Not done: the kiwi shop (a cut line in §17, so it waits). The profile cloud route is written but not yet verified against the database; sign-up was rate-limited again at the time.
+
