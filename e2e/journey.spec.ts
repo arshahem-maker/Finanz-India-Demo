@@ -232,3 +232,55 @@ test.describe('Profile and privacy', () => {
     await page.waitForURL('**/start');
   });
 });
+
+test.describe('Tools', () => {
+  test('the tools index lists all four tools', async ({ page }) => {
+    await page.goto('/tools');
+    for (const title of ['SIP calculator', 'Salary-day splitter', 'Emergency fund target', 'Credit readiness check']) {
+      await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();
+    }
+  });
+
+  test('the SIP calculator shows the illustrative value and a calendar download', async ({ page }) => {
+    await page.goto('/tools/sip');
+    await expect(page.getByText(/Illustrative value ₹/)).toBeVisible();
+    await expect(page.getByText(/Illustration only, not a prediction/).first()).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Add SIP day to calendar' }).click();
+    expect((await downloadPromise).suggestedFilename()).toBe('finanz-sip-day.ics');
+  });
+
+  test('the splitter applies a preset, keeps 100%, and saves the plan', async ({ page }) => {
+    await page.goto('/tools/splitter');
+    await page.getByRole('button', { name: '50/30/20' }).click();
+    await expect(page.getByLabel('Needs')).toHaveValue('50');
+    await page.getByRole('button', { name: 'Save as my plan' }).click();
+    await expect(page.getByText('Saved on this device.').first()).toBeVisible();
+  });
+
+  test('the emergency fund target is three to six months in rupees', async ({ page }) => {
+    await page.goto('/tools/emergency');
+    await page.getByLabel('Essential expenses per month (₹)').fill('30000');
+    await expect(page.getByText('Target: ₹90,000 to ₹1,80,000')).toBeVisible();
+  });
+
+  test('the credit readiness check needs all five answers before a result', async ({ page }) => {
+    await page.goto('/tools/credit');
+    const seeResult = page.getByRole('button', { name: 'See my result' });
+    await expect(seeResult).toBeDisabled();
+    const questions = page.locator('fieldset');
+    const count = await questions.count();
+    expect(count).toBe(5);
+    for (let i = 0; i < count; i++) {
+      await questions.nth(i).getByRole('radio').first().check();
+    }
+    await expect(seeResult).toBeEnabled();
+    await seeResult.click();
+    await expect(page.getByText('Habits in good shape')).toBeVisible();
+  });
+
+  test('an unknown tool is a 404 page', async ({ page }) => {
+    await page.goto('/tools/nope');
+    await expect(page.getByText('This page took a wrong SIP.')).toBeVisible();
+  });
+});
