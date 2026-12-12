@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import 'server-only';
 import { generateRefCode } from '@/lib/ref-code';
+import { pathComplete } from '@/content/lessons';
 
 /**
  * POST /api/leads — Create a lead and begin handoff to partner.
@@ -80,12 +81,30 @@ export async function POST(request: NextRequest) {
     // Get offer to fetch partner_id
     const { data: offerData, error: offerError } = await db
       .from('offers')
-      .select('partner_id')
+      .select('partner_id, path_id')
       .eq('id', leadReq.offerId)
       .single();
 
     if (offerError || !offerData) {
       return NextResponse.json({ error: 'Offer not found' }, { status: 404 });
+    }
+
+    // Eligibility is checked here, not trusted from the client: the path must be complete (spec 11.3).
+    const { data: doneRows, error: doneError } = await db
+      .from('lesson_progress')
+      .select('lesson_id')
+      .eq('user_id', userId)
+      .eq('status', 'completed');
+    if (doneError) {
+      console.error('Eligibility read error:', doneError);
+      return NextResponse.json({ error: 'Could not check eligibility' }, { status: 500 });
+    }
+    const completed = new Set((doneRows ?? []).map((r) => r.lesson_id));
+    if (!pathComplete(offerData.path_id, completed)) {
+      return NextResponse.json(
+        { error: { code: 'not_eligible', message: 'Finish the lessons on this path first.' } },
+        { status: 403 },
+      );
     }
 
     // Generate unique ref code

@@ -158,3 +158,10 @@ Cloud-mode fixes found by the smoke test (branch `fix/cloud-lead-writes`):
 - Consent and lead rows were written through a client that carried the user's session, so RLS refused them. Writes now use an admin client after the session check, as the spec requires.
 - Cloud calls now wait for the anonymous session, so a handoff that starts during boot does not fail with "Unauthenticated".
 
+Earlier-phase items closed (branch `feat/offer-eligibility`):
+
+- Offers unlock only when their path is complete. The client gate and the server check both apply (ADR-029).
+- Lead qualification is computed from real progress (readiness, path score, lessons done). The checklist is excluded until it is tracked.
+- Cloud smoke test completes the SIP path through the lesson API before the handoff.
+- Stale local branch `phase-5-offer-consent` deleted. Its commit is recoverable, and its files are on `main` via PR #12.
+

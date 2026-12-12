@@ -127,7 +127,7 @@ In local demo mode (`NEXT_PUBLIC_FORCE_LOCAL_MODE=true` or the store's `local` m
 
 The browser never holds `PARTNER_WEBHOOK_SECRET`. `POST /api/simulator/partner-event` checks that the caller owns the lead, signs the canonical payload and calls the postback handler, which verifies the HMAC. The postback's canonical payload is `refCode, partnerId, event, meta, timestamp`, in that key order.
 
-## ADR-026 · Unknown offers render the not-found page with status 200
+## ADR-026 · Unknown offers render the not-found page with status 200 (accepted)
 
 Partial prerendering and Cache Components do not allow `dynamicParams = false`, and the shell streams before `notFound()` runs, so an unknown `/offer/<id>` shows the on-brand not-found page with HTTP 200. Fix later with a proxy-level 404 for unknown offer ids. Tracked in PROGRESS.md.
 
@@ -139,4 +139,8 @@ Partial prerendering and Cache Components do not allow `dynamicParams = false`, 
 
 Decision: PRs merge with a merge commit (`gh pr merge --merge --delete-branch`). Owner's choice, so branch history stays visible on `main`. Earlier PRs (#1–#13) were squash merges, and their branch history is not visible on `main`.
 Trade-off: more commits on `main`, in exchange for a graph that shows each branch joining `main`.
+
+## ADR-029 · Offers unlock on path completion, checked on the server
+
+Each offer names its learning path. The client hides the offer until the path is complete, and `POST /api/leads` checks `lesson_progress` again and refuses with 403 `not_eligible` otherwise. The qualification snapshot (lessons done, path score, readiness) is computed from real progress. The checklist is excluded from readiness until it is tracked, rather than assumed done.
 

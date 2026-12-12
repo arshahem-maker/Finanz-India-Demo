@@ -4,6 +4,8 @@
  * No fund, stock or scheme names here: copy describes the product type only.
  */
 
+import { pathComplete } from '@/content/lessons';
+
 export type OfferCategory = 'investing' | 'credit_card';
 
 export interface Partner {
@@ -17,6 +19,8 @@ export interface Partner {
 export interface Offer {
   id: string;
   partnerId: string;
+  /** The learning path that must be complete before the offer unlocks (MASTER_PROMPT §8.4). */
+  pathId: string;
   product: string;
   category: OfferCategory;
   cta: string;
@@ -51,6 +55,7 @@ export const OFFERS: Readonly<Record<string, Offer>> = {
   'peepal-first-sip': {
     id: 'peepal-first-sip',
     partnerId: 'peepal-invest',
+    pathId: 'sip-path',
     product: 'Monthly investing account',
     category: 'investing',
     cta: 'Open account',
@@ -59,6 +64,7 @@ export const OFFERS: Readonly<Record<string, Offer>> = {
   'nilgiri-first-sip': {
     id: 'nilgiri-first-sip',
     partnerId: 'nilgiri-markets',
+    pathId: 'sip-path',
     product: 'Investing account with ETF access',
     category: 'investing',
     cta: 'Open account',
@@ -67,12 +73,18 @@ export const OFFERS: Readonly<Record<string, Offer>> = {
   'tulsi-firstcard': {
     id: 'tulsi-firstcard',
     partnerId: 'tulsi-bank',
+    pathId: 'credit-path',
     product: 'First salary credit card',
     category: 'credit_card',
     cta: 'Apply now',
     benefits: ['Annual fee table shown before you apply', 'Rewards terms shown in full', 'Decision by the bank'],
   },
 };
+
+/** An offer unlocks only when every lesson on its path is completed. Shared by the client and the server. */
+export function offerUnlocked(offer: Offer, completedLessonIds: ReadonlySet<string>): boolean {
+  return pathComplete(offer.pathId, completedLessonIds);
+}
 
 export function getOffer(offerId: string): Offer | undefined {
   return Object.prototype.hasOwnProperty.call(OFFERS, offerId) ? OFFERS[offerId] : undefined;

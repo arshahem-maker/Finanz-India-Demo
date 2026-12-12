@@ -11,8 +11,20 @@ import { test, expect, type Page } from '@playwright/test';
 const STORE_KEY = 'finanz-india-v1';
 const REF_PATTERN = /\/partner\/peepal-invest\/(FZ-[0-9A-HJKMNP-TV-Z]{8})$/;
 
+// The five SIP-path lessons, completed. The partner offers unlock only when this path is done.
+const sipPathDone = Object.fromEntries(
+  [
+    'sip-what-is-investing',
+    'sip-habit-not-hype',
+    'sip-direct-vs-regular',
+    'sip-fno-is-not-a-shortcut',
+    'sip-first-checklist',
+  ].map((id) => [id, { completed: true, bestScore: 80, attempts: 1 }]),
+);
+
 async function seedOnboardedDevice(page: Page) {
-  await page.addInitScript((key: string) => {
+  await page.addInitScript(
+    ({ key, sipPathDone }: { key: string; sipPathDone: Record<string, unknown> }) => {
     // Seed once per browser context: later navigations must keep the leads already created.
     if (localStorage.getItem(key)) return;
     const state = {
@@ -22,13 +34,15 @@ async function seedOnboardedDevice(page: Page) {
       kiwis: 20,
       hearts: 5,
       heartsRefillAt: null,
-      progress: {},
+      progress: sipPathDone,
       mode: 'local',
       pending: [],
       leads: {},
     };
     localStorage.setItem(key, JSON.stringify({ state, version: 0 }));
-  }, STORE_KEY);
+    },
+    { key: STORE_KEY, sipPathDone },
+  );
 }
 
 /** Runs the handoff and returns the request ref from the partner page URL. */
@@ -58,6 +72,25 @@ test.describe('Partner journey', () => {
 
     await page.getByRole('button', { name: 'Not now' }).click();
     await page.waitForURL('**/home');
+  });
+
+  test('an offer stays locked until its learning path is complete', async ({ page }) => {
+    await page.goto('/offer/peepal-first-sip');
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('finanz-india-v1');
+      if (!raw) throw new Error('store not seeded');
+      const parsed = JSON.parse(raw);
+      parsed.state.progress = {};
+      localStorage.setItem('finanz-india-v1', JSON.stringify(parsed));
+    });
+    await page.reload();
+
+    await expect(page.getByText('Finish this learning path to unlock the offer.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Compare offer' })).toBeDisabled();
+    await expect(page.getByRole('link', { name: 'Continue your path' })).toHaveAttribute(
+      'href',
+      '/lesson/sip-what-is-investing',
+    );
   });
 
   test('consent is unticked by default and the handoff opens a partner request', async ({ page }) => {
