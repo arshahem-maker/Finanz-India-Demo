@@ -54,3 +54,46 @@ Format: date · decision · why · consequence. Pre-approved decisions from MAST
 
 - Decision: every commit ends with the Claude Haiku 5.5 co-author line. Pull requests end with the Claude Code attribution line.
 - Why: the session's attribution rule.
+
+## ADR-011 · Supabase project `finanz-india` in `ap-south-1` (Phase 1)
+
+- Decision: the project ref is `ssjxjsuzvchqgtaxkrmi`, in the org from the spec. The existing project "Zeta" stayed untouched, so no pause was needed (free tier allows two).
+- Why: the spec's region is Mumbai. The DB password lives only in `supabase/.db-password` (gitignored, mode 600).
+- Consequence: the auth config is pushed with `supabase config push`, which sets anonymous sign-ins on and the site URL to the production domain.
+
+## ADR-012 · Secret key must be fetched with `--reveal` (Phase 1)
+
+- Decision: `npx supabase projects api-keys --reveal` is the only way to get the full `sb_secret_…` value. Without the flag the CLI masks it (the first 14 characters followed by middle dots).
+- Why: a masked value returns 401 "Invalid API key". The first attempt failed for exactly this reason. The fix is recorded so nobody repeats it.
+
+## ADR-013 · Migration `0004_harden_trigger_grants.sql` (Phase 1)
+
+- Decision: after the security advisor reported that `handle_new_user()` could be run as an RPC, `0004` revokes EXECUTE from public, anon and authenticated. Triggers still fire without it.
+- Why: smallest fix, required by the spec ("make the smallest fix, log it in DECISIONS"). `db:test` applies it after `0003`.
+
+## ADR-014 · Accepted advisor findings (Phase 1)
+
+- `engine_overview` is `SECURITY DEFINER` and executable by anon and authenticated. Intentional: `/engine` is public by design and returns aggregates only (§6.2).
+- Anonymous-access policy warnings on `profiles`, `user_stats`, `leads`, `lead_events`, `lesson_progress`, `nudges`, `quiz_answers` and `consents`. Intentional: anonymous users are the `authenticated` role, and every policy is scoped to `auth.uid()` (DPDP-safe, owner-only).
+- INFO notices: `events` and `ai_usage` have RLS and no policies (server-only by design). Unused-index notices are expected before any traffic.
+- No ERROR-level findings.
+
+## ADR-015 · Cache Components: `connection()` instead of `dynamic` (Phase 1)
+
+- Decision: with `cacheComponents: true` (kept from the scaffold), the build rejects `export const dynamic`. Route handlers call `await connection()` to render per request.
+- Why: that is the documented pattern in the bundled Next 16 docs.
+
+## ADR-016 · Card partner renamed from Kesar Bank to Tulsi Bank (Phase 1)
+
+- Decision: the card partner is `tulsi-bank`, offer `tulsi-firstcard`. The brief's backup list (§11.2) is used.
+- Why: a web search for "Kesar Bank" returned a historical 1906 Indian bank with the same name. "Tulsi Bank" returned no registered bank. Partner names are fictional and labelled either way.
+
+## ADR-017 · Keep-alive cron (Phase 1)
+
+- Decision: `vercel.json` schedules `/api/cron/keepalive` daily at 05:17 UTC. The route checks `Authorization: Bearer $CRON_SECRET` with a constant-time comparison, pings the database, and calls `cleanup_stale_anonymous_users`.
+- Why: MASTER_PROMPT §15.2 step 5. The bearer check is unit-tested in `src/lib/cron-auth.test.ts`.
+
+## ADR-018 · Vercel project linked to GitHub (Phase 1)
+
+- Decision: the Vercel project `finanz-india-demo` (scope `arshahem-maker`) is connected to `arshahem-maker/Finanz-India-Demo`, so merges to `main` deploy to production. Environment variables are set for production, preview and development.
+- Why: MASTER_PROMPT §15.2 steps 2 to 4.
