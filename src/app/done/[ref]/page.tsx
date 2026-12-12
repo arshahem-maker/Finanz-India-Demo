@@ -156,11 +156,11 @@ END:VCALENDAR`;
         <div className="mb-8 rounded-lg bg-lime-50 p-4 text-center">
           <div className="mb-2 text-5xl">🎉</div>
           <h1 className="text-2xl font-bold text-forest-900">
-            {activated ? 'Account Activated' : 'Request in progress'}
+            {activated ? 'Demo account activated' : 'Request in progress'}
           </h1>
           <p className="mt-2 text-sm text-forest-600">
             {activated
-              ? "Your first SIP is now running. Here's your journey:"
+              ? "Simulated in this demo: no real account was opened and no money moved. Here's your journey:"
               : "Here's where your request stands:"}
           </p>
         </div>

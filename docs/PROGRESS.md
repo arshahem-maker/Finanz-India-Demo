@@ -266,3 +266,17 @@ Still open (not started or not verifiable here):
 - ADR-026: unknown offers return HTTP 200.
 - Engine daily chart (cut line 7, optional).
 - Phase 10 bonus: not started. §17 allows it only after every acceptance list is green, and the review above is still open.
+
+## Independent review, round 4 (after PR #46)
+
+The first-visitor review (mobile 390×844 and desktop 1440×900) returned three blocking items. Each was checked against the source before any change:
+
+- Fixed: an unverified "500,000+ investors" claim on `/start`. It was not in the facts register. Removed.
+- Fixed: the done screen read "Account Activated / Your first SIP is now running" with no demo label. It now says "Demo account activated" and that the step is simulated.
+- Fixed: Ask quoted a wrong quiz option as a lesson fact. Wrong options are no longer indexed (`src/lib/ask.ts`).
+- Fixed: copy repeated "(₹85,462 (₹85,462))" in the gap illustration. The words now show only at a lakh or more.
+- Fixed: a lesson with no quiz showed "0% correct answers". It now shows "Done · lesson finished".
+- Not a defect: the age checkbox starts unticked (`INITIAL.isAdult = false`). The reviewer's browser kept a previous session, so the "pre-ticked" state came from stored data.
+- Not a defect: the engine's per-lead table has reference codes only, which is what §8.12 specifies. Designer notes appear only in presenter mode, which the spec requires.
+
+Re-ran after the fixes: `npm run check` (202 unit tests), e2e 106 passed and 4 skipped, and the affected journey and practice specs. A fresh reviewer has not re-checked the deployed fix.

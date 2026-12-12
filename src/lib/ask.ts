@@ -32,8 +32,21 @@ function cardStrings(card: LessonCard): string[] {
     if (Array.isArray(value)) {
       for (const item of value) {
         if (typeof item === "string") values.push(item);
-        else if (item && typeof item === "object" && "label" in item && typeof item.label === "string") values.push(item.label);
-        else if (item && typeof item === "object" && "feedback" in item && typeof item.feedback === "string") values.push(item.feedback);
+        // Wrong quiz options are distractors, not facts: never quote them back as an answer.
+        else if (
+          item &&
+          typeof item === "object" &&
+          "label" in item &&
+          typeof item.label === "string"
+        ) {
+          if (!("correct" in item) || item.correct === true) values.push(item.label);
+        } else if (
+          item &&
+          typeof item === "object" &&
+          "feedback" in item &&
+          typeof item.feedback === "string"
+        )
+          values.push(item.feedback);
       }
     }
   }
@@ -43,7 +56,12 @@ function cardStrings(card: LessonCard): string[] {
 function buildDocuments(): Snippet[] {
   const docs: Snippet[] = [];
   for (const term of GLOSSARY) {
-    docs.push({ id: `glossary-${term.term}`, title: term.term, text: term.definition, href: "/learn" });
+    docs.push({
+      id: `glossary-${term.term}`,
+      title: term.term,
+      text: term.definition,
+      href: "/learn",
+    });
   }
   for (const lesson of Object.values(LESSONS)) {
     lesson.cards.forEach((card, index) => {
@@ -70,7 +88,34 @@ const index = new MiniSearch<Snippet>({
 index.addAll(DOCUMENTS);
 
 // Question words that carry no topic. Removed before looking for a glossary term.
-const STOPWORDS = new Set(["what", "whats", "what's", "is", "a", "an", "the", "how", "do", "does", "work", "works", "vs", "my", "this", "it", "of", "to", "for", "can", "i", "should", "why", "are", "in", "on"]);
+const STOPWORDS = new Set([
+  "what",
+  "whats",
+  "what's",
+  "is",
+  "a",
+  "an",
+  "the",
+  "how",
+  "do",
+  "does",
+  "work",
+  "works",
+  "vs",
+  "my",
+  "this",
+  "it",
+  "of",
+  "to",
+  "for",
+  "can",
+  "i",
+  "should",
+  "why",
+  "are",
+  "in",
+  "on",
+]);
 
 function normalise(text: string): string[] {
   return text
@@ -91,7 +136,10 @@ export function retrieve(question: string, limit = 4): Snippet[] {
   );
   const seen = new Set<string>();
   const out: Snippet[] = [];
-  const candidates = [...termHits, ...index.search(q).map((hit) => DOCUMENTS.find((d) => d.id === hit.id))];
+  const candidates = [
+    ...termHits,
+    ...index.search(q).map((hit) => DOCUMENTS.find((d) => d.id === hit.id)),
+  ];
   for (const doc of candidates) {
     if (!doc || seen.has(doc.href)) continue;
     seen.add(doc.href);
@@ -121,8 +169,9 @@ export function answerQuestion(question: string): AskAnswer {
   }
   const body = `From your lessons: ${sources[0].text}`;
   const candidate = sources.length > 1 ? `${body} See also: ${sources[1].title}.` : body;
-  const safe = complianceViolations(candidate).length === 0
-    ? candidate
-    : "From your lessons, here is where to read more. Open the links below.";
+  const safe =
+    complianceViolations(candidate).length === 0
+      ? candidate
+      : "From your lessons, here is where to read more. Open the links below.";
   return { answer: `${safe} ${DISCLAIMER}`, sources, mode: "retrieval" };
 }

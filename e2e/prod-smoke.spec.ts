@@ -58,7 +58,7 @@ test('partner journey completes in cloud mode with a real signed postback', asyn
   await next.click();
 
   await page.waitForURL(`**/done/${ref}`);
-  await expect(page.getByRole('heading', { name: 'Account Activated' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Demo account activated' })).toBeVisible();
   for (const label of ['Lead created', 'Handed off to partner', 'KYC verification started', 'Account opened', 'First SIP activated']) {
     await expect(page.getByText(label, { exact: true })).toBeVisible();
   }
