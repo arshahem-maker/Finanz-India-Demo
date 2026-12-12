@@ -3,6 +3,7 @@
 import { use, useEffect, useMemo, useState } from 'react';
 import type { LeadStatus } from '@/lib/lead-machine';
 import { loadLead, type LeadView } from '@/lib/lead-client';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Check } from 'lucide-react';
@@ -242,6 +243,16 @@ END:VCALENDAR`;
               </button>
             </div>
           </Card>
+
+          {/* Bonus lesson, unlocked once the first SIP is active (MASTER_PROMPT §9.2) */}
+          {activated && (
+            <Link href="/lesson/sip-when-markets-dip" className="block">
+              <Card className="bg-lime-50 p-4 text-center">
+                <div className="text-forest-900 font-semibold">Bonus unlocked</div>
+                <div className="text-forest-700 mt-1 text-sm">Your SIP survival guide: 4 minutes</div>
+              </Card>
+            </Link>
+          )}
 
           {/* Reference */}
           <Card className="bg-forest-50 p-3 text-center">

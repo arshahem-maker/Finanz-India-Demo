@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { getStory } from "@/content/stories";
 
 import { LimeButton } from "@/components/brand/lime-button";
 import { SectionTag } from "@/components/brand/section-tag";
@@ -19,11 +19,12 @@ import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
 import { cn } from "@/lib/utils";
 
-const STORIES = [
-  { id: "myth-of-the-day", label: "Myth of the day", emoji: "🧠" },
-  { id: "scam-shield", label: "Scam shield", emoji: "🛡️" },
-  { id: "market-explained", label: "Market, explained", emoji: "📈" },
-  { id: "salary-day", label: "Salary day", emoji: "💰" },
+/** Story bubbles on Home. Content lives in src/content/stories.ts; only the emoji is set here. */
+const STORY_BUBBLES = [
+  { id: "story-myth-of-the-day", emoji: "🧠" },
+  { id: "story-scam-shield", emoji: "🛡️" },
+  { id: "story-market-explained", emoji: "📈" },
+  { id: "story-salary-day", emoji: "💰" },
 ] as const;
 
 export function HomeScreen() {
@@ -84,19 +85,22 @@ export function HomeScreen() {
       </header>
 
       <section aria-label="Stories" className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-1">
-        {STORIES.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => toast("Stories arrive in Phase 6.")}
-            className="text-forest-700 flex shrink-0 flex-col items-center gap-1.5 text-xs font-semibold"
-          >
-            <span className="flex size-16 items-center justify-center rounded-full bg-white text-2xl ring-[3px] ring-lime-500">
-              <span aria-hidden="true">{s.emoji}</span>
-            </span>
-            <span className="w-20 text-center leading-tight">{s.label}</span>
-          </button>
-        ))}
+        {STORY_BUBBLES.map((bubble) => {
+          const story = getStory(bubble.id);
+          if (!story) return null;
+          return (
+            <Link
+              key={bubble.id}
+              href={`/story/${story.id}`}
+              className="text-forest-700 flex shrink-0 flex-col items-center gap-1.5 text-xs font-semibold"
+            >
+              <span className="flex size-16 items-center justify-center rounded-full bg-white text-2xl ring-[3px] ring-lime-500">
+                <span aria-hidden="true">{bubble.emoji}</span>
+              </span>
+              <span className="w-20 text-center leading-tight">{story.title}</span>
+            </Link>
+          );
+        })}
       </section>
 
       <JourneyCard
