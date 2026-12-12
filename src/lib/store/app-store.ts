@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 import type { Goal, IncomeBand, Stage } from "@/content/personalization";
 import { applyWrongAnswer, refillHearts, type HeartState } from "@/lib/gamification";
+import { canTransition, type LeadStatus } from "@/lib/lead-machine";
 
 export type DataMode = "cloud" | "local";
 
@@ -29,6 +30,17 @@ export interface LessonProgress {
   attempts: number;
 }
 
+/** A lead kept on this device in local demo mode. Same state machine as the server (lead-machine.ts). */
+export interface LocalLead {
+  ref: string;
+  offerId: string;
+  partnerId: string;
+  status: LeadStatus;
+  consent: { granted: boolean; fields: string[]; noticeVersion: string };
+  events: { from: LeadStatus | null; to: LeadStatus; at: string; source: "app" | "simulator" }[];
+  createdAt: string;
+}
+
 export interface AppState {
   hydrated: boolean;
   answers: OnboardingAnswers;
@@ -40,6 +52,7 @@ export interface AppState {
   progress: Record<string, LessonProgress>;
   mode: DataMode;
   pending: SyncAction[];
+  leads: Record<string, LocalLead>;
 
   setHydrated: (value: boolean) => void;
   setAdult: (value: boolean) => void;
@@ -55,6 +68,10 @@ export interface AppState {
   tickHearts: (now: number) => void;
   /** Local record of a finished lesson. The server recomputes the same numbers in cloud mode. */
   recordLesson: (lessonId: string, scorePercent: number, kiwis: number) => void;
+  /** Local mode only: store a new lead (status created, then handed off in one step). */
+  addLocalLead: (lead: LocalLead) => void;
+  /** Local mode only: move a lead forward if the state machine allows it. Returns the new status. */
+  advanceLocalLead: (ref: string, to: LeadStatus, now: string) => LeadStatus | null;
   resetAll: () => void;
 }
 
@@ -68,6 +85,7 @@ const INITIAL = {
   progress: {} as Record<string, LessonProgress>,
   mode: "cloud" as DataMode,
   pending: [] as SyncAction[],
+  leads: {} as Record<string, LocalLead>,
 };
 
 export const useAppStore = create<AppState>()(
@@ -126,6 +144,22 @@ export const useAppStore = create<AppState>()(
           };
         }),
 
+      addLocalLead: (lead) =>
+        set((s) => ({ leads: { ...s.leads, [lead.ref]: lead } })),
+
+      advanceLocalLead: (ref, to, now) => {
+        const lead = get().leads[ref];
+        if (!lead) return null;
+        if (lead.status === to || !canTransition(lead.status, to)) return lead.status;
+        const next: LocalLead = {
+          ...lead,
+          status: to,
+          events: [...lead.events, { from: lead.status, to, at: now, source: "simulator" }],
+        };
+        set((s) => ({ leads: { ...s.leads, [ref]: next } }));
+        return to;
+      },
+
       resetAll: () => set({ ...INITIAL }),
     }),
     {
@@ -141,6 +175,7 @@ export const useAppStore = create<AppState>()(
         progress: s.progress,
         mode: s.mode,
         pending: s.pending,
+        leads: s.leads,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);

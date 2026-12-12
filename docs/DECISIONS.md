@@ -118,3 +118,20 @@ Format: date · decision · why · consequence. Pre-approved decisions from MAST
 
 - Decision: the SIP path lists five lessons from the spec. Only two exist, so `path_completed` is not emitted yet. The readiness meter uses five as its total.
 - Why: the offer must not unlock before the path is really complete (spec §8.4). The gating is correct; the content is the gap.
+
+## ADR-024 · Local demo leads and cloud leads share one state machine
+
+In local demo mode (`NEXT_PUBLIC_FORCE_LOCAL_MODE=true` or the store's `local` mode), the handoff, the partner steps and the done screen keep leads on this device. Transitions use the same `canTransition` rules as the server. The UI shows the same local-mode banner as the rest of the demo. Cloud mode posts to the routes. Both paths are in `src/lib/lead-client.ts`.
+
+## ADR-025 · Partner events are signed on the server only
+
+The browser never holds `PARTNER_WEBHOOK_SECRET`. `POST /api/simulator/partner-event` checks that the caller owns the lead, signs the canonical payload and calls the postback handler, which verifies the HMAC. The postback's canonical payload is `refCode, partnerId, event, meta, timestamp`, in that key order.
+
+## ADR-026 · Unknown offers render the not-found page with status 200
+
+Partial prerendering and Cache Components do not allow `dynamicParams = false`, and the shell streams before `notFound()` runs, so an unknown `/offer/<id>` shows the on-brand not-found page with HTTP 200. Fix later with a proxy-level 404 for unknown offer ids. Tracked in PROGRESS.md.
+
+## ADR-027 · Lead references are Crockford base32 from crypto.getRandomValues
+
+`FZ-` plus 8 characters from `0-9A-Z` without I, L, O and U. Generated in `src/lib/ref-code.ts` and used by the API and by local mode.
+

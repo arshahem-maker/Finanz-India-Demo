@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import 'server-only';
+import { generateRefCode } from '@/lib/ref-code';
 
 /**
  * POST /api/leads — Create a lead and begin handoff to partner.
@@ -37,16 +38,6 @@ const leadSchema = z.object({
     intent: z.string(),
   }),
 });
-
-function generateRefCode(): string {
-  // Generate FZ-XXXXXXXX format ref code
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  let code = '';
-  for (let i = 0; i < 8; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return `FZ-${code}`;
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -136,6 +127,17 @@ export async function POST(request: NextRequest) {
         { error: 'Failed to create lead' },
         { status: 500 },
       );
+    }
+
+    // Every transition writes a lead_events row, creation included (the engine funnel relies on it).
+    const { error: createdEventError } = await supabase.from('lead_events').insert({
+      lead_id: data.id,
+      from_status: null,
+      to_status: 'created',
+      source: 'app',
+    });
+    if (createdEventError) {
+      console.error('Lead creation event error:', createdEventError);
     }
 
     // Advance status to handed_off

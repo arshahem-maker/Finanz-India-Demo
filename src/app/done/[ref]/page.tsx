@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { use, useEffect, useMemo, useState } from 'react';
+import type { LeadStatus } from '@/lib/lead-machine';
+import { loadLead, type LeadView } from '@/lib/lead-client';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Check } from 'lucide-react';
@@ -15,54 +17,93 @@ import { Check } from 'lucide-react';
  */
 
 type TimelineStep = {
-  id: string;
+  id: LeadStatus;
   label: string;
-  timestamp: Date;
+  timestamp?: Date;
   status: 'completed' | 'pending';
 };
 
-export default function DonePage({ params: { ref } }: { params: { ref: string } }) {
+const STAGES: { id: LeadStatus; label: string }[] = [
+  { id: 'created', label: 'Lead created' },
+  { id: 'handed_off', label: 'Handed off to partner' },
+  { id: 'kyc_started', label: 'KYC verification started' },
+  { id: 'account_opened', label: 'Account opened' },
+  { id: 'activated', label: 'First SIP activated' },
+];
+
+type LoadState =
+  | { kind: 'loading' }
+  | { kind: 'missing' }
+  | { kind: 'error'; message: string }
+  | { kind: 'ready'; lead: LeadView };
+
+function StatusPanel({ title, body }: { title: string; body?: string }) {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-forest-50 px-4">
+      <div role="status" className="w-full max-w-sm rounded-lg bg-white p-6 text-center">
+        <h1 className="text-xl font-bold text-forest-900">{title}</h1>
+        {body && <p className="mt-2 text-sm text-forest-600">{body}</p>}
+      </div>
+    </div>
+  );
+}
+
+export default function DonePage({ params }: { params: Promise<{ ref: string }> }) {
+  const { ref } = use(params);
   const [nudgesEnabled, setNudgesEnabled] = useState(true);
   const [exportedCal, setExportedCal] = useState(false);
 
-  // Mock timeline: in production, fetch from lead_events table
-  // Use useMemo to avoid calling Date.now() during render
+  const [loadState, setLoadState] = useState<LoadState>({ kind: 'loading' });
+
+  useEffect(() => {
+    let cancelled = false;
+    loadLead(ref)
+      .then((lead) => {
+        if (!cancelled) setLoadState(lead ? { kind: 'ready', lead } : { kind: 'missing' });
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setLoadState({
+            kind: 'error',
+            message: err instanceof Error ? err.message : 'Could not load your request.',
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ref]);
+
+  // Built from the lead's real events. Stages not reached yet stay pending.
   const timeline = useMemo((): TimelineStep[] => {
-    // eslint-disable-next-line react-hooks/purity
-    const now = Date.now();
-    return [
-      {
-        id: 'created',
-        label: 'Lead created',
-        timestamp: new Date(now),
-        status: 'completed',
-      },
-      {
-        id: 'handed_off',
-        label: 'Handed off to partner',
-        timestamp: new Date(now + 1 * 60000),
-        status: 'completed',
-      },
-      {
-        id: 'kyc_started',
-        label: 'KYC verification started',
-        timestamp: new Date(now + 2 * 60000),
-        status: 'completed',
-      },
-      {
-        id: 'account_opened',
-        label: 'Account opened',
-        timestamp: new Date(now + 3 * 60000),
-        status: 'completed',
-      },
-      {
-        id: 'activated',
-        label: 'First SIP activated',
-        timestamp: new Date(now + 4 * 60000),
-        status: 'completed',
-      },
-    ];
-  }, []);
+    if (loadState.kind !== 'ready') return [];
+    const events = loadState.lead.events;
+    return STAGES.map((stage) => {
+      const hit = events.find((e) => e.to === stage.id);
+      return {
+        id: stage.id,
+        label: stage.label,
+        timestamp: hit ? new Date(hit.at) : undefined,
+        status: hit ? 'completed' : 'pending',
+      };
+    });
+  }, [loadState]);
+
+  if (loadState.kind === 'loading') {
+    return <StatusPanel title="Loading your request…" />;
+  }
+  if (loadState.kind === 'missing') {
+    return (
+      <StatusPanel
+        title="We couldn't find this request"
+        body="It may have been made on another device. Start from an offer to make a new request."
+      />
+    );
+  }
+  if (loadState.kind === 'error') {
+    return <StatusPanel title="Something went wrong" body={loadState.message} />;
+  }
+  const activated = loadState.lead.status === 'activated';
 
   const firstSIPDate = timeline.find((s) => s.id === 'activated')?.timestamp;
 
@@ -113,9 +154,13 @@ END:VCALENDAR`;
         {/* Success banner */}
         <div className="mb-8 rounded-lg bg-lime-50 p-4 text-center">
           <div className="mb-2 text-5xl">🎉</div>
-          <h1 className="text-2xl font-bold text-forest-900">Account Activated</h1>
+          <h1 className="text-2xl font-bold text-forest-900">
+            {activated ? 'Account Activated' : 'Request in progress'}
+          </h1>
           <p className="mt-2 text-sm text-forest-600">
-            Your first SIP is now running. Here&apos;s your journey:
+            {activated
+              ? "Your first SIP is now running. Here's your journey:"
+              : "Here's where your request stands:"}
           </p>
         </div>
 
@@ -128,8 +173,12 @@ END:VCALENDAR`;
               <div key={step.id} className="flex gap-4">
                 {/* Timeline node */}
                 <div className="flex flex-col items-center">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-lime-600 text-white">
-                    <Check size={20} />
+                  <div
+                    className={`flex h-10 w-10 items-center justify-center rounded-full ${
+                      step.status === 'completed' ? 'bg-lime-600 text-white' : 'bg-forest-100 text-forest-600'
+                    }`}
+                  >
+                    {step.status === 'completed' ? <Check size={20} /> : <span>{idx + 1}</span>}
                   </div>
                   {idx < timeline.length - 1 && (
                     <div className="mt-2 h-12 w-0.5 bg-lime-600" />
@@ -140,13 +189,15 @@ END:VCALENDAR`;
                 <div className="pb-4 pt-1">
                   <div className="font-semibold text-forest-900">{step.label}</div>
                   <div className="text-xs text-forest-500">
-                    {step.timestamp.toLocaleString('en-IN', {
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      hour12: true,
-                    })}
+                    {step.timestamp
+                      ? step.timestamp.toLocaleString('en-IN', {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          hour12: true,
+                        })
+                      : 'Waiting'}
                   </div>
                 </div>
               </div>
@@ -213,9 +264,9 @@ END:VCALENDAR`;
         <div className="mt-8 rounded-lg bg-blue-50 p-4 text-sm text-blue-900">
           <div className="font-semibold mb-2">Next Steps</div>
           <ul className="space-y-1 text-xs">
-            <li>✓ Check your email for account confirmation</li>
-            <li>✓ Monthly SIP of ₹5,000 starts next month</li>
-            <li>✓ Track investments in your partner dashboard</li>
+            <li>✓ Confirmation is shown in your partner account (simulated)</li>
+            <li>✓ SIP amount is set with the partner (₹5,000 is illustrative)</li>
+            <li>✓ Track investments in your partner dashboard (simulated)</li>
           </ul>
         </div>
       </div>

@@ -15,14 +15,8 @@ export interface DemoLeadConfig {
 /**
  * Generate a unique ref code (FZ-XXXXXXXX format)
  */
-export function generateRefCode(): string {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  let code = '';
-  for (let i = 0; i < 8; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return `FZ-${code}`;
-}
+import { generateRefCode } from '@/lib/ref-code';
+export { generateRefCode };
 
 /**
  * Seed a full journey to a specific stage

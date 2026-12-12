@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { getPartner, OFFERS } from '@/content/offers';
+import { reportPartnerEvent } from '@/lib/lead-client';
 
 /**
  * /partner/[partnerId]/[ref] — Partner KYC simulator
@@ -24,24 +26,20 @@ type KYCStep =
   | 'completed';
 
 export default function PartnerKYCPage({
-  params: { partnerId, ref },
+  params,
 }: {
-  params: { partnerId: string; ref: string };
+  params: Promise<{ partnerId: string; ref: string }>;
 }) {
+  const { partnerId, ref } = use(params);
   const router = useRouter();
   const [step, setStep] = useState<KYCStep>('digilocker');
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  // Partner config
-  const partners: Record<string, { name: string; color: string }> = {
-    'peepal-invest': { name: 'Peepal Invest', color: '#4F7C00' },
-    'nilgiri-markets': { name: 'Nilgiri Markets', color: '#1D3557' },
-    'tulsi-bank': { name: 'Tulsi Bank', color: '#8B4513' },
-  };
-
-  const partner = partners[partnerId] || { name: 'Partner', color: '#17380E' };
+  const partner = getPartner(partnerId);
+  const offer = Object.values(OFFERS).find((o) => o.partnerId === partnerId);
+  const partnerName = partner?.name ?? 'Demo partner';
 
   const steps: { key: KYCStep; label: string }[] = [
     { key: 'digilocker', label: 'Verify identity' },
@@ -55,21 +53,24 @@ export default function PartnerKYCPage({
 
   const handleOTPSubmit = async () => {
     setError(null);
-
     if (otp !== '123456') {
       setError('Invalid OTP. Try 123456 for demo.');
       return;
     }
-
     setLoading(true);
-    setTimeout(() => {
+    try {
+      await reportPartnerEvent(ref, 'kyc_started');
       setOtp('');
       setStep('penny_drop');
+    } catch (err) {
+      console.error('KYC start error:', err);
+      setError(err instanceof Error ? err.message : 'Could not start verification.');
+    } finally {
       setLoading(false);
-    }, 800);
+    }
   };
 
-  const handlePennyDrop = async () => {
+  const handlePennyDrop = () => {
     setLoading(true);
     setTimeout(() => {
       setStep('esign');
@@ -77,7 +78,7 @@ export default function PartnerKYCPage({
     }, 800);
   };
 
-  const handleESign = async () => {
+  const handleESign = () => {
     setLoading(true);
     setTimeout(() => {
       setStep('sip_funding');
@@ -86,33 +87,21 @@ export default function PartnerKYCPage({
   };
 
   const handleFundSIP = async () => {
+    setError(null);
     setLoading(true);
-    setTimeout(async () => {
-      // Send postback to Finanz
-      try {
-        // The simulator signs the postback on the server (the secret never reaches the browser).
-        const res = await fetch('/api/simulator/partner-event', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ref, event: 'activated' }),
-        });
-
-        if (!res.ok) {
-          throw new Error(`Partner postback failed with HTTP ${res.status}`);
-        }
-
-        setStep('completed');
-        // Redirect to done screen after 2s
-        setTimeout(() => {
-          router.push(`/done/${ref}`);
-        }, 2000);
-      } catch (err) {
-        // Visible failure, never silent (CLAUDE.md: never fail silently).
-        console.error('Partner postback error:', err);
-        setError('We could not confirm the account with Finanz. Please try again.');
-      }
+    try {
+      // The partner reports the account, then the first SIP. Each step is a signed postback in cloud mode.
+      await reportPartnerEvent(ref, 'account_opened');
+      await reportPartnerEvent(ref, 'activated');
+      setStep('completed');
+      setTimeout(() => router.push(`/done/${ref}`), 2000);
+    } catch (err) {
+      // Visible failure, never silent (CLAUDE.md: never fail silently).
+      console.error('Partner postback error:', err);
+      setError('We could not confirm the account with Finanz. Please try again.');
+    } finally {
       setLoading(false);
-    }, 800);
+    }
   };
 
   const handleExit = () => {
@@ -125,8 +114,8 @@ export default function PartnerKYCPage({
         {/* Header */}
         <div className="mb-6 text-center">
           <div className="mb-2 text-sm text-forest-700">Setting up account with</div>
-          <h1 className="text-2xl font-bold" style={{ color: partner.color }}>
-            {partner.name}
+          <h1 className="text-2xl font-bold" style={{ color: partner?.brandColor ?? '#17380E' }}>
+            {partnerName}
           </h1>
         </div>
 
@@ -178,6 +167,7 @@ export default function PartnerKYCPage({
               <input
                 type="text"
                 placeholder="Enter OTP"
+                aria-label="One-time password"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.slice(0, 6))}
                 className="mb-2 w-full rounded-lg border border-forest-300 px-3 py-2 text-center text-lg tracking-widest focus:border-lime-600 focus:outline-none"
@@ -221,7 +211,7 @@ export default function PartnerKYCPage({
                 </div>
                 <div className="max-h-32 overflow-y-auto text-xs text-forest-600">
                   <p className="mb-2">
-                    1. I authorize {partner.name} to open a brokerage account in my name.
+                    1. I authorize {partnerName} to open a brokerage account in my name.
                   </p>
                   <p className="mb-2">
                     2. I consent to receiving communications via email and SMS.
@@ -253,7 +243,7 @@ export default function PartnerKYCPage({
                   <div className="text-sm font-semibold text-forest-900">
                     Fund
                   </div>
-                  <div className="text-sm text-forest-700">Nifty 50 Direct Plan</div>
+                  <div className="text-sm text-forest-700">{offer?.product ?? 'Demo product'}</div>
                 </div>
               </div>
             </div>

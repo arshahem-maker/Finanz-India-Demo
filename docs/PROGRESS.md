@@ -117,30 +117,38 @@ Cloud verification (production, after merge):
 - The database row matches the answers: first job, first SIP, ₹25k–50k, adult, onboarded, 20 kiwis, 5 hearts.
 - Phase 3 is complete.
 
-## Phase 5 · Offer, handoff, partner sim, postback, done (in progress)
+## Phase 5 · Offer, handoff, partner sim, postback, done (in review)
 
-Done on `phase-5-offer-consent` (not merged):
+Done (branch `phase-5-journey-spec`, PR pending merge):
 
-- Route folders were created with literal backslashes (`\[ref\]`). Renamed to real dynamic segments. The build failed on this, and it is now green.
-- `POST /api/partner/postback` verifies an HMAC-SHA256 signature with `PARTNER_WEBHOOK_SECRET` (503 if unset, 403 on a bad signature, 5-minute freshness window). It looks the lead up by `ref_code`, checks the partner, and uses `canTransition`. Repeats are no-ops. Each change writes a `lead_events` row.
-- `POST /api/simulator/partner-event` is the simulated partner. It checks the caller owns the lead, signs server-side, and forwards to the postback handler. The browser never sees the webhook secret. The offer, handoff and partner pages now use it. The old unsigned calls are gone.
-- The partner page shows a visible error when the postback fails. It used to fail silently.
-- Fixed zod v4 typing (`err.issues`, two-argument `z.record`) and the `refCode` definite-assignment error.
-- Added the shadcn `card` primitive (imported by the Phase 5 pages, never installed).
+- Route folders had literal backslashes in their names. Renamed to real dynamic segments. The build is green.
+- `POST /api/partner/postback` verifies an HMAC-SHA256 signature (`PARTNER_WEBHOOK_SECRET`), enforces the 5-minute window, checks the lead's partner, applies `canTransition`, and writes a `lead_events` row. Repeats are no-ops.
+- `POST /api/simulator/partner-event` is the simulated partner. It checks the caller owns the lead, signs server-side and forwards to the postback. The browser never holds the secret.
+- `GET /api/leads/[ref]` returns the owner's lead and its timeline. Unknown or foreign refs get 404.
+- Lead creation writes the `created` event as well as `handed_off`.
+- Local demo mode keeps the same lead flow on the device (`src/lib/lead-client.ts`, `leads` in the store), with the same transition rules.
+- Offers and partners come from one catalogue, `src/content/offers.ts`, matching the DB seed ids.
+- Partner KYC and the done screen read real state. The done timeline comes from the lead's events and shows pending stages honestly. Unknown refs say so.
+- Fixed a root bug: Next 16 `params` is a Promise. The client pages now use `use(params)`. Without this, the offer, handoff and partner steps received `undefined` ids.
+- Compliance: no pre-ticked optional consent, the fund name removed from partner copy, the "check your email" claim removed (no email is sent).
+- Accessibility: consent checkbox wrapped in its label, OTP field has an accessible name.
+- Refs use Crockford base32 with `crypto.getRandomValues` (ADR-027).
+- The e2e journey was rewritten against the real screens and copy. It seeds an onboarded device, so it starts at the offer.
 
-Gate results (local):
+Gate results (local, before merge):
 
-- `npm run check`: lint, typecheck, 66 unit tests and contrast all pass.
-- `npm run build`: passes.
-- `e2e/journey.spec.ts`: 12 of 38 pass; 26 fail. The spec was written before the UI, so it expects copy that does not exist ("Learn, compare & invest", "Start learning", "Proceed") and numeric lesson ids. It must be rewritten against the real screens. Not yet green.
+- `npm run check`: lint, typecheck, 73 unit tests, contrast pass.
+- `npm run build` (local demo flag): passes.
+- `npx playwright test`: 18 of 18 pass (journey 7 × 2 viewports, onboarding, lesson-hearts).
 
-Live (production, before this branch merges):
+Not yet verified:
 
-- `/` 200, `/api/health` `{"ok":true,"db":"up","mode":"cloud"}`, `/start` 200, `/engine` 404 (Phase 7).
-- `PARTNER_WEBHOOK_SECRET` is set on Vercel production.
+- Cloud-mode lead flow against Supabase (the API routes and the `GET` route). Local mode is covered by e2e. Verify with a prod smoke run after merge.
+- Calendar `.ics` opened in a calendar app.
 
-Open for Phase 5 acceptance:
+Known gaps (logged in DECISIONS.md):
 
-- Rewrite `e2e/journey.spec.ts` against the real copy and routes, then get it green on mobile and desktop.
-- Not yet verified: `/done/[ref]` timeline and `.ics`, `demo.seedTo` in e2e, and a prod smoke run after merge.
-- After merge: send the production URL with a 5-line status (Phase 5 checkpoint).
+- Unknown offers render the on-brand 404 page with HTTP 200 (ADR-026).
+- The qualification score sent with a lead is `0` until readiness is computed (`TODO(readiness)` in `lead-client.ts`).
+
+After merge: send the production URL with a 5-line status (Phase 5 checkpoint).

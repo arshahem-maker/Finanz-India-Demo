@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { createHandoff } from '@/lib/lead-client';
 import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -17,10 +18,11 @@ import { Card } from '@/components/ui/card';
  */
 
 export default function HandoffPage({
-  params: { offerId },
+  params,
 }: {
-  params: { offerId: string };
+  params: Promise<{ offerId: string }>;
 }) {
+  const { offerId } = use(params);
   return (
     <Suspense fallback={<HandoffLoadingStub />}>
       <HandoffContent offerId={offerId} />
@@ -41,60 +43,20 @@ function HandoffLoadingStub() {
 function HandoffContent({ offerId }: { offerId: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [shareData, setShareData] = useState(true);
+  // Optional consent is never pre-ticked (MASTER_PROMPT Part 2 rule 6).
+  const [shareData, setShareData] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleProceed = async () => {
     setLoading(true);
     setError(null);
-
     try {
-      // Step 1: Record consent
-      const consentRes = await fetch('/api/consents', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          purpose: 'partner_share',
-          partnerId: 'demo',
-          granted: shareData,
-          fields: shareData ? ['name', 'mobile'] : [],
-          noticeVersion: 'in-2026-12-v1',
-        }),
-      });
-
-      if (!consentRes.ok) {
-        throw new Error('Failed to record consent');
-      }
-
-      const consentData = await consentRes.json();
-
-      // Step 2: Create lead
-      const leadRes = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          offerId,
-          consentId: consentData.consentId,
-          qualification: {
-            lessons_done: 1, // For demo, assume 1 lesson done
-            path_score: 75,
-            readiness: 80,
-            intent: 'first_sip',
-          },
-        }),
-      });
-
-      if (!leadRes.ok) {
-        throw new Error('Failed to create lead');
-      }
-
-      const leadData = await leadRes.json();
-
-      // Step 3: Redirect to partner KYC
-      router.push(leadData.redirectUrl);
+      const { redirectUrl } = await createHandoff(offerId, shareData);
+      router.push(redirectUrl);
     } catch (err) {
+      // Visible error, never silent. The user stays here and can try again.
       console.error('Handoff error:', err);
-      setError(err instanceof Error ? err.message : 'An error occurred');
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
       setLoading(false);
     }
   };
@@ -119,7 +81,7 @@ function HandoffContent({ offerId }: { offerId: string }) {
         <div className="mb-6 space-y-4">
           {/* Share data */}
           <Card className="bg-white p-4">
-            <div className="flex items-start gap-3">
+            <label className="flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
                 checked={shareData}
@@ -134,7 +96,7 @@ function HandoffContent({ offerId }: { offerId: string }) {
                   Name, mobile, income band
                 </div>
               </div>
-            </div>
+            </label>
           </Card>
 
           {/* Never shared */}
