@@ -235,3 +235,14 @@ What changed: the home screen's first render (before the device copy loads) now 
 
 Phase 8 status: the Lighthouse targets are met on `/home` (100, 100, 96, 100) and on `/start` (95, 100, 96, 100 when measured). The axe suite covers 15 screens on mobile and desktop, and the presenter panel is covered by the desktop runs. The copy was checked for banned compliance phrases; a full editorial proofread of every screen is not done and should happen before the case is submitted.
 
+Phase 9 · Hardening and handover (branch `docs/phase-9-final`):
+
+- History secret scan: clean. Supabase advisors: no ERROR-level findings (ADR-031). Write routes capped per visitor (ADR-030). Production dependencies: 0 known vulnerabilities.
+- Security review recorded (ADR-032). Production CSP drops `unsafe-eval`; a journey test fails on any CSP violation.
+- README and two-minute demo script written and checked against the config.
+- Deck kit: `npm run export:deck` writes seven journey screenshots, the engine screenshot and the QR code (pointing at the public site). Regenerated from the current code.
+- Walkthrough video: `npm run` script `scripts/record-walkthrough.mjs` writes `exports/deck/walkthrough.webm` (about 4 MB). ffmpeg is not installed, so no MP4 conversion; the video is git-ignored.
+- Independent review: first FAIL, fixed in two rounds (PRs #41, #42). Re-review: see the final report.
+- Final production smoke test passes.
+- Open: the copy was checked for banned phrases but not read in full for editorial quality; the kiwi shop (a cut line) is not built; the profile route's cloud write is not yet verified; Gemini is wired but not exercised live (no key); unknown offers return HTTP 200 (ADR-026).
+
