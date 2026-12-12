@@ -11,7 +11,8 @@ export const FACTS = {
   "F-01": {
     id: "F-01",
     text: "87.7% of individual F&O traders made net losses in FY26.",
-    source: "SEBI study (Aug 2026), via Business Today / Moneylife",
+    source:
+      "SEBI, Trading Behaviour of Individual Traders in the Equity Derivatives Segment (FY25–FY26), Aug 2026: population table",
   },
   "F-02": {
     id: "F-02",
@@ -21,7 +22,7 @@ export const FACTS = {
   "F-03": {
     id: "F-03",
     text: "63% of Indian households know at least one securities-market product, but only 9.5% invest.",
-    source: "SEBI Investor Survey 2025",
+    source: "SEBI Investor Survey 2025, main report (Sep 2025)",
   },
   "F-04": {
     id: "F-04",
