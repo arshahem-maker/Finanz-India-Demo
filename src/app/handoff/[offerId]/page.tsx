@@ -130,7 +130,7 @@ function HandoffContent({ offerId }: { offerId: string }) {
         <Card className="mb-6 bg-forest-50 p-4">
           <p className="text-xs text-forest-700">
             You&apos;re about to leave Finanz and open an account with our partner.
-            When you&apos;re done, we&apos;ll show you a signed record of what happened.
+            When you&apos;re done, we&apos;ll show you what happened, step by step.
           </p>
         </Card>
 

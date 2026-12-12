@@ -13,7 +13,7 @@ export const STORIES: readonly Story[] = [
     title: "Myth of the day",
     cards: [
       { type: "intro", title: "MYTH OF THE DAY", body: "Money myths spread fast. Let's test one today." },
-      { type: "mythfact", title: "YOU NEED LAKHS TO START", myth: "You need lakhs to start investing.", fact: "Some fund houses let first-time investors start a SIP with ₹250 a month. Conditions apply.", sourceId: "F-06" },
+      { type: "mythfact", title: "YOU NEED LAKHS TO START", myth: "You need lakhs to start investing.", fact: "Some fund houses accept small monthly SIPs from first-time investors. Conditions apply.", sourceId: "F-06" },
       { type: "mythfact", title: "BEATING THE MARKET IS EASY", myth: "Skilled traders reliably beat the market.", fact: "SEBI's study found most individual F&O traders lost money in FY26.", sourceId: "F-01" },
       { type: "concept", title: "WHY MYTHS STICK", body: "Stories of big wins get shared. Losses stay quiet. Ask what the full record shows before you believe a single example." },
       { type: "summary", title: "CHECK BEFORE YOU BELIEVE", takeaways: ["Ask for the full record, not one win.", "Small starts are real starts.", "Check claims against official data."], nextUp: "Back to Home" },

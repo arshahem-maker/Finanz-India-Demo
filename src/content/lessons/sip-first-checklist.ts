@@ -16,9 +16,9 @@ export const sipFirstChecklist: Lesson = {
     },
     {
       type: "mythfact",
-      title: "THE ₹250 START",
+      title: "THE SMALL START",
       myth: "The minimum is always big.",
-      fact: "Under the small-ticket SIP framework, some fund houses let first-time investors start with ₹250 a month. Conditions apply and vary by fund house.",
+      fact: "Under the small-ticket SIP framework, some fund houses accept small monthly SIPs from first-time investors. Conditions apply and vary by fund house.",
       sourceId: "F-06",
     },
     {
@@ -38,7 +38,7 @@ export const sipFirstChecklist: Lesson = {
       title: "YOU'RE READY TO LOOK",
       takeaways: [
         "Gather the five items before you open an account.",
-        "Start small. ₹250 a month is a real start.",
+        "Start small. A small monthly amount is a real start.",
         "Education stays free. The partner does the investing.",
       ],
       nextUp: "Look at a partner offer",

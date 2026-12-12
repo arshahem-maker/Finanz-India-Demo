@@ -57,7 +57,7 @@ export const sipHabitNotHype: Lesson = {
       type: "mythfact",
       title: "MYTH OR FACT",
       myth: "You need lakhs to start.",
-      fact: "Some fund houses let first-time investors start a SIP with ₹250 a month. Conditions apply.",
+      fact: "Some fund houses accept small monthly SIPs from first-time investors. Conditions apply.",
       sourceId: "F-06",
     },
     {
@@ -98,7 +98,7 @@ export const sipHabitNotHype: Lesson = {
       takeaways: [
         "A SIP is a habit, not a hype.",
         "Dips are when the habit works.",
-        "₹250 is a real start.",
+        "A small monthly amount is a real start.",
       ],
       nextUp: "Direct vs regular plans",
     },

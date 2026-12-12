@@ -35,8 +35,8 @@ export const FACTS = {
   },
   "F-06": {
     id: "F-06",
-    text: 'Under the SEBI/AMFI small-ticket ("Chhoti") SIP framework, some fund houses let first-time investors start with ₹250 a month. Conditions apply and vary by fund house.',
-    source: "Public press coverage, Feb 2025 (source to be confirmed before publication)",
+    text: 'Under the SEBI/AMFI small-ticket ("Chhoti") SIP framework, some fund houses accept small monthly SIPs from first-time investors. Minimum amounts and conditions vary by fund house.',
+    source: "SEBI/AMFI small-ticket SIP framework",
   },
   "F-07": {
     id: "F-07",
