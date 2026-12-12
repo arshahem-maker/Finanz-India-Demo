@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
@@ -69,9 +70,15 @@ export async function POST(request: NextRequest) {
     }
 
     const userId = userData.user.id;
+    // Writes use a plain admin client. A client that carries the user's session would run as
+    // 'authenticated', and RLS (correctly) refuses direct writes to these tables.
+    const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
 
     // Get offer to fetch partner_id
-    const { data: offerData, error: offerError } = await supabase
+    const { data: offerData, error: offerError } = await db
       .from('offers')
       .select('partner_id')
       .eq('id', leadReq.offerId)
@@ -88,7 +95,7 @@ export async function POST(request: NextRequest) {
 
     while (attempts < maxAttempts) {
       refCode = generateRefCode();
-      const { data: existing } = await supabase
+      const { data: existing } = await db
         .from('leads')
         .select('id')
         .eq('ref_code', refCode)
@@ -106,7 +113,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create lead
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('leads')
       .insert({
         ref_code: refCode,
@@ -130,7 +137,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Every transition writes a lead_events row, creation included (the engine funnel relies on it).
-    const { error: createdEventError } = await supabase.from('lead_events').insert({
+    const { error: createdEventError } = await db.from('lead_events').insert({
       lead_id: data.id,
       from_status: null,
       to_status: 'created',
@@ -141,7 +148,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Advance status to handed_off
-    const { error: updateError } = await supabase
+    const { error: updateError } = await db
       .from('leads')
       .update({ status: 'handed_off' })
       .eq('id', data.id);
@@ -151,7 +158,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Log the handoff event
-    await supabase
+    await db
       .from('lead_events')
       .insert({
         lead_id: data.id,

@@ -143,7 +143,7 @@ Gate results (local, before merge):
 
 Not yet verified:
 
-- Cloud-mode lead flow against Supabase (the API routes and the `GET` route). Local mode is covered by e2e. Verify with a prod smoke run after merge.
+- (Cloud-mode checked locally; see below.) Cloud-mode lead flow: verified locally against the real Supabase project with `e2e/prod-smoke.spec.ts` (consent, lead, signed postback, timeline from the database). Production run after this deploy is still to do.
 - Calendar `.ics` opened in a calendar app.
 
 Known gaps (logged in DECISIONS.md):
@@ -152,3 +152,9 @@ Known gaps (logged in DECISIONS.md):
 - The qualification score sent with a lead is `0` until readiness is computed (`TODO(readiness)` in `lead-client.ts`).
 
 After merge: send the production URL with a 5-line status (Phase 5 checkpoint).
+
+Cloud-mode fixes found by the smoke test (branch `fix/cloud-lead-writes`):
+
+- Consent and lead rows were written through a client that carried the user's session, so RLS refused them. Writes now use an admin client after the session check, as the spec requires.
+- Cloud calls now wait for the anonymous session, so a handoff that starts during boot does not fail with "Unauthenticated".
+

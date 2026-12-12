@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
@@ -60,9 +61,15 @@ export async function POST(request: NextRequest) {
     }
 
     const userId = userData.user.id;
+    // Writes use a plain admin client. A client that carries the user's session would run as
+    // 'authenticated', and RLS (correctly) refuses direct writes to these tables.
+    const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
 
     // Insert consent (append-only)
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('consents')
       .insert({
         user_id: userId,
