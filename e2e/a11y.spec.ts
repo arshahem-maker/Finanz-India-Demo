@@ -1,0 +1,67 @@
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+/**
+ * Accessibility: axe finds no serious or critical issues on the journey and content screens
+ * (MASTER_PROMPT §1.4). Runs in local demo mode with an onboarded, path-complete device.
+ */
+const STORE_KEY = 'finanz-india-v1';
+const SIP_PATH = ['sip-what-is-investing', 'sip-habit-not-hype', 'sip-direct-vs-regular', 'sip-fno-is-not-a-shortcut', 'sip-first-checklist'];
+
+async function seed(page: Page) {
+  await page.addInitScript(
+    ({ key, ids }: { key: string; ids: string[] }) => {
+      if (localStorage.getItem(key)) return;
+      const progress = Object.fromEntries(ids.map((id) => [id, { completed: true, bestScore: 80, attempts: 1 }]));
+      const state = {
+        answers: { stage: 'first_job', goal: 'first_sip', incomeBand: '25k_50k', name: 'Asha' },
+        isAdult: true,
+        onboardedAt: '2026-12-01T09:00:00.000Z',
+        kiwis: 20,
+        hearts: 5,
+        heartsRefillAt: null,
+        progress,
+        mode: 'local',
+        pending: [],
+        leads: {},
+      };
+      localStorage.setItem(key, JSON.stringify({ state, version: 0 }));
+    },
+    { key: STORE_KEY, ids: SIP_PATH },
+  );
+}
+
+const SCREENS = [
+  '/home',
+  '/offer/peepal-first-sip',
+  '/handoff/peepal-first-sip',
+  '/learn',
+  '/tools',
+  '/tools/sip',
+  '/tools/credit',
+  '/ask',
+  '/profile',
+  '/profile/privacy',
+  '/engine',
+  '/about',
+  '/lesson/sip-habit-not-hype',
+  '/story/story-scam-shield',
+  '/partner/peepal-invest/FZ-ABCDEFGH',
+];
+
+test.beforeEach(async ({ page }) => {
+  await seed(page);
+});
+
+for (const path of SCREENS) {
+  test(`no serious or critical accessibility issues on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('main, h1').first()).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const blocking = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(
+      blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
+      `${path} has blocking axe violations`,
+    ).toEqual([]);
+  });
+}

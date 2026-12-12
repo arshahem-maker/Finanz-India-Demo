@@ -90,7 +90,7 @@ function OfferContent({ offerId }: { offerId: string }) {
           <div className="mb-6 space-y-2">
             {offer.benefits.map((benefit, i) => (
               <div key={i} className="flex items-start gap-2">
-                <span className="mt-1 text-lime-600">✓</span>
+                <span className="mt-1 text-lime-700">✓</span>
                 <span className="text-sm text-forest-700">{benefit}</span>
               </div>
             ))}
@@ -122,7 +122,7 @@ function OfferContent({ offerId }: { offerId: string }) {
           <Button
             onClick={handleProceed}
             disabled={loading || !unlocked}
-            className="w-full bg-lime-600 text-white hover:bg-lime-700"
+            className="w-full bg-lime-500 text-forest-900 hover:bg-lime-400"
             size="lg"
           >
             {loading ? 'Opening...' : 'Compare offer'}
@@ -140,7 +140,7 @@ function OfferContent({ offerId }: { offerId: string }) {
 
         {/* Footer note */}
         <p className="mt-6 text-center text-xs text-forest-600">
-          <Link href="/about" className="text-lime-600 hover:underline">
+          <Link href="/about" className="text-lime-700 hover:underline">
             How Finanz makes money
           </Link>
         </p>

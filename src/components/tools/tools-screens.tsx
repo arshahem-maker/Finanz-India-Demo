@@ -199,7 +199,7 @@ export function SplitterTool() {
           </div>
         ))}
         <p className="text-forest-600 text-xs">The four buckets always add up to 100%.</p>
-        <Button onClick={() => saveSplit(split)} className="w-full bg-lime-600 text-white hover:bg-lime-700" size="lg">
+        <Button onClick={() => saveSplit(split)} className="w-full bg-lime-500 text-forest-900 hover:bg-lime-400" size="lg">
           Save as my plan
         </Button>
         {savedSplit && <p className="text-forest-700 text-sm">Saved on this device.</p>}
@@ -270,7 +270,7 @@ export function CreditTool() {
               </fieldset>
             </Card>
           ))}
-          <Button onClick={() => setShowResult(true)} disabled={!answered} className="w-full bg-lime-600 text-white hover:bg-lime-700" size="lg">
+          <Button onClick={() => setShowResult(true)} disabled={!answered} className="w-full bg-lime-500 text-forest-900 hover:bg-lime-400" size="lg">
             See my result
           </Button>
         </>

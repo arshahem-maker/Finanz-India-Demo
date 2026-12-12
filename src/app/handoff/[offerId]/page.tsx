@@ -136,7 +136,7 @@ function HandoffContent({ offerId }: { offerId: string }) {
           <Button
             onClick={handleProceed}
             disabled={loading}
-            className="w-full bg-lime-600 text-white hover:bg-lime-700"
+            className="w-full bg-lime-500 text-forest-900 hover:bg-lime-400"
             size="lg"
           >
             {loading ? 'Opening partner...' : 'Next: Partner account'}
