@@ -36,6 +36,10 @@ test('partner journey completes in cloud mode with a real signed postback', asyn
     .poll(async () => (await page.context().cookies()).some((c) => c.name.includes('auth-token')))
     .toBe(true);
 
+  // Profile edits in cloud mode: the signed-in session may change its own display name.
+  const profile = await page.request.patch('/api/profile', { data: { name: 'Smoke test' } });
+  expect(profile.ok(), 'PATCH /api/profile').toBe(true);
+
   // Complete the SIP path on the server, through the same route the lesson player uses.
   for (const lessonId of SIP_PATH) {
     const res = await page.request.post('/api/lessons/complete', { data: { lessonId, attempts: [] } });

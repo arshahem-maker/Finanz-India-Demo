@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import { notFound } from 'next/navigation';
 import { getOffer } from '@/content/offers';
 import { OfferPage } from './offer-view';
@@ -7,6 +8,7 @@ import { OfferPage } from './offer-view';
  * The interactive view lives in offer-view.tsx.
  */
 export default async function Page({ params }: { params: Promise<{ offerId: string }> }) {
+  await connection(); // render per request, so an unknown id can return a real 404 status
   const { offerId } = await params;
   if (!getOffer(offerId)) {
     notFound();
