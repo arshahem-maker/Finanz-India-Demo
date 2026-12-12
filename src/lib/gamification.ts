@@ -95,3 +95,15 @@ export function applyPracticeCorrect(state: HeartState, correct: number, now: nu
   if (hearts >= MAX_HEARTS) return { hearts, heartsRefillAt: null };
   return { hearts, heartsRefillAt: refilled.heartsRefillAt ?? now + HEART_REFILL_MS };
 }
+
+/** Kiwi shop: a streak freeze costs 100 kiwis. Kiwis are cosmetic and never buy anything financial. */
+export const STREAK_FREEZE_PRICE = 100;
+
+/** Returns the new balances, or null when the learner cannot afford it. */
+export function buyStreakFreeze(state: {
+  kiwis: number;
+  freezes: number;
+}): { kiwis: number; freezes: number } | null {
+  if (state.kiwis < STREAK_FREEZE_PRICE) return null;
+  return { kiwis: state.kiwis - STREAK_FREEZE_PRICE, freezes: state.freezes + 1 };
+}

@@ -73,6 +73,33 @@ See `.env.example`. Values are never committed.
 - **Engine aggregates.** `engine_overview(30)` is a SQL function that returns counts only, with a k-anonymity floor
   of five.
 
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[Learner screens<br/>mobile 390 x 844]
+    Store[(Zustand store<br/>on device)]
+    UI <--> Store
+  end
+  subgraph Next[Next.js 16 routes]
+    API[/api/lessons, /api/leads, /api/consents, /api/me/*/]
+    Sim[/api/simulator/partner-event<br/>signs with HMAC/]
+    Post[/api/partner/postback<br/>verifies signature/]
+    Eng[/api/engine/overview/]
+  end
+  subgraph Supabase[Postgres + RLS]
+    Rows[(profiles, user_stats,<br/>lesson_progress, leads, events)]
+    Agg[engine_overview p_days<br/>counts only, k >= 5]
+  end
+  Store -- sync queue --> API
+  API -- admin client after session check --> Rows
+  UI -- own rows under RLS --> Rows
+  UI -- partner step --> Sim
+  Sim --> Post
+  Post -- lead event --> Rows
+  Eng --> Agg
+  Agg --> Rows
+```
+
 Decisions and their reasons are in `docs/DECISIONS.md`. The build log is `docs/PROGRESS.md`.
 
 ## Free-tier notes

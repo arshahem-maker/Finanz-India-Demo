@@ -1,5 +1,6 @@
 "use client";
 
+import { ListenButton } from "@/components/lesson/listen-button";
 import {
   CtcCard,
   EmergencyCard,
@@ -316,6 +317,7 @@ function CardView({
           }
         >
           <p className="text-lg leading-7">{card.body}</p>
+          <ListenButton text={`${card.title}. ${card.body}`} />
           {card.sourceId ? <Source id={card.sourceId} /> : null}
         </Stage>
       );

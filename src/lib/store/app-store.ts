@@ -9,6 +9,7 @@ import {
   applyWrongAnswer,
   refillHearts,
   type HeartState,
+  buyStreakFreeze as buyStreakFreezeRule,
 } from "@/lib/gamification";
 import { canTransition, type LeadStatus } from "@/lib/lead-machine";
 import { touchStreak, type StreakState } from "@/lib/gamification";
@@ -76,6 +77,10 @@ export interface AppState {
   loseHeart: (now: number) => void;
   /** Local mode only: practice answers earn one heart each. The server does the same in cloud mode. */
   addPracticeHearts: (correct: number) => void;
+  /** Local mode and cloud reply: spend 100 kiwis for a streak freeze. Returns false when short. */
+  buyStreakFreeze: () => boolean;
+  /** Cloud reply for a shop purchase: kiwis and streak only, never hearts. */
+  applyShopStats: (stats: { kiwis: number; streak: StreakState }) => void;
   /** Apply the refill rule. Call on mount and before showing hearts. */
   tickHearts: (now: number) => void;
   /** Local record of a finished lesson. The server recomputes the same numbers in cloud mode. */
@@ -139,6 +144,16 @@ export const useAppStore = create<AppState>()(
         );
         set({ hearts: next.hearts, heartsRefillAt: next.heartsRefillAt });
       },
+
+      buyStreakFreeze: () => {
+        const s = get();
+        const next = buyStreakFreezeRule({ kiwis: s.kiwis, freezes: s.streak.freezes });
+        if (!next) return false;
+        set({ kiwis: next.kiwis, streak: { ...s.streak, freezes: next.freezes } });
+        return true;
+      },
+
+      applyShopStats: (stats) => set({ kiwis: stats.kiwis, streak: stats.streak }),
 
       addPracticeHearts: (correct) => {
         const s = get();
