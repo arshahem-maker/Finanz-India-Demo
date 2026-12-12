@@ -51,7 +51,9 @@ export function HomeScreen() {
     // so the first paint is fast (Largest Contentful Paint) without flashing someone else's progress.
     return (
       <div className="bg-surface-2 min-h-dvh px-4 pt-6" aria-busy="true">
-        <h1 className="text-forest-900 font-display text-5xl uppercase leading-[0.95]">Your learning home</h1>
+        <h1 className="text-forest-900 font-display text-5xl leading-[0.95] uppercase">
+          Your learning home
+        </h1>
         <p className="text-forest-600 mt-2 text-sm">Loading your progress…</p>
       </div>
     );
@@ -119,7 +121,7 @@ export function HomeScreen() {
 
       <div className="space-y-4">
         <PaydayCard payday={answers.payday} />
-        <ReadinessCard score={readiness} />
+        <ReadinessCard score={readiness} pathDone={sipDone === sipIds.length} />
         <MythCard />
       </div>
     </div>
@@ -207,7 +209,7 @@ function PaydayCard({ payday }: { payday?: number }) {
   );
 }
 
-function ReadinessCard({ score }: { score: number }) {
+function ReadinessCard({ score, pathDone }: { score: number; pathDone: boolean }) {
   return (
     <SmartCard title="First-SIP readiness">
       <div className="flex items-center gap-4">
@@ -225,7 +227,9 @@ function ReadinessCard({ score }: { score: number }) {
           </span>
         </div>
         <p className={cn("text-ink-500 text-sm", score >= 80 && "text-forest-700 font-semibold")}>
-          Finish the SIP path to build your readiness.
+          {pathDone
+            ? "Path complete. Readiness is a guide, not a pass mark."
+            : "Finish the SIP path to build your readiness."}
         </p>
       </div>
     </SmartCard>

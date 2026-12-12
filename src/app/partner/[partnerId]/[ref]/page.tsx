@@ -201,7 +201,7 @@ export default function PartnerKYCPage({
                   <p className="mb-2">
                     1. I authorize {partnerName} to open an investing account in my name.
                   </p>
-                  <p>3. I have read and accept the terms of service.</p>
+                  <p>2. I have read and accept the terms of service.</p>
                 </div>
               </div>
               <label className="text-forest-900 mt-4 flex items-start gap-3 text-sm">
