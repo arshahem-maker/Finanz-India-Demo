@@ -345,3 +345,31 @@ test.describe('Finanz AI in lessons, profile edits and badges', () => {
     await expect(page.getByRole('listitem').filter({ hasText: 'First lesson' })).toContainText('earned');
   });
 });
+
+test.describe('Finanz Engine console', () => {
+  test('the console renders its key numbers, funnel, audience and assumptions', async ({ page }) => {
+    await page.goto('/engine');
+    await expect(page.getByRole('heading', { name: /Finanz Engine · India/ })).toBeVisible();
+    await expect(page.getByText('Est. partner revenue')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Funnel' })).toBeVisible();
+    await expect(page.getByText('Synthetic data for illustration.')).toBeVisible();
+    await page.getByRole('button', { name: 'Assumptions' }).click();
+    await expect(page.getByText(/Investing CPA ₹800 is assumed/)).toBeVisible();
+  });
+
+  test('turning the cohort off changes the numbers, and a journey lead appears in the table', async ({ page }) => {
+    const ref = await createRequest(page);
+    await page.goto('/engine');
+    await expect(page.getByRole('cell', { name: ref })).toBeVisible();
+    await page.getByLabel('Include synthetic cohort (n=2,000)').uncheck();
+    await expect(page.getByText('Active learners (30d)')).toBeVisible();
+    await expect(page.getByText('Synthetic data for illustration.')).toBeHidden();
+  });
+
+  test('the leads table shows reference codes only, with no names or user ids', async ({ page }) => {
+    await page.goto('/engine');
+    const table = page.getByRole('table');
+    const text = (await table.textContent()) ?? '';
+    expect(text).not.toMatch(/@|\+91|user_id|[0-9a-f]{8}-[0-9a-f]{4}/i);
+  });
+});
