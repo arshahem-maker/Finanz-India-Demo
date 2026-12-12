@@ -62,7 +62,8 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
   function resetDemo() {
     window.localStorage.clear();
     setConfirmReset(false);
-    router.push("/start");
+    // A full load drops the in-memory store as well, so the reset is complete.
+    window.location.assign("/start");
   }
 
   const active = currentStepIndex(pathname);

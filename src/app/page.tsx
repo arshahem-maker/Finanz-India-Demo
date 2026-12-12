@@ -1,25 +1,27 @@
-import { AnonSessionBoot } from "@/components/session/anon-session-boot";
+"use client";
 
-// Phase 1 placeholder. The real home and onboarding screens arrive in Phases 2 and 3.
-export default function HomePlaceholder() {
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+import { Wordmark } from "@/components/brand/wordmark";
+import { useAppStore } from "@/lib/store/app-store";
+import { useHydrated } from "@/lib/store/use-hydrated";
+
+/** Root: returning users go to Home, new visitors go to onboarding. Brand card while deciding. */
+export default function RootPage() {
+  const router = useRouter();
+  const hydrated = useHydrated();
+  const onboardedAt = useAppStore((s) => s.onboardedAt);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    router.replace(onboardedAt ? "/home" : "/start");
+  }, [hydrated, onboardedAt, router]);
+
   return (
-    <main
-      className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center"
-      style={{ background: "#17380E", color: "#FFFFFF" }}
-    >
-      <AnonSessionBoot />
-      <p className="text-xs font-semibold tracking-widest uppercase" style={{ color: "#BFF29C" }}>
-        Prototype · not an official Finanz release
-      </p>
-      <h1
-        className="text-5xl leading-[0.95] font-black tracking-tight uppercase"
-        style={{ color: "#88E649" }}
-      >
-        Finanz India
-      </h1>
-      <p className="max-w-sm text-base leading-6" style={{ color: "#EAF9DD" }}>
-        Know your money, choose your life. Education only. No investment advice.
-      </p>
+    <main className="bg-forest-700 flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center text-white">
+      <Wordmark />
+      <p className="max-w-xs text-white/80">Know your money, choose your life.</p>
     </main>
   );
 }
