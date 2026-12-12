@@ -289,7 +289,7 @@ function IncomeQuestion({
     <section className="mt-8 flex flex-1 flex-col gap-4">
       <h1 className="font-display text-4xl leading-[0.95] uppercase">Monthly take-home?</h1>
       <p className="text-ink-500 text-sm">
-        Only used to personalise your lessons. Partners never see your answer.
+        Only used to personalise your lessons. Partners see only what you tick on the consent screen.
       </p>
       <ul className="space-y-3">
         {Q3.map((o) => (

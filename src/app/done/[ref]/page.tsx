@@ -167,7 +167,7 @@ END:VCALENDAR`;
 
         {/* Timeline */}
         <Card className="mb-8 bg-white p-6">
-          <h2 className="mb-6 text-lg font-semibold text-forest-900">Your Journey</h2>
+          <h2 className="mb-6 text-lg font-semibold text-forest-900">Your journey</h2>
 
           <div className="space-y-4">
             {timeline.map((step, idx) => (
@@ -256,7 +256,7 @@ END:VCALENDAR`;
 
           {/* Reference */}
           <Card className="bg-forest-50 p-3 text-center">
-            <div className="text-xs text-forest-600">Reference Code</div>
+            <div className="text-xs text-forest-600">Reference code</div>
             <div className="font-mono text-sm font-semibold text-forest-900">{ref}</div>
           </Card>
 
@@ -273,7 +273,7 @@ END:VCALENDAR`;
 
         {/* Next steps */}
         <div className="mt-8 rounded-lg bg-blue-50 p-4 text-sm text-blue-900">
-          <div className="font-semibold mb-2">Next Steps</div>
+          <div className="font-semibold mb-2">Next steps</div>
           <ul className="space-y-1 text-xs">
             <li>✓ Confirmation is shown in your partner account (simulated)</li>
             <li>✓ SIP amount is set with the partner (₹5,000 is illustrative)</li>

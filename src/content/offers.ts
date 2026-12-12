@@ -59,7 +59,7 @@ export const OFFERS: Readonly<Record<string, Offer>> = {
     product: 'Monthly investing account',
     category: 'investing',
     cta: 'Open account',
-    benefits: ['Free account opening', 'Monthly SIP set-up in the app', 'Payout shown before you apply'],
+    benefits: ['Account opening in the app', 'Monthly SIP set-up in the app'],
   },
   'nilgiri-first-sip': {
     id: 'nilgiri-first-sip',
@@ -68,7 +68,7 @@ export const OFFERS: Readonly<Record<string, Offer>> = {
     product: 'Investing account with ETF access',
     category: 'investing',
     cta: 'Open account',
-    benefits: ['Free account opening', 'Fee table shown before you apply', 'Next-business-day activation'],
+    benefits: ['Account opening in the app', 'Fee table shown before you apply', 'Next-business-day activation'],
   },
   'tulsi-firstcard': {
     id: 'tulsi-firstcard',
