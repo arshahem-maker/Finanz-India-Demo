@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { LIMITS } from '@/lib/rate-limits';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
@@ -69,6 +70,22 @@ export async function POST(request: NextRequest) {
 
 
     // Insert consent (append-only)
+    // Rate limit: consent records are append-only, so cap how many one visitor can write.
+    const { count: consentCount, error: capError } = await db
+      .from('consents')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId);
+    if (capError) {
+      console.error('Consent cap read error:', capError);
+      return NextResponse.json({ error: 'Could not check your limit' }, { status: 500 });
+    }
+    if ((consentCount ?? 0) >= LIMITS.consentsTotal) {
+      return NextResponse.json(
+        { error: { code: 'rate_limited', message: 'Too many consent records for this device.' } },
+        { status: 429 },
+      );
+    }
+
     const { data, error } = await db
       .from('consents')
       .insert({

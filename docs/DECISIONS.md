@@ -144,3 +144,15 @@ Trade-off: more commits on `main`, in exchange for a graph that shows each branc
 
 Each offer names its learning path. The client hides the offer until the path is complete, and `POST /api/leads` checks `lesson_progress` again and refuses with 403 `not_eligible` otherwise. The qualification snapshot (lessons done, path score, readiness) is computed from real progress. The checklist is excluded from readiness until it is tracked, rather than assumed done.
 
+## ADR-030 · Write-route limits are counted from the database
+
+Leads: at most 10 per visitor per IST day. Consents: at most 100 per visitor in total. Both count rows, so the limit holds across serverless instances. A capped request gets 429 with a plain message and writes nothing. The IST day boundary is tested.
+
+## ADR-031 · Supabase security advisors triaged for handover (no ERROR)
+
+Run on the live project. No ERROR-level findings. Accepted WARN and INFO items:
+- `ai_usage` and `events` have RLS but no client policies. They are server-only by design, so clients should never read them.
+- `engine_overview` is SECURITY DEFINER and callable by anon and authenticated. The public console needs it, and it returns aggregates only (ADR-029 and the spec's section 6.2).
+- Anonymous-access policies on the per-user tables. Anonymous sign-in identifies a visitor, and each policy only exposes that visitor's own rows.
+- Leaked-password protection and MFA are off. The app has no password login, so these do not apply.
+

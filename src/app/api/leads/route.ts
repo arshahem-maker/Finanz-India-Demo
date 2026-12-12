@@ -6,6 +6,7 @@ import { z } from 'zod';
 import 'server-only';
 import { generateRefCode } from '@/lib/ref-code';
 import { pathComplete } from '@/content/lessons';
+import { istDayStartIso, LIMITS } from '@/lib/rate-limits';
 
 /**
  * POST /api/leads — Create a lead and begin handoff to partner.
@@ -104,6 +105,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: { code: 'not_eligible', message: 'Finish the lessons on this path first.' } },
         { status: 403 },
+      );
+    }
+
+    // Rate limit: a visitor can open a limited number of leads per IST day.
+    const { count: leadsToday, error: capError } = await db
+      .from('leads')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .gte('created_at', istDayStartIso());
+    if (capError) {
+      console.error('Lead cap read error:', capError);
+      return NextResponse.json({ error: 'Could not check your limit' }, { status: 500 });
+    }
+    if ((leadsToday ?? 0) >= LIMITS.leadsPerDay) {
+      return NextResponse.json(
+        { error: { code: 'rate_limited', message: 'You have opened too many requests today. Try again tomorrow.' } },
+        { status: 429 },
       );
     }
 
