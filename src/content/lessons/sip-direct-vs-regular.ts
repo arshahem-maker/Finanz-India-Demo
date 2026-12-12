@@ -4,7 +4,7 @@ import type { Lesson } from "../schema";
 // open item; this lesson points learners to the SIP slider from the habit lesson instead.
 export const sipDirectVsRegular: Lesson = {
   id: "sip-direct-vs-regular",
-  title: "What a yearly cost does",
+  title: "Direct vs regular: the yearly cost",
   pathId: "sip-path",
   minutes: 4,
   cards: [
