@@ -50,6 +50,9 @@ const SCREENS = [
 ];
 
 test.beforeEach(async ({ page }) => {
+  // Scan with reduced motion on. The app honours it (aurora and drifts stop), so animations cannot be
+  // mid-transition when axe reads colours. That mid-transition state caused the intermittent failures.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await seed(page);
 });
 
