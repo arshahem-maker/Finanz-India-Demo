@@ -167,3 +167,10 @@ Earlier-phase items closed (branch `feat/offer-eligibility`):
 
 Production smoke (cloud, live URL): passes on `main` after PR #20 (37 s, with cold starts). Phase 5 journey complete. The one open acceptance item is `/engine` rendering live data, which belongs to Phase 7.
 
+Profile and privacy (branch `feat/profile-privacy`):
+
+- `/profile` shows lessons, kiwis and hearts from this device, and links to privacy.
+- `/profile/privacy` downloads a JSON copy of the data and erases it. Erasing requires typing DELETE. Local mode works fully.
+- Cloud routes: `GET /api/me/export` (JSON attachment) and `POST /api/me/delete` (requires `{"confirm":"DELETE"}`, returns 204, and deletes the auth user so the cascade removes every row).
+- Cloud routes are not yet verified against the database. Supabase rate-limited anonymous sign-ups from this IP after repeated test runs. Verify export and erase on a fresh session once the limit resets, then delete the test user.
+

@@ -204,3 +204,31 @@ test.describe('Learn, stories and the path map', () => {
   });
 });
 
+
+test.describe('Profile and privacy', () => {
+  test('the profile shows progress and links to privacy', async ({ page }) => {
+    await page.goto('/profile');
+    await expect(page.getByText('Privacy and your data')).toBeVisible();
+    await expect(page.getByText('Lessons', { exact: true })).toBeVisible();
+  });
+
+  test('download my data produces a JSON file', async ({ page }) => {
+    await page.goto('/profile/privacy');
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download my data' }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('finanz-my-data.json');
+  });
+
+  test('erasing needs the word DELETE, then clears this device and returns to start', async ({ page }) => {
+    await page.goto('/profile/privacy');
+    const erase = page.getByRole('button', { name: 'Erase my data' });
+    await expect(erase).toBeDisabled();
+    await page.getByLabel('Type DELETE to confirm').fill('delete');
+    await expect(erase).toBeDisabled();
+    await page.getByLabel('Type DELETE to confirm').fill('DELETE');
+    await expect(erase).toBeEnabled();
+    await erase.click();
+    await page.waitForURL('**/start');
+  });
+});
