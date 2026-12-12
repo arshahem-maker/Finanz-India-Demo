@@ -58,3 +58,8 @@ lighthouse-*.json
 
 # Playwright MCP working files
 .playwright-mcp/
+
+# promo film: its own dependencies, copied deck assets and renders (MASTER_PROMPT Phase 10)
+/video/node_modules
+/video/out
+/video/public/deck
