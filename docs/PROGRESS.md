@@ -10,8 +10,8 @@ Production URL: https://finanz-india-demo.vercel.app (placeholder page; health a
 | 2 · Design system and shell                      | Done, merged (#4)     | `phase-2-design-system`   |
 | 3 · Onboarding, Home, store and sync             | Done, merged (#5, #6) | `phase-3-onboarding-home` |
 | 4 · Lesson engine and showcase lesson            | Done, merged (#10, #11) | `phase-4-lessons`         |
-| 5 · Offer, handoff, partner sim, postback, done  | In progress           | `phase-5-offer-consent`   |
-| 6 · All content, Tools, Ask, Profile and Privacy | Not started           |                           |
+| 5 · Offer, handoff, partner sim, postback, done  | Done, merged (#12–#21). Engine acceptance moved to Phase 7 | `phase-5-journey-spec` and follow-ups |
+| 6 · All content, Tools, Ask, Profile and Privacy | Mostly done. Open: Gemini layer, Profile edits and streak/badges, kiwi shop, cloud check of export and erase | PRs #13–#27 |
 | 7 · Finanz Engine India console                  | Not started           |                           |
 | 8 · Polish                                       | Not started           |                           |
 | 9 · Hardening and handover                       | Not started           |                           |
@@ -180,4 +180,14 @@ Finanz AI (branch `feat/ask-retrieval`):
 - Each answer ends with the education-only disclaimer and passes the compliance check. If a snippet breaks the rules, the answer falls back to a neutral pointer.
 - Open: the optional Gemini layer and `POST /api/ask` (system instruction, post-filter, and the 20-questions-per-IST-day limit in `ai_usage`). Retrieval is the fallback for all of them.
 - Open: the floating Ask button inside lessons.
+
+## Status review (this session)
+
+Re-read against MASTER_PROMPT and the git history on the date of this review.
+
+- Phase 5 is complete except the `/engine` acceptance item, which belongs to Phase 7.
+- Phase 6 has: all lesson content in §9.2 (16 lessons, a bonus, four stories), the glossary, the `/learn` map, the interactive cards the spec names (sliders for fee drag, minimum-due payoff, CTC split, emergency months; the splitter card), the four tools, Finanz AI retrieval, and Profile and Privacy with export and erase in local mode.
+- Phase 6 still open: the Gemini layer and `POST /api/ask` with its rate limit; the floating Ask button in lessons; Profile edits (name, stage, goal, income), streak and badges; the kiwi shop (a cut line in §17); cloud verification of export and erase. Sign-up from this machine was rate-limited by repeated probes, so that check waits for the limit to reset.
+- Phases 7, 8 and 9 have not started.
+- Known gaps: ADR-026 (unknown offers return 200), and the SIP chart in the tools is two bars, not the area chart in §8.9.
 
