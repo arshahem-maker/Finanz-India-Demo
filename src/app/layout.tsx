@@ -1,3 +1,4 @@
+import { ThemeSync } from "@/components/shop/theme-sync";
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Passion_One } from "next/font/google";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-full">
         <AnonSessionBoot />
         {/* Suspense lets the presenter read the URL during prerender of dynamic routes (lesson player). */}
+        <ThemeSync />
         <Suspense fallback={null}>
           <PresenterShell>{children}</PresenterShell>
         </Suspense>

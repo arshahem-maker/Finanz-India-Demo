@@ -413,6 +413,28 @@ export type Database = {
         };
         Relationships: [];
       };
+      shop_purchases: {
+        Row: {
+          bought_at: string;
+          item_id: string;
+          kiwis_spent: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bought_at?: string;
+          item_id: string;
+          kiwis_spent: number;
+          user_id: string;
+        };
+        Update: {
+          bought_at?: string;
+          item_id?: string;
+          kiwis_spent?: number;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       user_stats: {
         Row: {
           badges: string[];
@@ -461,6 +483,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      engine_daily: { Args: { p_days?: number }; Returns: Json };
       cleanup_stale_anonymous_users: {
         Args: Record<PropertyKey, never>;
         Returns: number;
