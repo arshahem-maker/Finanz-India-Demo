@@ -2,7 +2,10 @@
 
 import { useState } from 'react';
 import { notFound, useRouter } from 'next/navigation';
-import { getOffer, getPartner } from '@/content/offers';
+import { getOffer, getPartner, offerUnlocked } from '@/content/offers';
+import { PATH_LESSONS } from '@/content/lessons';
+import { useAppStore } from '@/lib/store/app-store';
+import { useHydrated } from '@/lib/store/use-hydrated';
 import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -46,6 +49,11 @@ function OfferContent({ offerId }: { offerId: string }) {
     notFound();
   }
   const partner = getPartner(offer.partnerId);
+  const hydrated = useHydrated();
+  const progress = useAppStore((s) => s.progress);
+  const completedIds = new Set(Object.keys(progress).filter((id) => progress[id]?.completed));
+  const unlocked = hydrated && offerUnlocked(offer, completedIds);
+  const nextLesson = (PATH_LESSONS[offer.pathId] ?? []).find((id) => !completedIds.has(id));
 
   const handleProceed = () => {
     setLoading(true);
@@ -99,11 +107,21 @@ function OfferContent({ offerId }: { offerId: string }) {
           </div>
         </Card>
 
+        {/* Unlock gate: an offer shows only after its path is complete (MASTER_PROMPT §8.4) */}
+        {hydrated && !unlocked && nextLesson && (
+          <Card className="mb-4 bg-white p-4 text-center">
+            <p className="text-sm text-forest-700">Finish this learning path to unlock the offer.</p>
+            <Link href={`/lesson/${nextLesson}`} className="mt-2 inline-block text-sm font-semibold text-lime-700 underline">
+              Continue your path
+            </Link>
+          </Card>
+        )}
+
         {/* Equal-weight CTAs */}
         <div className="space-y-3">
           <Button
             onClick={handleProceed}
-            disabled={loading}
+            disabled={loading || !unlocked}
             className="w-full bg-lime-600 text-white hover:bg-lime-700"
             size="lg"
           >

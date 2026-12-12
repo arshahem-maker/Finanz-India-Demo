@@ -7,10 +7,37 @@ import { test, expect } from '@playwright/test';
  */
 test.skip(!process.env.BASE_URL, 'Runs only against a live URL (set BASE_URL)');
 
+const SIP_PATH = [
+  'sip-what-is-investing',
+  'sip-habit-not-hype',
+  'sip-direct-vs-regular',
+  'sip-fno-is-not-a-shortcut',
+  'sip-first-checklist',
+];
+
 test('partner journey completes in cloud mode with a real signed postback', async ({ page }) => {
+  // The lesson screens record progress on the device as well as on the server. Seed the device
+  // copy here, so the client gate passes; the server re-checks the path on its own.
+  await page.addInitScript((ids: string[]) => {
+    if (localStorage.getItem('finanz-india-v1')) return;
+    const progress = Object.fromEntries(ids.map((id) => [id, { completed: true, bestScore: 80, attempts: 1 }]));
+    localStorage.setItem('finanz-india-v1', JSON.stringify({ state: { progress }, version: 0 }));
+  }, SIP_PATH);
+
   // Load the app first so the anonymous session is created before the lead calls.
   await page.goto('/');
   await page.waitForURL(/\/(start|home)$/);
+
+  // Wait for the anonymous session cookie, which the boot sign-in sets asynchronously.
+  await expect
+    .poll(async () => (await page.context().cookies()).some((c) => c.name.includes('auth-token')))
+    .toBe(true);
+
+  // Complete the SIP path on the server, through the same route the lesson player uses.
+  for (const lessonId of SIP_PATH) {
+    const res = await page.request.post('/api/lessons/complete', { data: { lessonId, attempts: [] } });
+    expect(res.ok(), `completing ${lessonId}`).toBe(true);
+  }
 
   await page.goto('/handoff/peepal-first-sip');
   await page.getByRole('button', { name: 'Next: Partner account' }).click();

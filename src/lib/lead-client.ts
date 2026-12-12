@@ -2,7 +2,9 @@
  * Browser-side lead operations. Each one runs on the server in cloud mode and on this device in
  * local demo mode (CLAUDE.md: local demo mode is an approved, visible fallback, never silent).
  */
-import { getOffer } from '@/content/offers';
+import { getOffer, offerUnlocked } from '@/content/offers';
+import { PATH_LESSONS } from '@/content/lessons';
+import { readinessScore } from '@/lib/readiness';
 import type { LeadStatus } from '@/lib/lead-machine';
 import { generateRefCode } from '@/lib/ref-code';
 import { useAppStore } from '@/lib/store/app-store';
@@ -13,6 +15,30 @@ export type PartnerEvent = 'kyc_started' | 'account_opened' | 'activated';
 export interface LeadTimelineEvent {
   to: LeadStatus;
   at: string;
+}
+
+/** The qualification snapshot sent with a lead (MASTER_PROMPT §11.1), computed from real progress. */
+export function qualificationFrom(progress: Record<string, { completed: boolean; bestScore: number }>) {
+  const sipIds = PATH_LESSONS['sip-path'] ?? [];
+  const completedIds = new Set(Object.keys(progress).filter((id) => progress[id]?.completed));
+  const sipDone = sipIds.filter((id) => completedIds.has(id));
+  const scores = sipDone.map((id) => progress[id].bestScore);
+  const quizAccuracy = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length / 100 : 0;
+  const readiness = readinessScore({
+    sipLessonsDone: sipDone.length,
+    sipLessonsTotal: sipIds.length,
+    checklistConfirmed: 0,
+    // The checklist is not tracked yet, so it is excluded from the score rather than assumed done.
+    checklistTotal: 0,
+    quizAccuracy,
+  });
+  return {
+    lessons_done: completedIds.size,
+    path_score: sipIds.length ? Math.round((sipDone.length / sipIds.length) * 100) : 0,
+    readiness,
+    intent: 'first_sip',
+    completedIds,
+  };
 }
 
 export interface LeadView {
@@ -51,6 +77,11 @@ export async function createHandoff(
   if (!offer) throw new Error('This offer is no longer available.');
 
   const fields = shareProfile ? ['name', 'mobile'] : [];
+  const progress = useAppStore.getState().progress;
+  const { completedIds, ...qualification } = qualificationFrom(progress);
+  if (!offerUnlocked(offer, completedIds)) {
+    throw new Error('Finish the lessons on this path to unlock this offer.');
+  }
 
   if (isLocalMode()) {
     const ref = generateRefCode();
@@ -85,15 +116,13 @@ export async function createHandoff(
   if (!consentRes.ok) throw new Error(`Could not record your consent (${await readError(consentRes)}).`);
   const { consentId } = (await consentRes.json()) as { consentId: string };
 
-  const lessonsDone = Object.values(useAppStore.getState().progress).filter((p) => p.completed).length;
-  // TODO(readiness): the qualification score is not computed yet; send the lesson count only.
   const leadRes = await fetch('/api/leads', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       offerId,
       consentId,
-      qualification: { lessons_done: lessonsDone, path_score: 0, readiness: 0, intent: 'first_sip' },
+      qualification,
     }),
   });
   if (!leadRes.ok) throw new Error(`Could not open your ${offer.product.toLowerCase()} request (${await readError(leadRes)}).`);
