@@ -121,7 +121,7 @@ test.describe('Partner journey', () => {
 
     await next.click();
     await expect(page.getByText('Review & sign')).toBeVisible();
-    await page.getByLabel('I have read the agreement and I accept points 1 to 3.').check();
+    await page.getByLabel('I have read the agreement and I accept points 1 and 2. (Required)').check();
 
     await next.click();
     await expect(page.getByText('Fund your first SIP')).toBeVisible();
@@ -138,7 +138,7 @@ test.describe('Partner journey', () => {
     await otp.fill('123456');
     await next.click();
     await next.click();
-    await page.getByLabel('I have read the agreement and I accept points 1 to 3.').check();
+    await page.getByLabel('I have read the agreement and I accept points 1 and 2. (Required)').check();
     await next.click();
     await next.click();
     await page.waitForURL(`**/done/${ref}`);

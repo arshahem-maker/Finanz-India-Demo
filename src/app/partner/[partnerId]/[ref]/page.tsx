@@ -31,6 +31,7 @@ export default function PartnerKYCPage({
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState("");
   const [agreed, setAgreed] = useState(false);
+  const [marketing, setMarketing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const partner = getPartner(partnerId);
@@ -200,9 +201,6 @@ export default function PartnerKYCPage({
                   <p className="mb-2">
                     1. I authorize {partnerName} to open an investing account in my name.
                   </p>
-                  <p className="mb-2">
-                    2. I consent to receiving communications via email and SMS.
-                  </p>
                   <p>3. I have read and accept the terms of service.</p>
                 </div>
               </div>
@@ -213,7 +211,16 @@ export default function PartnerKYCPage({
                   onChange={(e) => setAgreed(e.target.checked)}
                   className="mt-1 h-4 w-4"
                 />
-                <span>I have read the agreement and I accept points 1 to 3.</span>
+                <span>I have read the agreement and I accept points 1 and 2. (Required)</span>
+              </label>
+              <label className="text-forest-900 mt-3 flex items-start gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={marketing}
+                  onChange={(e) => setMarketing(e.target.checked)}
+                  className="mt-1 h-4 w-4"
+                />
+                <span>Optional: send me updates by email and SMS.</span>
               </label>
             </div>
           )}
