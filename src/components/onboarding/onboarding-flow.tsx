@@ -196,7 +196,7 @@ function Welcome({ isAdult, onStart }: { isAdult: boolean; onStart: () => void }
         <p className="text-lg text-white/85">
           5-minute lessons for your first salary. Made for India.
         </p>
-        <p className="text-sm text-lime-300">500,000+ new investors trained by Finanz</p>
+        <p className="text-sm text-lime-300">Finanz says it has trained 500,000+ new investors (its own figure, not verified here)</p>
 
         <label className="rounded-card flex items-start gap-3 bg-white/10 p-4">
           <input

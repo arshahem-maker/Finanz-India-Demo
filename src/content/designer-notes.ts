@@ -12,7 +12,7 @@ export const DESIGNER_NOTES: Record<number | "engine", readonly string[]> = {
     "Payday countdown: salary day is the highest-intent moment in a first-jobber's month.",
   ],
   3: [
-    "The quiz targets the real failure mode in India: stopping SIPs (stoppage ratio > 100% in Mar–Apr 2026).",
+    "The quiz targets the real failure mode in India: stopping SIPs (see F-05: more SIPs stopped than started in Mar–Apr 2026).",
     "Illustrative growth with user-chosen assumptions — SEBI bars return claims by educators.",
     "Hearts refill through practice, never payment — Finanz India never charges users.",
   ],
