@@ -13,7 +13,7 @@ Production URL: https://finanz-india-demo.vercel.app (placeholder page; health a
 | 5 · Offer, handoff, partner sim, postback, done  | Done, merged (#12–#21). Engine acceptance moved to Phase 7 | `phase-5-journey-spec` and follow-ups |
 | 6 · All content, Tools, Ask, Profile and Privacy | Mostly done. Open: Gemini layer, Profile edits and streak/badges, kiwi shop, cloud check of export and erase | PRs #13–#27 |
 | 7 · Finanz Engine India console                  | Not started           |                           |
-| 8 · Polish                                       | Not started           |                           |
+| 8 · Polish                                       | Done, merged (#31–#34). Full editorial copy read still to do | `feat/pwa-about-security`, `perf/home-bundle` |
 | 9 · Hardening and handover                       | Not started           |                           |
 | 10 · Bonus (optional)                            | Not started           |                           |
 
@@ -232,4 +232,6 @@ Lighthouse, mobile, `/home` (branch `perf/home-lcp`), measured locally against t
 Lighthouse, mobile, `/home`, after PR for `perf/home-bundle` (measured locally, production build, onboarded profile, default throttling): performance 100, accessibility 100, best practices 96, SEO 100. Largest Contentful Paint 0.9 s, total blocking time 30 ms, cumulative layout shift 0.036.
 
 What changed: the home screen's first render (before the device copy loads) now shows its main heading from the server HTML at the page's primary size, so the first content is visible at once. The personal cards still fill in after hydration, with no personal data in the server HTML. Before this, the largest element was a small card heading that only appeared after hydration. Best practices (96) is above the target.
+
+Phase 8 status: the Lighthouse targets are met on `/home` (100, 100, 96, 100) and on `/start` (95, 100, 96, 100 when measured). The axe suite covers 15 screens on mobile and desktop, and the presenter panel is covered by the desktop runs. The copy was checked for banned compliance phrases; a full editorial proofread of every screen is not done and should happen before the case is submitted.
 
