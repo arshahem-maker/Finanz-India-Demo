@@ -221,3 +221,11 @@ Phase 8 · Polish (branch `feat/pwa-about-security`):
 - Accessibility: `e2e/a11y.spec.ts` runs axe (WCAG 2.0/2.1 A and AA) on 15 screens and fails on serious or critical issues. Fixed: lime-600 buttons and text (white on lime-600 fell below 4.5:1, so the buttons now use the brand pairing of forest text on lime), a keyboard-reachable engine table, and a named lesson progress bar. Result: all screens pass.
 - Open: the Lighthouse run on production (mobile, `/home` and `/start`, target 90 in each category), the copy proofread, and the axe run on the presenter panel at 1440×900.
 
+Lighthouse, mobile, `/home` (branch `perf/home-lcp`), measured locally against the production build with an onboarded profile and Lighthouse's default throttling:
+
+- Before: performance 71, accessibility 100, best practices 96, SEO 100. Largest Contentful Paint 4.6 s, total blocking time 520 ms.
+- After: performance 85, accessibility 100, best practices 96, SEO 100. LCP 4.4 s, total blocking time 50 ms.
+- The target (≥ 90 in each category) is not yet met for performance. What changed: the home placeholder carries a static heading in the server HTML, and the QR library loads only when the laptop panel needs it.
+- What is left: the framework and hydration cost on a simulated mid-range phone (the largest shared chunk is about 230 KB, mostly React and the Next runtime; script evaluation is about 500 ms). Next options: render the home's static structure on the server and hydrate only the personal numbers, and split the shared layout so the presenter code does not load on phones.
+- `/start` measured 95 performance, 100 accessibility, 96 best practices, 100 SEO.
+

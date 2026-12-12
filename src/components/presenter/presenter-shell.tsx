@@ -3,7 +3,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import QRCode from "qrcode";
 
 import { AuroraBackground } from "@/components/brand/aurora-background";
 import { Glass } from "@/components/brand/glass";
@@ -27,11 +26,14 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
   const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
-    void QRCode.toDataURL(window.location.href, {
-      margin: 1,
-      width: 180,
-      color: { dark: "#17380E", light: "#FFFFFF" },
-    }).then(setQr);
+    // Loaded on demand: the QR library is only needed by the laptop panel, not by phones.
+    void import("qrcode").then(({ default: QRCode }) =>
+      QRCode.toDataURL(window.location.href, {
+        margin: 1,
+        width: 180,
+        color: { dark: "#17380E", light: "#FFFFFF" },
+      }),
+    ).then(setQr);
     fetch("/api/health", { cache: "no-store" })
       .then((r) => r.json() as Promise<{ mode?: string }>)
       .then((j) => setMode(j.mode === "cloud" ? "cloud" : "local"))
