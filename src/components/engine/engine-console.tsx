@@ -63,7 +63,8 @@ export function EngineConsole() {
   }, [local]);
 
   const cohort = useMemo(() => syntheticCohort(), []);
-  const partnerNames = useMemo(() => Object.fromEntries(Object.values(PARTNERS).map((p) => [p.id, p.name])), []);
+  // Every partner here is fictional, so the console says so next to the name.
+  const partnerNames = useMemo(() => Object.fromEntries(Object.values(PARTNERS).map((p) => [p.id, `${p.name} (fictional)`])), []);
   const deviceOverview = useMemo(() => {
     const leads = Object.values(deviceLeads).map((l) => ({
       ref: l.ref,

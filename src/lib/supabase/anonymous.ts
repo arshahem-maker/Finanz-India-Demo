@@ -4,7 +4,8 @@ import { createSupabaseBrowserClient } from "./browser";
 
 let inflight: Promise<User | null> | null = null;
 
-const SIGN_IN_RETRY_DELAYS_MS = [2000, 4000, 8000] as const;
+// Two attempts in total (MASTER_PROMPT §5.2.3): the first, then one retry after a short wait.
+const SIGN_IN_RETRY_DELAYS_MS = [1500] as const;
 
 /**
  * Returns the visitor's anonymous user, signing in anonymously when there is no session yet.

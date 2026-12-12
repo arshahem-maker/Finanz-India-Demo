@@ -3,6 +3,7 @@
 import { CtcCard, EmergencyCard, ExpenseCard, PayoffCard, SplitterCard } from "@/components/lesson/illustration-cards";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { X } from "lucide-react";
@@ -106,7 +107,11 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ lessonId: lesson.id, attempts }),
         });
-        if (res.ok) {
+        if (res.status === 401 && mode === "cloud") {
+          // No cloud session: the device copy keeps the progress, so switch modes now and say so.
+          useAppStore.getState().setMode("local");
+          toast("Offline demo mode: progress is saved on this device.");
+        } else if (res.ok) {
           const body = (await res.json()) as {
             stats: { kiwis: number; hearts: number; streak?: StreakState };
             accuracy: number;
@@ -176,16 +181,17 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
         />
       </header>
 
-      {!story && (
-        <Link
-          href={`/ask?q=${encodeURIComponent(lesson.title)}`}
-          className="bg-forest-700 fixed right-4 top-20 z-40 rounded-full px-4 py-2 text-sm font-semibold text-lime-300 shadow-lg"
-        >
-          Ask Finanz AI
-        </Link>
-      )}
-
       <main className="flex flex-1 flex-col px-5 pb-6">
+        {!story && (
+          <div className="flex justify-end pb-2">
+            <Link
+              href={`/ask?q=${encodeURIComponent(lesson.title)}`}
+              className="bg-forest-700 rounded-full px-3 py-1 text-xs font-semibold text-lime-300"
+            >
+              Ask Finanz AI
+            </Link>
+          </div>
+        )}
         {results ? (
           <Results
             lesson={lesson}
