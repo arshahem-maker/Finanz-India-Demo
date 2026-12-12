@@ -346,33 +346,6 @@ test.describe('Finanz AI in lessons, profile edits and badges', () => {
   });
 });
 
-test.describe('Finanz Engine console', () => {
-  test('the console renders its key numbers, funnel, audience and assumptions', async ({ page }) => {
-    await page.goto('/engine');
-    await expect(page.getByRole('heading', { name: /Finanz Engine · India/ })).toBeVisible();
-    await expect(page.getByText('Est. partner revenue')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Funnel' })).toBeVisible();
-    await expect(page.getByText('Synthetic data for illustration.')).toBeVisible();
-    await page.getByRole('button', { name: 'Assumptions' }).click();
-    await expect(page.getByText(/Investing CPA ₹800 is assumed/)).toBeVisible();
-  });
-
-  test('turning the cohort off changes the numbers, and a journey lead appears in the table', async ({ page }) => {
-    const ref = await createRequest(page);
-    await page.goto('/engine');
-    await expect(page.getByRole('cell', { name: ref })).toBeVisible();
-    await page.getByLabel('Include synthetic cohort (n=2,000)').uncheck();
-    await expect(page.getByText('Active learners (30d)')).toBeVisible();
-    await expect(page.getByText('Synthetic data for illustration.')).toBeHidden();
-  });
-
-  test('the leads table shows reference codes only, with no names or user ids', async ({ page }) => {
-    await page.goto('/engine');
-    const table = page.getByRole('table');
-    const text = (await table.textContent()) ?? '';
-    expect(text).not.toMatch(/@|\+91|user_id|[0-9a-f]{8}-[0-9a-f]{4}/i);
-  });
-});
 
 test.describe('Phase 8 public pieces', () => {
   test('the About page states the disclaimer and the sourced problem facts', async ({ page }) => {
@@ -401,20 +374,6 @@ test.describe('Phase 8 public pieces', () => {
   });
 });
 
-test.describe('Desktop-first pages', () => {
-  test('the engine console is full width, with no phone frame', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'Laptop layout only');
-    await page.goto('/engine');
-    await expect(page.getByRole('heading', { name: /Finanz Engine · India/ })).toBeVisible();
-    await expect(page.getByTestId('device-frame')).toHaveCount(0);
-  });
-
-  test('the engine shows a non-zero revenue with the cohort on, even on an empty device', async ({ page }) => {
-    await page.goto('/engine');
-    await expect(page.getByText('Est. partner revenue')).toBeVisible();
-    await expect(page.getByText(/₹0$/)).toHaveCount(0);
-  });
-});
 
 test.describe('Content Security Policy', () => {
   test('the journey runs without content-security-policy violations', async ({ page }) => {

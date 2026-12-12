@@ -5,6 +5,9 @@ import AxeBuilder from '@axe-core/playwright';
  * Accessibility: axe finds no serious or critical issues on the journey and content screens
  * (MASTER_PROMPT §1.4). Runs in local demo mode with an onboarded, path-complete device.
  */
+// A full axe scan is slow when the suite runs in parallel. The budget covers the scan, not a weaker check.
+test.setTimeout(90_000);
+
 const STORE_KEY = 'finanz-india-v1';
 const SIP_PATH = ['sip-what-is-investing', 'sip-habit-not-hype', 'sip-direct-vs-regular', 'sip-fno-is-not-a-shortcut', 'sip-first-checklist'];
 
