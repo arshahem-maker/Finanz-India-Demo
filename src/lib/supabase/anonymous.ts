@@ -21,3 +21,12 @@ export function ensureAnonymousSession(): Promise<User | null> {
   })();
   return inflight;
 }
+
+/**
+ * Drops the stored session and the cached promise, so the next call signs in afresh.
+ * Used when the server rejects the session (for example, the anonymous user was removed).
+ */
+export async function resetAnonymousSession(): Promise<void> {
+  inflight = null;
+  await createSupabaseBrowserClient().auth.signOut({ scope: "local" });
+}
