@@ -2,6 +2,11 @@ import { lessonSchema, type Lesson } from "../schema";
 import { sipFirstChecklist } from "./sip-first-checklist";
 import { sipHabitNotHype } from "./sip-habit-not-hype";
 import { salaryCtcVsInhand } from "./salary-ctc-vs-inhand";
+import { safetyEmergencyFund } from "./safety-emergency-fund";
+import { safetyWhereToPark } from "./safety-where-to-park";
+import { shieldTipGroups } from "./shield-tip-groups";
+import { shieldUpiKycFrauds } from "./shield-upi-kyc-frauds";
+
 import { sipWhatIsInvesting } from "./sip-what-is-investing";
 import { sipDirectVsRegular } from "./sip-direct-vs-regular";
 import { sipFnoIsNotAShortcut } from "./sip-fno-is-not-a-shortcut";
@@ -13,6 +18,10 @@ export const LESSONS: Record<string, Lesson> = {
   [sipHabitNotHype.id]: lessonSchema.parse(sipHabitNotHype),
   [sipFirstChecklist.id]: lessonSchema.parse(sipFirstChecklist),
   [salaryCtcVsInhand.id]: lessonSchema.parse(salaryCtcVsInhand),
+  [safetyEmergencyFund.id]: lessonSchema.parse(safetyEmergencyFund),
+  [safetyWhereToPark.id]: lessonSchema.parse(safetyWhereToPark),
+  [shieldTipGroups.id]: lessonSchema.parse(shieldTipGroups),
+  [shieldUpiKycFrauds.id]: lessonSchema.parse(shieldUpiKycFrauds),
   [sipWhatIsInvesting.id]: lessonSchema.parse(sipWhatIsInvesting),
   [sipDirectVsRegular.id]: lessonSchema.parse(sipDirectVsRegular),
   [sipFnoIsNotAShortcut.id]: lessonSchema.parse(sipFnoIsNotAShortcut),
@@ -25,6 +34,8 @@ export const LESSONS: Record<string, Lesson> = {
  * incomplete until Phase 6 writes the three missing lessons. Missing ids are simply not in LESSONS yet.
  */
 export const PATH_LESSONS: Record<string, string[]> = {
+  "safety-path": ["safety-emergency-fund", "safety-where-to-park"],
+  "shield-path": ["shield-tip-groups", "shield-upi-kyc-frauds"],
   "salary-path": ["salary-ctc-vs-inhand", "salary-day-split", "salary-lifestyle-creep"],
   "sip-path": [
     "sip-what-is-investing",
