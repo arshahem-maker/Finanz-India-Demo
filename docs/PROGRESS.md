@@ -229,3 +229,7 @@ Lighthouse, mobile, `/home` (branch `perf/home-lcp`), measured locally against t
 - What is left: the framework and hydration cost on a simulated mid-range phone (the largest shared chunk is about 230 KB, mostly React and the Next runtime; script evaluation is about 500 ms). Next options: render the home's static structure on the server and hydrate only the personal numbers, and split the shared layout so the presenter code does not load on phones.
 - `/start` measured 95 performance, 100 accessibility, 96 best practices, 100 SEO.
 
+Lighthouse, mobile, `/home`, after PR for `perf/home-bundle` (measured locally, production build, onboarded profile, default throttling): performance 100, accessibility 100, best practices 96, SEO 100. Largest Contentful Paint 0.9 s, total blocking time 30 ms, cumulative layout shift 0.036.
+
+What changed: the home screen's first render (before the device copy loads) now shows its main heading from the server HTML at the page's primary size, so the first content is visible at once. The personal cards still fill in after hydration, with no personal data in the server HTML. Before this, the largest element was a small card heading that only appeared after hydration. Best practices (96) is above the target.
+

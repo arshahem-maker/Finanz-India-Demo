@@ -51,7 +51,7 @@ export function HomeScreen() {
     // so the first paint is fast (Largest Contentful Paint) without flashing someone else's progress.
     return (
       <div className="bg-surface-2 min-h-dvh px-4 pt-6" aria-busy="true">
-        <h1 className="text-forest-900 font-display text-3xl uppercase">Your learning home</h1>
+        <h1 className="text-forest-900 font-display text-5xl uppercase leading-[0.95]">Your learning home</h1>
         <p className="text-forest-600 mt-2 text-sm">Loading your progress…</p>
       </div>
     );
