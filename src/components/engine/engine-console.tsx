@@ -213,7 +213,7 @@ function Funnel({ overview }: { overview: EngineOverview }) {
   const steps: [string, number][] = [
     ["Learners", overview.learners_active],
     ["Qualified", overview.funnel.qualified],
-    ["Consented handoffs", overview.funnel.handed_off],
+    ["Handoffs", overview.funnel.handed_off],
     ["KYC started", overview.funnel.kyc_started],
     ["Accounts opened", overview.funnel.account_opened],
     ["Activated", overview.funnel.activated],

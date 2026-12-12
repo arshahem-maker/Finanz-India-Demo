@@ -125,6 +125,11 @@ export async function createHandoff(
       qualification,
     }),
   });
+  if (leadRes.status === 403) {
+    // The server re-checks lesson progress. A 403 here usually means this device's progress never reached
+    // the server (for example, sign-in was rate-limited), so say that, not "finish the lessons".
+    throw new Error("We could not confirm your lesson progress with the server. Check your connection and try again.");
+  }
   if (!leadRes.ok) throw new Error(`Could not open your ${offer.product.toLowerCase()} request (${await readError(leadRes)}).`);
   const lead = (await leadRes.json()) as { refCode: string; redirectUrl: string };
   return { ref: lead.refCode, redirectUrl: lead.redirectUrl };

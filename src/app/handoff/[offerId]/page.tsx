@@ -95,6 +95,9 @@ function HandoffContent({ offerId }: { offerId: string }) {
                 <div className="mt-1 text-sm text-forest-600">
                   Name, mobile, income band
                 </div>
+                <div className="mt-2 text-xs text-forest-600">
+                  {shareData ? "Ticked: these details go to the partner." : "Unticked: nothing is shared. You can continue."}
+                </div>
               </div>
             </label>
           </Card>

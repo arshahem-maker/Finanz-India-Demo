@@ -7,6 +7,7 @@ import type { NextConfig } from "next";
 const SUPABASE_ORIGIN = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const csp = [
   "default-src 'self'",
+  "worker-src 'self' blob:",
   // 'unsafe-eval' is only needed by the development server's hot reload, never in production builds.
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
