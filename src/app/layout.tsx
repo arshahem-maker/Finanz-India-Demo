@@ -1,26 +1,40 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter, Passion_One } from "next/font/google";
+import { Toaster } from "@/components/ui/sonner";
+import { PresenterShell } from "@/components/presenter/presenter-shell";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const passionOne = Passion_One({
+  weight: ["400", "700", "900"],
   subsets: ["latin"],
+  variable: "--font-passion-one",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
   subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Finanz India (prototype)",
-  description: "A Finanz India case prototype. Education only.",
+  description: "A Finanz India case prototype. Education only. No investment advice.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#17380e",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="en" className={`${passionOne.variable} ${inter.variable} h-full`}>
+      <body className="min-h-full">
+        <PresenterShell>{children}</PresenterShell>
+        <Toaster position="top-center" />
+      </body>
     </html>
   );
 }
