@@ -57,6 +57,7 @@ test('partner journey completes in cloud mode with a real signed postback', asyn
   await expect(page.getByText('Verify your bank account')).toBeVisible();
   await next.click();
   await expect(page.getByText('Review & sign')).toBeVisible();
+  await page.getByLabel('I have read the agreement and I accept points 1 and 2. (Required)').check();
   await next.click();
   await expect(page.getByText('Fund your first SIP')).toBeVisible();
   await next.click();
