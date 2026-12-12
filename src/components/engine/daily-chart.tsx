@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-import { isLocalMode } from "@/lib/lead-client";
 import { dailyFromLeads, type DailyPoint } from "@/lib/engine-daily";
+import { isLocalMode } from "@/lib/lead-client";
 import { useAppStore } from "@/lib/store/app-store";
+import { useHydrated } from "@/lib/store/use-hydrated";
 
 function label(n: number): string {
   return n < 0 ? "<5" : n.toLocaleString("en-IN");
@@ -13,12 +14,21 @@ function label(n: number): string {
 /**
  * Leads per IST day for the last two weeks. Cloud mode reads the aggregate function; local mode builds the
  * same series from the leads on this device. A table sits beside the bars for screen readers.
+ *
+ * Everything that depends on the clock or the device copy runs only after hydration. Reading them during
+ * prerender would make the page render twice.
  */
 export function DailyChart() {
+  const hydrated = useHydrated();
+  if (!hydrated) return <p className="text-sm text-white/70">Loading daily numbers…</p>;
+  return <DailySeries />;
+}
+
+function DailySeries() {
   const deviceLeads = useAppStore((s) => s.leads);
+  const [local] = useState(() => isLocalMode());
   const [points, setPoints] = useState<DailyPoint[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const local = isLocalMode();
 
   useEffect(() => {
     if (local) return;
@@ -40,6 +50,9 @@ export function DailyChart() {
     };
   }, [local]);
 
+  if (failed)
+    return <p className="text-sm text-white/70">Daily numbers are unavailable right now.</p>;
+
   const series: DailyPoint[] | null = local
     ? dailyFromLeads(
         Object.values(deviceLeads).map((l) => ({ createdAt: l.createdAt, status: l.status })),
@@ -48,8 +61,6 @@ export function DailyChart() {
       )
     : points;
 
-  if (failed)
-    return <p className="text-sm text-white/70">Daily numbers are unavailable right now.</p>;
   if (!series) return <p className="text-sm text-white/70">Loading daily numbers…</p>;
 
   const max = Math.max(1, ...series.map((p) => Math.max(0, p.leads)));
