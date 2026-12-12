@@ -77,7 +77,7 @@ test.describe("Finanz Engine console", () => {
     page,
   }) => {
     await page.goto("/engine");
-    const table = page.getByRole("table");
+    const table = page.getByRole("region", { name: "Leads table" }).getByRole("table");
     const text = (await table.textContent()) ?? "";
     expect(text).not.toMatch(/@|\+91|user_id|[0-9a-f]{8}-[0-9a-f]{4}/i);
   });

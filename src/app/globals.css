@@ -154,3 +154,18 @@
     transition-duration: 0.15s !important;
   }
 }
+
+/* Kiwi shop accent themes (MASTER_PROMPT 8.11). Lime is the default; these only swap the primary lime tokens. */
+[data-theme="saffron"] {
+  --color-lime-500: #f5a623;
+  --color-lime-300: #fcd38a;
+  --color-lime-100: #fdf0d5;
+  --color-lime-50: #fef8ec;
+}
+
+[data-theme="teal"] {
+  --color-lime-500: #2bb3a3;
+  --color-lime-300: #9fe3da;
+  --color-lime-100: #e0f6f3;
+  --color-lime-50: #f0fbf9;
+}

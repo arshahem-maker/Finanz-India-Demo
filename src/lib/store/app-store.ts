@@ -13,6 +13,7 @@ import {
 } from "@/lib/gamification";
 import { canTransition, type LeadStatus } from "@/lib/lead-machine";
 import { touchStreak, type StreakState } from "@/lib/gamification";
+import { buyShopItem, canUse, type FrameId, type ShopItemId, type ThemeId } from "@/lib/shop";
 import { istDayKey } from "@/lib/ist";
 
 export type DataMode = "cloud" | "local";
@@ -64,6 +65,10 @@ export interface AppState {
   /** The salary split the learner saved in the splitter tool (whole percentages, sum 100). */
   savedSplit: { needs: number; family: number; invest: number; wants: number } | null;
   streak: StreakState;
+  /** Kiwi shop: owned item ids, and what is equipped. Cosmetic only. */
+  owned: string[];
+  theme: ThemeId;
+  frame: FrameId;
 
   setHydrated: (value: boolean) => void;
   setAdult: (value: boolean) => void;
@@ -90,6 +95,12 @@ export interface AppState {
   /** Local mode only: move a lead forward if the state machine allows it. Returns the new status. */
   advanceLocalLead: (ref: string, to: LeadStatus, now: string) => LeadStatus | null;
   saveSplit: (split: { needs: number; family: number; invest: number; wants: number }) => void;
+  /** Local mode, or a cloud reply: kiwis and owned items from the server. Never touches hearts. */
+  applyShop: (stats: { kiwis: number; owned: string[] }) => void;
+  /** Local mode only: spend kiwis on a shop item. Returns false when it is owned or too expensive. */
+  buyShopLocal: (item: ShopItemId) => boolean;
+  setTheme: (theme: ThemeId) => void;
+  setFrame: (frame: FrameId) => void;
   resetAll: () => void;
 }
 
@@ -106,6 +117,9 @@ const INITIAL = {
   leads: {} as Record<string, LocalLead>,
   savedSplit: null as { needs: number; family: number; invest: number; wants: number } | null,
   streak: { count: 0, best: 0, freezes: 1, lastActiveDay: null } as StreakState,
+  owned: [] as string[],
+  theme: "lime" as ThemeId,
+  frame: "none" as FrameId,
 };
 
 export const useAppStore = create<AppState>()(
@@ -207,6 +221,24 @@ export const useAppStore = create<AppState>()(
 
       saveSplit: (split) => set({ savedSplit: split }),
 
+      applyShop: (stats) => set({ kiwis: stats.kiwis, owned: stats.owned }),
+
+      buyShopLocal: (item) => {
+        const s = get();
+        const next = buyShopItem({ kiwis: s.kiwis, owned: s.owned }, item);
+        if (!next) return false;
+        set({ kiwis: next.kiwis, owned: next.owned });
+        return true;
+      },
+
+      setTheme: (theme) => {
+        if (canUse(get().owned, "theme", theme)) set({ theme });
+      },
+
+      setFrame: (frame) => {
+        if (canUse(get().owned, "frame", frame)) set({ frame });
+      },
+
       resetAll: () => set({ ...INITIAL }),
     }),
     {
@@ -225,6 +257,9 @@ export const useAppStore = create<AppState>()(
         leads: s.leads,
         savedSplit: s.savedSplit,
         streak: s.streak,
+        owned: s.owned,
+        theme: s.theme,
+        frame: s.frame,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);

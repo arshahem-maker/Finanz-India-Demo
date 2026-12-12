@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import "server-only";
 
 import { adminClient } from "@/lib/server/session";
@@ -8,6 +8,7 @@ import { adminClient } from "@/lib/server/session";
  * names. Cached for five seconds at the edge. If the database cannot answer, the console is told so.
  */
 export async function GET() {
+  await connection(); // render per request: live numbers must not be built at deploy time
   try {
     const { data, error } = await adminClient().rpc("engine_overview", { p_days: 30 });
     if (error || !data) {

@@ -32,7 +32,20 @@ export function PrivacyScreen() {
       const { answers, progress, kiwis, hearts, leads, onboardedAt } = state;
       downloadText(
         "finanz-my-data.json",
-        JSON.stringify({ mode: "local", exported_at: new Date().toISOString(), answers, onboardedAt, kiwis, hearts, progress, leads }, null, 2),
+        JSON.stringify(
+          {
+            mode: "local",
+            exported_at: new Date().toISOString(),
+            answers,
+            onboardedAt,
+            kiwis,
+            hearts,
+            progress,
+            leads,
+          },
+          null,
+          2,
+        ),
       );
       return;
     }
@@ -55,7 +68,9 @@ export function PrivacyScreen() {
           body: JSON.stringify({ confirm: "DELETE" }),
         });
         if (res.status !== 204) {
-          setMessage("We could not erase your data. Nothing was deleted on this device. Please try again.");
+          setMessage(
+            "We could not erase your data. Nothing was deleted on this device. Please try again.",
+          );
           return;
         }
         await createSupabaseBrowserClient().auth.signOut({ scope: "local" });
@@ -68,7 +83,7 @@ export function PrivacyScreen() {
   };
 
   return (
-    <div className="space-y-6 px-4 pb-8 pt-4">
+    <div className="space-y-6 px-4 pt-4 pb-8">
       <header>
         <h1 className="text-forest-900 font-display text-3xl uppercase">Your data</h1>
         <p className="text-forest-600 mt-1 text-sm">
@@ -80,8 +95,14 @@ export function PrivacyScreen() {
 
       <Card className="bg-white p-5">
         <h2 className="text-forest-900 font-semibold">Download a copy</h2>
-        <p className="text-forest-600 mt-1 text-sm">A JSON file with your answers, progress, leads and consents.</p>
-        <Button onClick={exportData} className="mt-4 w-full bg-lime-500 text-forest-900 hover:bg-lime-400" size="lg">
+        <p className="text-forest-600 mt-1 text-sm">
+          A JSON file with your answers, progress, leads and consents.
+        </p>
+        <Button
+          onClick={exportData}
+          className="text-forest-900 mt-4 w-full bg-lime-500 hover:bg-lime-400"
+          size="lg"
+        >
           Download my data
         </Button>
       </Card>
@@ -89,7 +110,8 @@ export function PrivacyScreen() {
       <Card className="bg-white p-5">
         <h2 className="text-forest-900 font-semibold">Erase everything</h2>
         <p className="text-forest-600 mt-1 text-sm">
-          This removes your profile, progress, leads and consent records. It cannot be undone. Type DELETE to confirm.
+          This removes your profile, progress, leads and consent records. It cannot be undone. Type
+          DELETE to confirm.
         </p>
         <label htmlFor="confirm-delete" className="sr-only">
           Type DELETE to confirm

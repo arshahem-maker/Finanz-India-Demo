@@ -202,3 +202,13 @@ Options considered, all free:
 Decision. Ship option 1 now. Option 2 is a one-minute change for the owner and needs no code. Option 3 is logged as the next step if a fully keyless generated answer is wanted.
 
 Consequence. Finanz AI works for every learner with no key. The answers are retrieval answers, and `/ask` says so through its disclaimer. The Gemini path stays dormant with its tests.
+
+## ADR-036 · Kiwi shop ownership and the engine daily series (migration 0005, applied)
+
+- Decision: migration `0005_shop_and_engine_daily` adds `shop_purchases` (one row per learner per item, primary key stops a double purchase) and `engine_daily(p_days)`, an aggregate-only function that returns leads and activations per IST day with counts under 5 masked as -1, the same floor as `engine_overview`. Applied to the live project after the user approved it.
+- Why: the shop needs the server to remember ownership, and the daily chart needs a per-day series the existing aggregate did not have.
+- Security: `shop_purchases` has RLS enabled with no policies and no grants to anon or authenticated, so only server routes (admin client after the session check) read or write it. The advisor reports this as INFO, by design. `engine_daily` is granted to anon and authenticated like `engine_overview`, which the advisor already flags as WARN; it returns only counts, so the exposure matches the existing decision in ADR-031.
+- Prices: the spec gives the streak freeze price (100 kiwis) but not the theme or frame prices. Themes cost 60 kiwis and frames cost 40 kiwis. These are a product choice, and they are set in `src/lib/shop.ts`.
+- Cloud routes: `GET /api/shop` (balance and owned items), `POST /api/shop/buy` (ownership row first, then a conditional kiwi spend; the ownership row is removed if the spend fails). `POST /api/shop/streak-freeze` is unchanged.
+- Local mode: the same rules run on the device.
+- Cosmetic only: themes change the lime accent tokens. Frames add a ring to the profile heading. Nothing here can buy anything financial.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { DailyChart } from "@/components/engine/daily-chart";
 
 import { PARTNERS } from "@/content/offers";
 import {
@@ -185,7 +186,10 @@ export function EngineConsole() {
             <h2 id="audience-h" className="font-semibold text-lime-300">
               Audience
             </h2>
-            <div className="mt-3 grid gap-6 md:grid-cols-3">
+            <div className="mt-3">
+              <DailyChart />
+            </div>
+            <div className="mt-6 grid gap-6 md:grid-cols-3">
               <Breakdown title="Stage" data={merged.audience.stage} labels={STAGE_LABEL} />
               <Breakdown title="Goal" data={merged.audience.goal} labels={GOAL_LABEL} />
               <Breakdown

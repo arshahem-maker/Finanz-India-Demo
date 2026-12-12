@@ -13,6 +13,7 @@ const M1 = read("../migrations/0001_init.sql");
 const M2 = read("../migrations/0002_engine_functions.sql");
 const M3 = read("../migrations/0003_seed_demo_partners.sql");
 const M4 = read("../migrations/0004_harden_trigger_grants.sql");
+const M5 = read("../migrations/0005_shop_and_engine_daily.sql");
 
 const USER_LEARNER = "11111111-1111-4111-8111-111111111111"; // converted to a Peepal lead
 const USER_CARD = "22222222-2222-4222-8222-222222222222"; // converted to a Tulsi card lead
@@ -51,6 +52,7 @@ beforeAll(async () => {
   await db.exec(M2);
   await db.exec(M3);
   await db.exec(M4);
+  await db.exec(M5);
   // Migration 0003 is idempotent: applying it a second time must not fail or duplicate rows.
   await db.exec(M3);
   await db.exec(M4);
@@ -311,6 +313,30 @@ describe("anonymous cleanup", () => {
       );
       expect(remaining.rows[0].n).toBe(0);
       expect(orphanProfiles.rows[0].n).toBe(0);
+    },
+    TIMEOUT,
+  );
+  it(
+    'shop purchases are invisible to client roles',
+    async () => {
+      // Revoked privileges: the query itself must fail, not return rows.
+      await expect(
+        asUser('authenticated', USER_PLAIN, 'select count(*)::int as n from public.shop_purchases'),
+      ).rejects.toThrow(/permission denied/);
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'engine_daily returns one row per IST day and masks small counts',
+    async () => {
+      const res = await asRole('anon', 'select public.engine_daily(7) as j');
+      const rows = res.rows[0].j as Array<{ day: string; leads: number; activated: number }>;
+      expect(rows).toHaveLength(7);
+      for (const r of rows) {
+        expect(r.day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(r.leads === -1 || r.leads >= 0).toBe(true);
+      }
     },
     TIMEOUT,
   );

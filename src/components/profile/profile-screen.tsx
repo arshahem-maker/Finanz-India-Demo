@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { LESSONS } from "@/content/lessons";
 import type { Goal, IncomeBand, Stage } from "@/content/personalization";
 import { badgesFor } from "@/lib/badges";
+import { ShopCard } from "@/components/profile/shop-card";
 import { isLocalMode } from "@/lib/lead-client";
 import { useAppStore } from "@/lib/store/app-store";
 
@@ -31,6 +32,12 @@ const INCOMES: [IncomeBand, string][] = [
   ["undisclosed", "Prefer not to say"],
 ];
 
+const FRAME_CLASS: Record<string, string> = {
+  none: "",
+  gold: "rounded-2xl p-2 ring-4 ring-amber-400",
+  leaf: "rounded-2xl p-2 ring-4 ring-green-700",
+};
+
 /** Profile: editable name, stage, goal and income (income is never shared), streak, and badges. */
 export function ProfileScreen() {
   const answers = useAppStore((s) => s.answers);
@@ -38,12 +45,10 @@ export function ProfileScreen() {
   const kiwis = useAppStore((s) => s.kiwis);
   const hearts = useAppStore((s) => s.hearts);
   const progress = useAppStore((s) => s.progress);
+  const frame = useAppStore((s) => s.frame);
   const streak = useAppStore((s) => s.streak);
   const savedSplit = useAppStore((s) => s.savedSplit);
   const [saved, setSaved] = useState<string | null>(null);
-  const [shopMsg, setShopMsg] = useState<string | null>(null);
-  const buyStreakFreezeLocal = useAppStore((s) => s.buyStreakFreeze);
-  const applyShopStats = useAppStore((s) => s.applyShopStats);
   const [name, setName] = useState(answers.name ?? "");
 
   const completedIds = new Set(
@@ -54,27 +59,6 @@ export function ProfileScreen() {
     streakBest: streak.best,
     savedSplit: savedSplit !== null,
   });
-
-  const buyFreeze = async () => {
-    if (isLocalMode()) {
-      setShopMsg(
-        buyStreakFreezeLocal() ? "Streak freeze added." : "You need 100 kiwis for a streak freeze.",
-      );
-      return;
-    }
-    const res = await fetch("/api/shop/streak-freeze", { method: "POST" });
-    if (res.ok) {
-      const body = (await res.json()) as { stats: { kiwis: number; streak: typeof streak } };
-      applyShopStats(body.stats);
-      setShopMsg("Streak freeze added.");
-    } else {
-      setShopMsg(
-        res.status === 402
-          ? "You need 100 kiwis for a streak freeze."
-          : "Could not buy yet. Try again.",
-      );
-    }
-  };
 
   const save = async (patch: {
     name?: string | null;
@@ -102,7 +86,7 @@ export function ProfileScreen() {
 
   return (
     <div className="space-y-6 px-4 pt-4 pb-8">
-      <header>
+      <header className={FRAME_CLASS[frame]}>
         <h1 className="text-forest-900 font-display text-3xl uppercase">
           {answers.name ? `Hi, ${answers.name}` : "Your profile"}
         </h1>
@@ -115,26 +99,7 @@ export function ProfileScreen() {
         <Stat label="Hearts" value={hearts} />
       </div>
 
-      <Card className="space-y-3 bg-white p-5">
-        <h2 className="text-forest-900 font-semibold">Kiwi shop</h2>
-        <p className="text-forest-700 text-sm">
-          Kiwis are cosmetic. A streak freeze keeps your streak through one missed day. You hold{" "}
-          {streak.freezes}.
-        </p>
-        <button
-          type="button"
-          onClick={() => void buyFreeze()}
-          disabled={kiwis < 100}
-          className="border-forest-900 text-forest-900 w-full rounded-2xl border-2 bg-white px-4 py-3 font-semibold disabled:opacity-50"
-        >
-          Streak freeze · 100 kiwis
-        </button>
-        {shopMsg ? (
-          <p role="status" className="text-forest-700 text-sm">
-            {shopMsg}
-          </p>
-        ) : null}
-      </Card>
+      <ShopCard />
 
       <Card className="space-y-4 bg-white p-5">
         <h2 className="text-forest-900 font-semibold">About you</h2>
