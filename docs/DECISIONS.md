@@ -97,3 +97,9 @@ Format: date · decision · why · consequence. Pre-approved decisions from MAST
 
 - Decision: the Vercel project `finanz-india-demo` (scope `arshahem-maker`) is connected to `arshahem-maker/Finanz-India-Demo`, so merges to `main` deploy to production. Environment variables are set for production, preview and development.
 - Why: MASTER_PROMPT §15.2 steps 2 to 4.
+
+## ADR-019 · Recover from a rejected anonymous session (Phase 3)
+
+- Decision: when `/api/sync` returns 401, the client drops the stored session, signs in anonymously again, and retries from the queue. Pending onboarding answers are never lost.
+- Why: the production browser still held a session for an anonymous user that had been removed on the server. The sync queue retried forever. Sessions can be revoked server-side, so the client must not assume the stored session is valid.
+- Verified: reproduced locally (user deleted, then onboarding), and the queue drained with the correct cloud row.

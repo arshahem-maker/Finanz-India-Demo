@@ -1,6 +1,6 @@
 "use client";
 
-import { ensureAnonymousSession } from "@/lib/supabase/anonymous";
+import { ensureAnonymousSession, resetAnonymousSession } from "@/lib/supabase/anonymous";
 import { useAppStore, type OnboardingAnswers, type SyncAction } from "./app-store";
 
 const LOCAL_ONLY = process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE === "true";
@@ -38,6 +38,11 @@ export async function flushSync(): Promise<void> {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ actions }),
     });
+    if (res.status === 401) {
+      // The stored session no longer maps to a server user. Start a fresh anonymous session, then retry.
+      await resetAnonymousSession();
+      throw new Error("session rejected; starting a fresh anonymous session");
+    }
     if (!res.ok) throw new Error(`sync failed with ${res.status}`);
     const body = (await res.json()) as { stats: { kiwis: number; hearts: number } };
     failures = 0;
