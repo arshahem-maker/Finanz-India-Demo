@@ -3,19 +3,19 @@
 Repo: https://github.com/arshahem-maker/Finanz-India-Demo
 Production URL: https://finanz-india-demo.vercel.app (placeholder page; health at /api/health)
 
-| Phase                                            | Status            | Branch / PR        |
-| ------------------------------------------------ | ----------------- | ------------------ |
-| 0 · Preflight and scaffold                       | Done, merged (#1) | `phase-0-scaffold` |
-| 1 · Backend foundation                           | Done, merged (#2) | `phase-1-backend`  |
-| 2 · Design system and shell                      | Not started       |                    |
-| 3 · Onboarding, Home, store and sync             | Not started       |                    |
-| 4 · Lesson engine and showcase lesson            | Not started       |                    |
-| 5 · Offer, handoff, partner sim, postback, done  | Not started       |                    |
-| 6 · All content, Tools, Ask, Profile and Privacy | Not started       |                    |
-| 7 · Finanz Engine India console                  | Not started       |                    |
-| 8 · Polish                                       | Not started       |                    |
-| 9 · Hardening and handover                       | Not started       |                    |
-| 10 · Bonus (optional)                            | Not started       |                    |
+| Phase                                            | Status            | Branch / PR             |
+| ------------------------------------------------ | ----------------- | ----------------------- |
+| 0 · Preflight and scaffold                       | Done, merged (#1) | `phase-0-scaffold`      |
+| 1 · Backend foundation                           | Done, merged (#2) | `phase-1-backend`       |
+| 2 · Design system and shell                      | In progress (PR)  | `phase-2-design-system` |
+| 3 · Onboarding, Home, store and sync             | Not started       |                         |
+| 4 · Lesson engine and showcase lesson            | Not started       |                         |
+| 5 · Offer, handoff, partner sim, postback, done  | Not started       |                         |
+| 6 · All content, Tools, Ask, Profile and Privacy | Not started       |                         |
+| 7 · Finanz Engine India console                  | Not started       |                         |
+| 8 · Polish                                       | Not started       |                         |
+| 9 · Hardening and handover                       | Not started       |                         |
+| 10 · Bonus (optional)                            | Not started       |                         |
 
 ## Phase 0 · Preflight and scaffold
 
@@ -64,3 +64,29 @@ Gate results (local and live):
 - Advisors (security): no ERROR. Accepted WARN/INFO items are listed in ADR-014.
 
 Production checks passed: `curl -sI` returns HTTP/2 200 with no login redirect; `/api/health` returns db up in cloud mode; `/api/cron/keepalive` returns 401 without the bearer token and 200 with it; a browser visiting production gets an anonymous Supabase session, and its profile and stats rows exist (5 hearts). The test user was removed afterwards.
+
+## Phase 2 · Design system and shell
+
+Done:
+
+- Finanz tokens (§7.1) in `globals.css`. Shadcn semantic variables are mapped to the palette. Light surfaces by default, and the palette has no dark variant.
+- Fonts: Passion One (400, 700, 900) and Inter via `next/font`, with `display: swap`. Theme colour `#17380e`.
+- Logo: the downloaded `finanz-logo-white.svg` and a derived deep-green variant. The wordmark falls back to text if the image fails.
+- Brand components: LimeButton (press scale 0.97), StatPill, SectionTag, Glass, AuroraBackground (static under reduced motion), Wordmark.
+- Motion: NumberTicker (roll-up, instant under reduced motion), ConfettiBurst (skipped under reduced motion), haptic guard.
+- Illustrations: 14 original flat SVGs in the brand palette (§7.4), in one module.
+- Presenter shell (§7.6): 390×844 device frame on laptops, seven-step panel with live data-mode badge, QR of the current URL, engine link, reset with confirmation. Keys 1–7, E, R. `?capture=1` hides the chrome on a forest background.
+- App chrome: top pills (hearts and kiwis, placeholder counts until Phase 3) and five-item bottom nav with a shared-layout lime pill.
+- On-brand 404 and error pages. Dev-only `/dev/kitchen-sink`, which returns 404 in production.
+- `npm run contrast:check` checks 13 foreground/background pairs against WCAG AA and runs inside `npm run check`.
+
+Gate results (local):
+
+- `npm run check` passes (lint, typecheck, 19 unit tests, contrast). One lint warning: the logo `<img>`, which is intentional for an SVG.
+- `npm run build` passes. `/dev/kitchen-sink` is static and returns 404 in production.
+- Screenshots checked: presenter at 1440×900, kitchen sink with every component state, and mobile at 390×844 (full-screen). Zero console errors.
+
+Not verified yet:
+
+- Reduced motion is implemented in CSS and in the motion hooks. I did not run an emulated reduced-motion pass.
+- Lighthouse and axe are part of Phase 8.

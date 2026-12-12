@@ -9,13 +9,14 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm run test",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run contrast:check",
     "content:check": "vitest run --passWithNoTests src/content",
     "db:test": "vitest run --passWithNoTests supabase/tests",
     "scan:leaks": "node scripts/scan-leaks.mjs",
     "e2e": "playwright test --pass-with-no-tests",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "contrast:check": "node scripts/contrast-check.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
