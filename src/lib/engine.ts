@@ -71,13 +71,22 @@ export function mergeOverview(live: EngineOverview, cohort: EngineOverview, incl
     (Object.keys(live.funnel) as (keyof EngineFunnel)[]).map((k) => [k, add(live.funnel[k], cohort.funnel[k])]),
   ) as unknown as EngineFunnel;
 
-  const partners = live.by_partner.map((p) => {
-    const c = cohort.by_partner.find((x) => x.partner_id === p.partner_id);
-    const payable = add(p.payable, c?.payable ?? 0);
-    const leads = add(p.leads, c?.leads ?? 0);
-    const accountOpened = add(p.account_opened, c?.account_opened ?? 0);
-    const activated = add(p.activated, c?.activated ?? 0);
-    return { ...p, leads, account_opened: accountOpened, activated, payable, est_revenue_inr: payable * p.cpa_inr };
+  // Every partner from either side. A partner that only the cohort has (no live leads on this device yet)
+  // still counts toward revenue.
+  const ids = [...new Set([...live.by_partner, ...cohort.by_partner].map((p) => p.partner_id))];
+  const partners = ids.map((id) => {
+    const p = live.by_partner.find((x) => x.partner_id === id);
+    const c = cohort.by_partner.find((x) => x.partner_id === id);
+    const base = p ?? c!;
+    const payable = add(p?.payable ?? 0, c?.payable ?? 0);
+    return {
+      ...base,
+      leads: add(p?.leads ?? 0, c?.leads ?? 0),
+      account_opened: add(p?.account_opened ?? 0, c?.account_opened ?? 0),
+      activated: add(p?.activated ?? 0, c?.activated ?? 0),
+      payable,
+      est_revenue_inr: payable * base.cpa_inr,
+    };
   });
 
   const sumBy = (a: Record<string, number>, b: Record<string, number>) => {

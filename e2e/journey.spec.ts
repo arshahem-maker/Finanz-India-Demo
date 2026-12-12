@@ -400,3 +400,18 @@ test.describe('Phase 8 public pieces', () => {
     await expect(page.getByText(/The journey card shows one next step/)).toBeVisible();
   });
 });
+
+test.describe('Desktop-first pages', () => {
+  test('the engine console is full width, with no phone frame', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'Laptop layout only');
+    await page.goto('/engine');
+    await expect(page.getByRole('heading', { name: /Finanz Engine · India/ })).toBeVisible();
+    await expect(page.getByTestId('device-frame')).toHaveCount(0);
+  });
+
+  test('the engine shows a non-zero revenue with the cohort on, even on an empty device', async ({ page }) => {
+    await page.goto('/engine');
+    await expect(page.getByText('Est. partner revenue')).toBeVisible();
+    await expect(page.getByText(/₹0$/)).toHaveCount(0);
+  });
+});

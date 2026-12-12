@@ -126,3 +126,22 @@ describe("live counts from this device", () => {
     expect(r.ready_for_investing).toBe(1);
   });
 });
+
+describe("merge when this device has no partners yet", () => {
+  it("cohort partners still count toward revenue", () => {
+    const empty: EngineOverview = {
+      generated_at: "2026-12-12T00:00:00Z", window_days: 30, learners_active: 0, lessons_completed: 0,
+      avg_quiz_accuracy: 0, ready_for_investing: 0,
+      funnel: { qualified: 0, created: 0, handed_off: 0, kyc_started: 0, account_opened: 0, activated: 0 },
+      by_partner: [], est_revenue_inr: 0,
+      audience: { stage: {}, goal: {}, income: {} }, top_lessons: [], recent_leads: [],
+    };
+    const merged = mergeOverview(empty, cohort, true);
+    expect(merged.by_partner.map((p) => p.partner_id).sort()).toEqual(
+      cohort.by_partner.map((p) => p.partner_id).sort(),
+    );
+    expect(merged.est_revenue_inr).toBe(cohort.est_revenue_inr);
+    expect(merged.est_revenue_inr).toBeGreaterThan(0);
+  });
+});
+

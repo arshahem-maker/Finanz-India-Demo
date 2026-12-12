@@ -16,7 +16,8 @@
     "e2e": "playwright test --pass-with-no-tests",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "contrast:check": "node scripts/contrast-check.mjs"
+    "contrast:check": "node scripts/contrast-check.mjs",
+    "export:deck": "node scripts/export-deck.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

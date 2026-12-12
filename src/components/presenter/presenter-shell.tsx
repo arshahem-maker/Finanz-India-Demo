@@ -72,6 +72,12 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
 
   const active = currentStepIndex(pathname);
 
+  // Desktop-first pages are full width. They are not journey screens, so the phone frame would
+  // only shrink them (MASTER_PROMPT §8.12, §8.13).
+  if (pathname.startsWith("/engine") || pathname.startsWith("/about")) {
+    return <div className="min-h-dvh">{children}</div>;
+  }
+
   return (
     <div className={cn("relative min-h-dvh", capture && "bg-forest-900")}>
       {!capture ? <AuroraBackground className="hidden lg:block" /> : null}
