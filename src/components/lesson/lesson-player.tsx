@@ -1,6 +1,12 @@
 "use client";
 
-import { CtcCard, EmergencyCard, ExpenseCard, PayoffCard, SplitterCard } from "@/components/lesson/illustration-cards";
+import {
+  CtcCard,
+  EmergencyCard,
+  ExpenseCard,
+  PayoffCard,
+  SplitterCard,
+} from "@/components/lesson/illustration-cards";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -44,6 +50,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
   const recordLesson = useAppStore((s) => s.recordLesson);
   const reconcile = useAppStore((s) => s.reconcile);
   const mode = useAppStore((s) => s.mode);
+  const progress = useAppStore((s) => s.progress);
 
   const [index, setIndex] = useState(0);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
@@ -200,7 +207,12 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
             onContinue={() => router.push("/home")}
           />
         ) : hearts === 0 && card?.type === "quiz" && !answeredQuizIds.has(card.id) ? (
-          <OutOfHearts heartsRefillAt={heartsRefillAt} onBack={() => router.push("/home")} />
+          <OutOfHearts
+            heartsRefillAt={heartsRefillAt}
+            practiceAvailable={Object.values(progress).some((p) => p.completed)}
+            onPractice={() => router.push(`/practice?from=${lesson.id}`)}
+            onBack={() => router.push("/home")}
+          />
         ) : (
           <CardView
             key={index}
@@ -635,9 +647,13 @@ function Bar({
 
 function OutOfHearts({
   heartsRefillAt,
+  practiceAvailable,
+  onPractice,
   onBack,
 }: {
   heartsRefillAt: number | null;
+  practiceAvailable: boolean;
+  onPractice: () => void;
   onBack: () => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
@@ -652,9 +668,17 @@ function OutOfHearts({
     <section className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
       <h1 className="font-display text-4xl uppercase">Out of hearts 💚</h1>
       <p className="text-ink-500 max-w-xs">
-        Hearts come back by themselves. The next one returns in {mm}:{ss}. You can read the lesson again while you wait.
+        Hearts come back by themselves. The next one returns in {mm}:{ss}. You can read the lesson
+        again while you wait.
       </p>
-      <LimeButton onClick={onBack}>Back to Home</LimeButton>
+      <p className="text-ink-500 max-w-xs text-sm">
+        Or practise three questions from lessons you have finished. Each right answer gives one
+        heart back.
+      </p>
+      {practiceAvailable ? <LimeButton onClick={onPractice}>Practice to refill</LimeButton> : null}
+      <LimeButton variant="secondary" onClick={onBack}>
+        Back to Home
+      </LimeButton>
     </section>
   );
 }

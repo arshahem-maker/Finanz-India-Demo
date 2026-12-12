@@ -175,3 +175,15 @@ Findings:
 - Accepted: the anonymous sign-up rate limit from Supabase applies per IP. The app backs off and retries.
 - Open: the independent review of the live URL. It needs a fresh reviewer with only the brief, which has not been run yet.
 
+
+## ADR-033 · Practice to refill on the out-of-hearts screen (Phase 9 review fix)
+
+- Decision: the out-of-hearts screen offers **Practice to refill** (MASTER_PROMPT §8.3). It opens `/practice`, which asks up to three quiz questions from lessons the learner has finished. Each right answer gives one heart, capped at five. The lockout rule itself (one heart per 30 minutes, lost on each wrong answer) is unchanged.
+- Why: the spec names practice as the way back when hearts run out, and the screen did not offer it. The independent review flagged the hearts lockout as a blocking FAIL. Keeping the 30-minute rule and adding the practice route closes the spec gap without taking money or a timer off the learner.
+- Consequence: `POST /api/hearts/practice` checks each answer against the lesson content and requires the lesson to be completed by the learner. It grants hearts with the same refill rule as the lesson route (`applyPracticeCorrect`, unit-tested). In local mode the device does the same. The practice button only appears once a lesson is completed. Repeat practice can refill hearts without limit; the cap of five is the only brake. Acceptable for the demo.
+
+## ADR-034 · Kiwi shop deferred (cut line, Phase 6 / 9)
+
+- Decision: the kiwi shop (frames, themes, streak freeze for 100 kiwis) is not built. It is the third cut line in MASTER_PROMPT §17.
+- Why: it is cosmetic, it does not affect the 7-step journey, consent, disclosures, presenter mode or the lead maths, and the time-box after Phase 5 put it after the required items.
+- Consequence: kiwis are still earned and shown, but cannot be spent. Profile does not show a shop. The starting streak freeze and the streak rule still work.

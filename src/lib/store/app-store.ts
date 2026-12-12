@@ -4,7 +4,12 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import type { Goal, IncomeBand, Stage } from "@/content/personalization";
-import { applyWrongAnswer, refillHearts, type HeartState } from "@/lib/gamification";
+import {
+  applyPracticeCorrect,
+  applyWrongAnswer,
+  refillHearts,
+  type HeartState,
+} from "@/lib/gamification";
 import { canTransition, type LeadStatus } from "@/lib/lead-machine";
 import { touchStreak, type StreakState } from "@/lib/gamification";
 import { istDayKey } from "@/lib/ist";
@@ -69,6 +74,8 @@ export interface AppState {
   setMode: (mode: DataMode) => void;
   /** A wrong quiz answer: one heart less, refill clock started. */
   loseHeart: (now: number) => void;
+  /** Local mode only: practice answers earn one heart each. The server does the same in cloud mode. */
+  addPracticeHearts: (correct: number) => void;
   /** Apply the refill rule. Call on mount and before showing hearts. */
   tickHearts: (now: number) => void;
   /** Local record of a finished lesson. The server recomputes the same numbers in cloud mode. */
@@ -117,7 +124,11 @@ export const useAppStore = create<AppState>()(
 
       ackSync: (ids) => set((s) => ({ pending: s.pending.filter((a) => !ids.includes(a.id)) })),
       reconcile: (stats) =>
-        set({ kiwis: stats.kiwis, hearts: stats.hearts, ...(stats.streak ? { streak: stats.streak } : {}) }),
+        set({
+          kiwis: stats.kiwis,
+          hearts: stats.hearts,
+          ...(stats.streak ? { streak: stats.streak } : {}),
+        }),
       setMode: (mode) => set({ mode }),
 
       loseHeart: (now) => {
@@ -125,6 +136,16 @@ export const useAppStore = create<AppState>()(
         const next: HeartState = applyWrongAnswer(
           { hearts: s.hearts, heartsRefillAt: s.heartsRefillAt },
           now,
+        );
+        set({ hearts: next.hearts, heartsRefillAt: next.heartsRefillAt });
+      },
+
+      addPracticeHearts: (correct) => {
+        const s = get();
+        const next = applyPracticeCorrect(
+          { hearts: s.hearts, heartsRefillAt: s.heartsRefillAt },
+          correct,
+          Date.now(),
         );
         set({ hearts: next.hearts, heartsRefillAt: next.heartsRefillAt });
       },
@@ -154,8 +175,7 @@ export const useAppStore = create<AppState>()(
           };
         }),
 
-      addLocalLead: (lead) =>
-        set((s) => ({ leads: { ...s.leads, [lead.ref]: lead } })),
+      addLocalLead: (lead) => set((s) => ({ leads: { ...s.leads, [lead.ref]: lead } })),
 
       advanceLocalLead: (ref, to, now) => {
         const lead = get().leads[ref];
