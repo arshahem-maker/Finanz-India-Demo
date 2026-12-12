@@ -280,3 +280,17 @@ The first-visitor review (mobile 390×844 and desktop 1440×900) returned three 
 - Not a defect: the engine's per-lead table has reference codes only, which is what §8.12 specifies. Designer notes appear only in presenter mode, which the spec requires.
 
 Re-ran after the fixes: `npm run check` (202 unit tests), e2e 106 passed and 4 skipped, and the affected journey and practice specs. A fresh reviewer has not re-checked the deployed fix.
+
+## Final status (after review rounds 4 and 5)
+
+Done and merged: practice to refill (#46); review round 4 fixes (#47); unknown offers return a real 404 through the proxy, ADR-026 closed (#48); editorial copy proofread and round 5 wording (#49). Production smoke passes on cloud sign-in, lead creation, signed postback and an authenticated profile update (`e2e/prod-smoke.spec.ts`).
+
+Not done, and why:
+
+- Gemini layer: wired, not exercised. No `GEMINI_API_KEY` on this project.
+- Kiwi shop: deferred as the third cut line (ADR-034).
+- Engine daily chart: optional cut line 7, not built.
+- Phase 10 bonus (promo film, "listen" button, README diagram): not started. §17 allows it only after every acceptance list is green, and that is not yet the case for the re-review.
+- Fresh re-review: round 5 found wording and consent-display issues. The wording is fixed. The consent behaviour is a product decision: the spec lets a learner continue with nothing shared, but the engine shows "Consent ✗" on leads that were handed off. Needs a decision.
+- Engine raw enums (`first_job`, `25k_50k`) on the console are not yet mapped to labels.
+- Locked offer: "Compare offer" stays disabled until the learning path is complete, so equal weight applies only once the offer unlocks.
