@@ -53,6 +53,8 @@ export interface AppState {
   mode: DataMode;
   pending: SyncAction[];
   leads: Record<string, LocalLead>;
+  /** The salary split the learner saved in the splitter tool (whole percentages, sum 100). */
+  savedSplit: { needs: number; family: number; invest: number; wants: number } | null;
 
   setHydrated: (value: boolean) => void;
   setAdult: (value: boolean) => void;
@@ -72,6 +74,7 @@ export interface AppState {
   addLocalLead: (lead: LocalLead) => void;
   /** Local mode only: move a lead forward if the state machine allows it. Returns the new status. */
   advanceLocalLead: (ref: string, to: LeadStatus, now: string) => LeadStatus | null;
+  saveSplit: (split: { needs: number; family: number; invest: number; wants: number }) => void;
   resetAll: () => void;
 }
 
@@ -86,6 +89,7 @@ const INITIAL = {
   mode: "cloud" as DataMode,
   pending: [] as SyncAction[],
   leads: {} as Record<string, LocalLead>,
+  savedSplit: null as { needs: number; family: number; invest: number; wants: number } | null,
 };
 
 export const useAppStore = create<AppState>()(
@@ -160,6 +164,8 @@ export const useAppStore = create<AppState>()(
         return to;
       },
 
+      saveSplit: (split) => set({ savedSplit: split }),
+
       resetAll: () => set({ ...INITIAL }),
     }),
     {
@@ -176,6 +182,7 @@ export const useAppStore = create<AppState>()(
         mode: s.mode,
         pending: s.pending,
         leads: s.leads,
+        savedSplit: s.savedSplit,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);
