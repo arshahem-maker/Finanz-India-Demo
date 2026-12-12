@@ -115,3 +115,17 @@ describe("glossary", () => {
   });
 });
 
+
+describe("stories", () => {
+  it("has four stories of five cards, each passing the card schema and compliance", async () => {
+    const { STORIES } = await import("./stories");
+    expect(STORIES).toHaveLength(4);
+    for (const story of STORIES) {
+      expect(story.cards).toHaveLength(5);
+      for (const card of story.cards) {
+        expect(cardSchema.safeParse(card).success, story.id).toBe(true);
+        expect(complianceViolations(JSON.stringify(card)), story.id).toEqual([]);
+      }
+    }
+  });
+});

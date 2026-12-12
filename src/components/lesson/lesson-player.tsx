@@ -29,7 +29,8 @@ interface Attempt {
   choiceId: string;
 }
 
-export function LessonPlayer({ lesson }: { lesson: Lesson }) {
+/** Stories reuse the player but record nothing: no progress, no kiwis, no server call. */
+export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?: boolean }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const hearts = useAppStore((s) => s.hearts);
@@ -89,6 +90,10 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     });
     const accuracy = quizIds.length === 0 ? 100 : Math.round((correctFirst / quizIds.length) * 100);
 
+    if (story) {
+      router.push("/home");
+      return;
+    }
     recordLesson(lesson.id, accuracy, reward.kiwis);
     setResults({ accuracy, kiwis: reward.kiwis });
 

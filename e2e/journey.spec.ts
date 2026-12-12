@@ -154,6 +154,7 @@ test.describe('Partner journey', () => {
 
     await expect(page.getByText(ref)).toBeVisible();
     await expect(page.getByText('Investment reminders')).toBeVisible();
+    await expect(page.getByText('Bonus unlocked')).toBeVisible();
 
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: /Export to calendar/ }).click();
@@ -185,3 +186,21 @@ test.describe('Partner journey', () => {
     await expect(page.getByRole('checkbox', { name: /Share my profile/ })).toBeVisible();
   });
 });
+
+test.describe('Learn, stories and the path map', () => {
+  test('the path map shows the seeded SIP progress', async ({ page }) => {
+    await page.goto('/learn');
+    await expect(page.getByRole('heading', { name: 'Learn' })).toBeVisible();
+    await expect(page.getByText('FIRST SALARY → FIRST SIP')).toBeVisible();
+    await expect(page.getByText('5 of 5')).toBeVisible();
+    await expect(page.getByText('SCAM SHIELD')).toBeVisible();
+  });
+
+  test('a story opens from Home and shows its first card', async ({ page }) => {
+    await page.goto('/home');
+    await page.getByRole('link', { name: 'Scam shield' }).click();
+    await page.waitForURL('**/story/story-scam-shield');
+    await expect(page.getByText('SCAM SHIELD').first()).toBeVisible();
+  });
+});
+

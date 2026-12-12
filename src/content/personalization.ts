@@ -4,7 +4,7 @@ export type Stage = "student" | "first_job" | "experienced" | "self_employed";
 export type Goal = "first_sip" | "emergency_fund" | "credit_score" | "payday_gap" | "salary_slip";
 export type IncomeBand = "lt_25k" | "25k_50k" | "50k_1l" | "gt_1l" | "undisclosed";
 
-export type PathId = "sip-path" | "safety-path" | "credit-path" | "salary-path";
+export type PathId = "sip-path" | "safety-path" | "credit-path" | "salary-path" | "shield-path";
 
 export interface PersonalAnswers {
   stage?: Stage;
@@ -25,10 +25,12 @@ export const PATH_TITLES: Record<PathId, string> = {
   "safety-path": "YOUR SAFETY NET",
   "credit-path": "CREDIT SCORE FROM DAY ONE",
   "salary-path": "SALARY DAY, SORTED",
+  "shield-path": "SCAM SHIELD",
 };
 
 /** The three preview steps shown on the plan reveal, per path (§8.1). */
 export const PATH_PREVIEW: Record<PathId, readonly [string, string, string]> = {
+  "shield-path": ["Spot the warning signs", "Check before you pay", "Guard your OTP and UPI PIN"],
   "sip-path": ["Salary day, sorted", "SIP: the habit, not the hype", "Your first SIP checklist"],
   "safety-path": [
     "Why an emergency fund comes first",
