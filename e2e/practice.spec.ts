@@ -73,3 +73,33 @@ test("practice with nothing completed says so", async ({ page }) => {
   await page.goto("/practice");
   await expect(page.getByRole("heading", { name: /Nothing to practise yet/ })).toBeVisible();
 });
+
+test("the kiwi shop buys a streak freeze for 100 kiwis", async ({ page }) => {
+  await page.addInitScript(
+    ({ key }: { key: string }) => {
+      if (localStorage.getItem(key)) return;
+      const state = {
+        answers: { stage: "first_job", goal: "first_sip", incomeBand: "25k_50k" },
+        isAdult: true,
+        onboardedAt: "2026-12-01T09:00:00.000Z",
+        kiwis: 120,
+        hearts: 5,
+        heartsRefillAt: null,
+        progress: {},
+        mode: "local",
+        pending: [],
+        leads: {},
+      };
+      localStorage.setItem(key, JSON.stringify({ state, version: 0 }));
+    },
+    { key: STORE_KEY },
+  );
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Streak freeze · 100 kiwis" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Streak freeze added." })).toBeVisible();
+  const kiwis = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key) ?? "{}").state.kiwis,
+    STORE_KEY,
+  );
+  expect(kiwis).toBe(20);
+});

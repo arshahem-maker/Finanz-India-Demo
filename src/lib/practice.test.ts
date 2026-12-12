@@ -66,3 +66,19 @@ describe("practiceSet", () => {
     expect(wrong && isPracticeCorrect(item, wrong.id)).toBe(false);
   });
 });
+
+import { buyStreakFreeze, STREAK_FREEZE_PRICE } from "@/lib/gamification";
+
+describe("buyStreakFreeze", () => {
+  it("spends 100 kiwis for one freeze", () => {
+    expect(buyStreakFreeze({ kiwis: 150, freezes: 1 })).toEqual({ kiwis: 50, freezes: 2 });
+  });
+
+  it("refuses when the balance is short", () => {
+    expect(buyStreakFreeze({ kiwis: STREAK_FREEZE_PRICE - 1, freezes: 0 })).toBeNull();
+  });
+
+  it("allows an exact balance", () => {
+    expect(buyStreakFreeze({ kiwis: 100, freezes: 0 })).toEqual({ kiwis: 0, freezes: 1 });
+  });
+});
