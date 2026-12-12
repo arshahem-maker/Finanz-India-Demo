@@ -4,6 +4,7 @@ import { complianceViolations } from "@/lib/compliance";
 import { FACTS } from "./facts";
 import { cardSchema, lessonSchema, type LessonCard } from "./schema";
 import { LESSONS, pathComplete } from "./lessons";
+import { GLOSSARY, glossaryEntry } from "./glossary";
 
 function allStrings(value: unknown): string[] {
   if (typeof value === "string") return [value];
@@ -88,3 +89,29 @@ describe("lesson content", () => {
     expect(pathComplete("unknown-path", new Set())).toBe(false);
   });
 });
+
+describe("glossary", () => {
+  it("has at least 30 entries with unique terms", () => {
+    expect(GLOSSARY.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(GLOSSARY.map((g) => g.term)).size).toBe(GLOSSARY.length);
+  });
+
+  it("covers every term that a lesson card links to", () => {
+    const linked = Object.values(LESSONS).flatMap((l) =>
+      l.cards.flatMap((c) => ("glossary" in c && c.glossary ? [c.glossary] : [])),
+    );
+    for (const term of linked) {
+      expect(glossaryEntry(term), term).toBeDefined();
+    }
+  });
+
+  it("passes the compliance check on every definition", () => {
+    for (const entry of GLOSSARY) {
+      expect({ term: entry.term, violations: complianceViolations(entry.definition) }).toEqual({
+        term: entry.term,
+        violations: [],
+      });
+    }
+  });
+});
+
