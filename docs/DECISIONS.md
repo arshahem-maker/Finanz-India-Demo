@@ -103,3 +103,18 @@ Format: date · decision · why · consequence. Pre-approved decisions from MAST
 - Decision: when `/api/sync` returns 401, the client drops the stored session, signs in anonymously again, and retries from the queue. Pending onboarding answers are never lost.
 - Why: the production browser still held a session for an anonymous user that had been removed on the server. The sync queue retried forever. Sessions can be revoked server-side, so the client must not assume the stored session is valid.
 - Verified: reproduced locally (user deleted, then onboarding), and the queue drained with the correct cloud row.
+
+## ADR-020 · Suspense around the presenter, and per-request lesson pages (Phase 4)
+
+- Decision: the root layout wraps `PresenterShell` in `Suspense`. The lesson route calls `connection()` before reading params.
+- Why: the shell reads the pathname at the root, which Cache Components rejects during prerender of a dynamic route. This is the documented fix, and it changes nothing the learner sees.
+
+## ADR-021 · Results shown inside the lesson route (Phase 4)
+
+- Decision: the results screen renders inside `/lesson/[lessonId]`, not a separate `/results` route.
+- Why: the score is already in the player state. A second route would need the same data passed between pages.
+
+## ADR-022 · SIP path incomplete until Phase 6 (Phase 4)
+
+- Decision: the SIP path lists five lessons from the spec. Only two exist, so `path_completed` is not emitted yet. The readiness meter uses five as its total.
+- Why: the offer must not unlock before the path is really complete (spec §8.4). The gating is correct; the content is the gap.

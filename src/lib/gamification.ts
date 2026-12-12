@@ -1,0 +1,86 @@
+// Gamification rules (MASTER_PROMPT Part 10). Pure, unit-tested. The server recomputes these for every completion.
+
+export const MAX_HEARTS = 5;
+export const HEART_REFILL_MS = 30 * 60 * 1000;
+
+export interface HeartState {
+  hearts: number;
+  heartsRefillAt: number | null; // epoch ms when the next refill tick is due
+}
+
+/** One wrong quiz answer costs one heart (floor 0). Starts the refill clock if it was idle. */
+export function applyWrongAnswer(state: HeartState, now: number): HeartState {
+  const hearts = Math.max(0, state.hearts - 1);
+  return { hearts, heartsRefillAt: state.heartsRefillAt ?? now + HEART_REFILL_MS };
+}
+
+/** +1 heart per full 30 minutes since the refill clock started, capped at 5, carrying the remainder. */
+export function refillHearts(state: HeartState, now: number): HeartState {
+  if (state.heartsRefillAt === null || state.hearts >= MAX_HEARTS) {
+    return {
+      hearts: Math.min(state.hearts, MAX_HEARTS),
+      heartsRefillAt: state.hearts >= MAX_HEARTS ? null : state.heartsRefillAt,
+    };
+  }
+  const elapsed = now - state.heartsRefillAt;
+  if (elapsed < HEART_REFILL_MS) return state;
+  const ticks = Math.floor(elapsed / HEART_REFILL_MS);
+  const hearts = Math.min(MAX_HEARTS, state.hearts + ticks);
+  if (hearts >= MAX_HEARTS) return { hearts, heartsRefillAt: null };
+  return { hearts, heartsRefillAt: state.heartsRefillAt + ticks * HEART_REFILL_MS };
+}
+
+export interface CompletionInput {
+  correctFirstTry: number;
+  totalQuizzes: number;
+  isFirstCompletion: boolean;
+}
+
+export interface CompletionReward {
+  kiwis: number;
+  xp: number;
+}
+
+/**
+ * +5 kiwis per correct first-try answer, +10 for completing, +5 for a perfect lesson.
+ * Repeat completions award no kiwis, only +2 xp.
+ */
+export function awardForLessonCompletion({
+  correctFirstTry,
+  totalQuizzes,
+  isFirstCompletion,
+}: CompletionInput): CompletionReward {
+  if (!isFirstCompletion) return { kiwis: 0, xp: 2 };
+  const perfect = totalQuizzes > 0 && correctFirstTry === totalQuizzes;
+  const kiwis = correctFirstTry * 5 + 10 + (perfect ? 5 : 0);
+  return { kiwis, xp: kiwis };
+}
+
+export interface StreakState {
+  count: number;
+  best: number;
+  freezes: number;
+  lastActiveDay: string | null; // IST day key, yyyy-mm-dd
+}
+
+function dayDiff(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+}
+
+/** Streak rules for one IST day: same day no-op, next day +1, a single missed day uses a freeze, otherwise reset to 1. */
+export function touchStreak(state: StreakState, todayIst: string): StreakState {
+  if (state.lastActiveDay === todayIst) return state;
+  let count: number;
+  let freezes = state.freezes;
+  if (state.lastActiveDay === null) {
+    count = 1;
+  } else {
+    const gap = dayDiff(state.lastActiveDay, todayIst);
+    if (gap === 1) count = state.count + 1;
+    else if (gap === 2 && freezes > 0) {
+      freezes -= 1;
+      count = state.count + 1;
+    } else count = 1;
+  }
+  return { count, best: Math.max(state.best, count), freezes, lastActiveDay: todayIst };
+}

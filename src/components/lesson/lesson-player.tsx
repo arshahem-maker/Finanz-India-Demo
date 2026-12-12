@@ -1,0 +1,650 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import { X } from "lucide-react";
+
+import { Glass } from "@/components/brand/glass";
+import { LimeButton } from "@/components/brand/lime-button";
+import { SectionTag } from "@/components/brand/section-tag";
+import { StatPill } from "@/components/brand/stat-pill";
+import { ConfettiBurst } from "@/components/motion/confetti-burst";
+import { NumberTicker } from "@/components/motion/number-ticker";
+import { Target } from "@/components/illustrations";
+import { AuroraBackground } from "@/components/brand/aurora-background";
+import { getFact } from "@/content/facts";
+import type { Lesson, LessonCard } from "@/content/schema";
+import { awardForLessonCompletion, HEART_REFILL_MS } from "@/lib/gamification";
+import { haptic } from "@/lib/haptics";
+import { inrWords, formatINR } from "@/lib/money";
+import { sipFutureValue, SIP_RATE_CHIPS } from "@/lib/sip";
+import { useAppStore } from "@/lib/store/app-store";
+import { useHydrated } from "@/lib/store/use-hydrated";
+import { cn } from "@/lib/utils";
+
+interface Attempt {
+  questionId: string;
+  choiceId: string;
+}
+
+export function LessonPlayer({ lesson }: { lesson: Lesson }) {
+  const router = useRouter();
+  const hydrated = useHydrated();
+  const hearts = useAppStore((s) => s.hearts);
+  const heartsRefillAt = useAppStore((s) => s.heartsRefillAt);
+  const name = useAppStore((s) => s.answers.name);
+  const loseHeart = useAppStore((s) => s.loseHeart);
+  const tickHearts = useAppStore((s) => s.tickHearts);
+  const recordLesson = useAppStore((s) => s.recordLesson);
+  const reconcile = useAppStore((s) => s.reconcile);
+  const mode = useAppStore((s) => s.mode);
+
+  const [index, setIndex] = useState(0);
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [results, setResults] = useState<{ accuracy: number; kiwis: number } | null>(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+
+  // Hearts refill by the clock. Re-check every 15 seconds while the lesson is open.
+  useEffect(() => {
+    tickHearts(Date.now());
+    const id = window.setInterval(() => tickHearts(Date.now()), 15_000);
+    return () => window.clearInterval(id);
+  }, [tickHearts]);
+
+  const total = lesson.cards.length;
+  const card = lesson.cards[index];
+  const answeredQuizIds = useMemo(() => new Set(attempts.map((a) => a.questionId)), [attempts]);
+
+  if (!hydrated)
+    return <div aria-hidden="true" className="bg-forest-700 min-h-dvh animate-pulse" />;
+
+  const displayName = name ?? "friend";
+
+  function next() {
+    if (index >= total - 1) {
+      void finish();
+      return;
+    }
+    setIndex((i) => i + 1);
+  }
+
+  async function finish() {
+    const quizIds = lesson.cards
+      .filter((c) => c.type === "quiz")
+      .map((c) => (c as { id: string }).id);
+    const firstTry = new Map<string, boolean>();
+    for (const a of attempts) {
+      if (!firstTry.has(a.questionId)) {
+        const correct = isCorrect(lesson, a.questionId, a.choiceId);
+        firstTry.set(a.questionId, correct);
+      }
+    }
+    const correctFirst = [...firstTry.values()].filter(Boolean).length;
+    const reward = awardForLessonCompletion({
+      correctFirstTry: correctFirst,
+      totalQuizzes: quizIds.length,
+      isFirstCompletion: useAppStore.getState().progress[lesson.id]?.completed !== true,
+    });
+    const accuracy = quizIds.length === 0 ? 100 : Math.round((correctFirst / quizIds.length) * 100);
+
+    recordLesson(lesson.id, accuracy, reward.kiwis);
+    setResults({ accuracy, kiwis: reward.kiwis });
+
+    if (mode === "cloud") {
+      try {
+        const res = await fetch("/api/lessons/complete", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ lessonId: lesson.id, attempts }),
+        });
+        if (res.ok) {
+          const body = (await res.json()) as {
+            stats: { kiwis: number; hearts: number };
+            accuracy: number;
+            awarded: { kiwis: number };
+          };
+          reconcile(body.stats);
+          setResults({ accuracy: body.accuracy, kiwis: body.awarded.kiwis });
+        } else {
+          console.warn("Lesson completion not saved yet", res.status);
+        }
+      } catch (error) {
+        console.warn(
+          "Lesson completion not saved yet",
+          error instanceof Error ? error.message : error,
+        );
+      }
+    }
+  }
+
+  function answerQuiz(questionId: string, choiceId: string) {
+    setAttempts((prev) => [...prev, { questionId, choiceId }]);
+    if (isCorrect(lesson, questionId, choiceId)) {
+      haptic();
+    } else {
+      loseHeart(Date.now());
+    }
+  }
+
+  return (
+    <div className="text-forest-700 relative flex min-h-dvh flex-col overflow-hidden bg-white">
+      <header className="flex items-center gap-3 px-4 pt-4 pb-2">
+        <button
+          type="button"
+          aria-label="Leave the lesson"
+          onClick={() => setConfirmLeave(true)}
+          className="rounded-pill flex size-11 items-center justify-center"
+        >
+          <X aria-hidden="true" className="size-5" />
+        </button>
+        <div
+          className="flex flex-1 gap-1"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={index + (results ? 1 : 0)}
+        >
+          {lesson.cards.map((c, i) => (
+            <span
+              key={`${c.type}-${i}`}
+              className="rounded-pill h-1.5 flex-1 overflow-hidden bg-lime-100"
+            >
+              <motion.span
+                className="block h-full bg-lime-500"
+                initial={false}
+                animate={{ width: i < index || results ? "100%" : i === index ? "50%" : "0%" }}
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              />
+            </span>
+          ))}
+        </div>
+        <StatPill
+          icon="💚"
+          value={hearts}
+          label="hearts left"
+          className="border-forest-700/15 text-forest-700"
+        />
+      </header>
+
+      <main className="flex flex-1 flex-col px-5 pb-6">
+        {results ? (
+          <Results
+            lesson={lesson}
+            accuracy={results.accuracy}
+            kiwis={results.kiwis}
+            onContinue={() => router.push("/home")}
+          />
+        ) : hearts === 0 && card?.type === "quiz" && !answeredQuizIds.has(card.id) ? (
+          <OutOfHearts heartsRefillAt={heartsRefillAt} onBack={() => router.push("/home")} />
+        ) : (
+          <CardView
+            key={index}
+            card={card}
+            displayName={displayName}
+            answered={card?.type === "quiz" ? answeredQuizIds.has(card.id) : false}
+            chosen={
+              card?.type === "quiz"
+                ? attempts.find((a) => a.questionId === card.id)?.choiceId
+                : undefined
+            }
+            onQuizAnswer={(choice) => card?.type === "quiz" && answerQuiz(card.id, choice)}
+            onContinue={next}
+            isLast={index === total - 1}
+          />
+        )}
+      </main>
+
+      {confirmLeave ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="leave-title"
+          className="bg-forest-900/70 fixed inset-0 z-60 grid place-items-center p-6"
+        >
+          <div className="rounded-card w-full max-w-sm bg-white p-6">
+            <h2 id="leave-title" className="font-display text-2xl uppercase">
+              Leave the lesson?
+            </h2>
+            <p className="text-ink-500 mt-2 text-sm">Your progress in this lesson will be lost.</p>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmLeave(false)}
+                className="rounded-pill border-forest-700 h-12 flex-1 border-2 font-semibold"
+              >
+                Stay
+              </button>
+              <Link
+                href="/home"
+                className="rounded-pill flex h-12 flex-1 items-center justify-center bg-lime-500 font-semibold"
+              >
+                Leave
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function isCorrect(lesson: Lesson, questionId: string, choiceId: string): boolean {
+  const quiz = lesson.cards.find((c) => c.type === "quiz" && c.id === questionId);
+  return quiz?.type === "quiz" && quiz.options.some((o) => o.id === choiceId && o.correct);
+}
+
+function CardView({
+  card,
+  displayName,
+  answered,
+  chosen,
+  onQuizAnswer,
+  onContinue,
+  isLast,
+}: {
+  card: LessonCard | undefined;
+  displayName: string;
+  answered: boolean;
+  chosen?: string;
+  onQuizAnswer: (choiceId: string) => void;
+  onContinue: () => void;
+  isLast: boolean;
+}) {
+  if (!card) return null;
+  const greet = (text: string) => text.replace("{name}", displayName);
+
+  switch (card.type) {
+    case "intro":
+      return (
+        <Stage
+          title={greet(card.title)}
+          action={
+            <LimeButton full onClick={onContinue}>
+              Continue
+            </LimeButton>
+          }
+        >
+          <div className="rounded-card bg-lime-50 p-5 text-lg leading-7">{card.body}</div>
+          <Target size={96} className="mx-auto mt-6" />
+        </Stage>
+      );
+    case "concept":
+      return (
+        <Stage
+          title={card.title}
+          action={
+            <LimeButton full onClick={onContinue}>
+              {isLast ? "Finish" : "Continue"}
+            </LimeButton>
+          }
+        >
+          <p className="text-lg leading-7">{card.body}</p>
+          {card.sourceId ? <Source id={card.sourceId} /> : null}
+        </Stage>
+      );
+    case "slider":
+      return (
+        <Stage
+          title={card.title}
+          action={
+            <LimeButton full onClick={onContinue}>
+              Continue
+            </LimeButton>
+          }
+        >
+          <p className="text-ink-500">{card.body}</p>
+          <SipSlider footnote={card.footnote} />
+        </Stage>
+      );
+    case "quiz":
+      return (
+        <Stage
+          title={card.title}
+          action={
+            answered ? (
+              <LimeButton full onClick={onContinue}>
+                {isLast ? "Finish" : "Continue"}
+              </LimeButton>
+            ) : null
+          }
+        >
+          <p className="text-lg font-semibold">{card.question}</p>
+          <ul className="mt-4 space-y-3">
+            {card.options.map((o) => {
+              const picked = chosen === o.id;
+              const reveal = answered && o.correct;
+              const wrong = answered && picked && !o.correct;
+              return (
+                <li key={o.id}>
+                  <button
+                    type="button"
+                    disabled={answered}
+                    onClick={() => onQuizAnswer(o.id)}
+                    className={cn(
+                      "rounded-card flex min-h-14 w-full items-start gap-3 border-2 p-4 text-left transition-colors disabled:cursor-default",
+                      reveal && "border-forest-700 bg-lime-100",
+                      wrong && "border-danger bg-white",
+                      !answered && "border-forest-700/15 hover:bg-lime-50",
+                      answered && !reveal && !wrong && "border-forest-700/10 text-ink-500",
+                    )}
+                  >
+                    <span className="font-semibold">{o.label}</span>
+                  </button>
+                  {answered && picked ? (
+                    <p
+                      className={cn(
+                        "mt-2 px-1 text-sm",
+                        o.correct ? "text-forest-700" : "text-danger",
+                      )}
+                    >
+                      {o.feedback}
+                    </p>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+          {answered && chosen && !isCorrectInCard(card, chosen) ? (
+            <p className="text-forest-700 mt-3 text-sm">The right answer is highlighted above.</p>
+          ) : null}
+        </Stage>
+      );
+    case "poll":
+      return (
+        <Stage
+          title={card.title}
+          action={
+            <LimeButton full onClick={onContinue}>
+              Continue
+            </LimeButton>
+          }
+        >
+          <p className="text-lg font-semibold">{card.question}</p>
+          <ul className="mt-4 space-y-2">
+            {card.options.map((o, i) => (
+              <li
+                key={o.id}
+                className="rounded-card border-forest-700/15 flex items-center justify-between border p-3"
+              >
+                <span>{o.label}</span>
+                <span className="text-ink-500 text-sm">{card.demoShares[i]}%</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-ink-500 mt-3 text-xs">What others picked. Demo data.</p>
+        </Stage>
+      );
+    case "mythfact":
+      return <MythFact card={card} onContinue={onContinue} />;
+    case "checklist":
+      return (
+        <Stage
+          title={card.title}
+          action={
+            <LimeButton full onClick={onContinue}>
+              Continue
+            </LimeButton>
+          }
+        >
+          <ChecklistItems items={card.items} />
+        </Stage>
+      );
+    case "summary":
+      return (
+        <Stage
+          title={card.title}
+          action={
+            <LimeButton full onClick={onContinue}>
+              Finish
+            </LimeButton>
+          }
+        >
+          <ol className="space-y-3">
+            {card.takeaways.map((t, i) => (
+              <li key={t} className="flex gap-3">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-lime-500 font-semibold">
+                  {i + 1}
+                </span>
+                <span className="text-lg">{t}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="text-ink-500 mt-6 text-sm">Next up: {card.nextUp}</p>
+        </Stage>
+      );
+  }
+}
+
+function isCorrectInCard(card: Extract<LessonCard, { type: "quiz" }>, choiceId: string): boolean {
+  return card.options.some((o) => o.id === choiceId && o.correct);
+}
+
+function Stage({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children: React.ReactNode;
+  action: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-1 flex-col gap-4 pt-4">
+      <h1 className="font-display text-4xl leading-[0.95] uppercase">{title}</h1>
+      <div className="flex-1 space-y-3">{children}</div>
+      <div className="pt-2">{action}</div>
+    </section>
+  );
+}
+
+function Source({ id }: { id: string }) {
+  const fact = getFact(id);
+  if (!fact) return null;
+  return <p className="text-ink-500 text-xs">Source: {fact.source}</p>;
+}
+
+function MythFact({
+  card,
+  onContinue,
+}: {
+  card: Extract<LessonCard, { type: "mythfact" }>;
+  onContinue: () => void;
+}) {
+  const [flipped, setFlipped] = useState(false);
+  return (
+    <Stage
+      title={card.title}
+      action={
+        <LimeButton full onClick={flipped ? onContinue : () => setFlipped(true)}>
+          {flipped ? "Continue" : "Reveal the fact"}
+        </LimeButton>
+      }
+    >
+      <div className="rounded-card shadow-card bg-white p-5">
+        <SectionTag>{flipped ? "Fact" : "Myth"}</SectionTag>
+        <p className="mt-3 text-lg">{flipped ? card.fact : card.myth}</p>
+      </div>
+      {flipped && card.sourceId ? <Source id={card.sourceId} /> : null}
+    </Stage>
+  );
+}
+
+function ChecklistItems({ items }: { items: { id: string; label: string }[] }) {
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  return (
+    <ul className="space-y-2">
+      {items.map((item) => (
+        <li key={item.id}>
+          <label className="rounded-card border-forest-700/15 flex min-h-12 items-center gap-3 border p-3">
+            <input
+              type="checkbox"
+              checked={!!done[item.id]}
+              onChange={(e) => setDone((d) => ({ ...d, [item.id]: e.target.checked }))}
+              className="size-5 accent-lime-500"
+            />
+            <span>{item.label}</span>
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Interactive calculator (§9.3). Illustrative only.
+function SipSlider({ footnote }: { footnote: string }) {
+  const [monthly, setMonthly] = useState(2000);
+  const [years, setYears] = useState(10);
+  const [rate, setRate] = useState<number>(0.08);
+  const result = sipFutureValue({ monthly, years, annualRate: rate });
+  const max = Math.max(result.value, result.invested, 1);
+
+  return (
+    <Glass className="bg-forest-700 space-y-4 text-white">
+      <label className="block text-sm">
+        <span className="flex justify-between">
+          <span>Each month</span>
+          <span className="font-semibold tabular-nums">{formatINR(monthly)}</span>
+        </span>
+        <input
+          type="range"
+          min={250}
+          max={20000}
+          step={250}
+          value={monthly}
+          onChange={(e) => setMonthly(Number(e.target.value))}
+          aria-label="Monthly amount"
+          className="mt-2 w-full accent-lime-500"
+        />
+      </label>
+      <label className="block text-sm">
+        <span className="flex justify-between">
+          <span>Years</span>
+          <span className="font-semibold tabular-nums">{years}</span>
+        </span>
+        <input
+          type="range"
+          min={1}
+          max={20}
+          step={1}
+          value={years}
+          onChange={(e) => setYears(Number(e.target.value))}
+          aria-label="Years"
+          className="mt-2 w-full accent-lime-500"
+        />
+      </label>
+      <div role="group" aria-label="Assumed yearly growth" className="flex gap-2">
+        {SIP_RATE_CHIPS.map((r) => (
+          <button
+            key={r}
+            type="button"
+            aria-pressed={rate === r}
+            onClick={() => setRate(r)}
+            className={cn(
+              "rounded-pill h-10 flex-1 text-sm font-semibold",
+              rate === r ? "text-forest-700 bg-lime-500" : "border border-white/30",
+            )}
+          >
+            {Math.round(r * 100)}% / yr
+          </button>
+        ))}
+      </div>
+      <div className="space-y-2 pt-2">
+        <Bar label="You put in" value={result.invested} max={max} tone="bg-white/40" />
+        <Bar label="Illustrative value" value={result.value} max={max} tone="bg-lime-500" />
+        <p className="pt-1 text-lg font-semibold">
+          Illustrative value <NumberTicker value={result.value} className="text-lime-300" />
+          <span className="block text-sm font-normal text-white/75">{inrWords(result.value)}</span>
+        </p>
+      </div>
+      <p className="text-xs text-white/70">{footnote}</p>
+    </Glass>
+  );
+}
+
+function Bar({
+  label,
+  value,
+  max,
+  tone,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  tone: string;
+}) {
+  return (
+    <div>
+      <div className="flex justify-between text-xs text-white/80">
+        <span>{label}</span>
+        <span className="tabular-nums">{formatINR(value)}</span>
+      </div>
+      <div className="rounded-pill mt-1 h-3 overflow-hidden bg-white/10">
+        <motion.div
+          className={cn("rounded-pill h-full", tone)}
+          initial={false}
+          animate={{ width: `${(value / max) * 100}%` }}
+          transition={{ type: "spring", stiffness: 240, damping: 30 }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function OutOfHearts({
+  heartsRefillAt,
+  onBack,
+}: {
+  heartsRefillAt: number | null;
+  onBack: () => void;
+}) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const remaining = heartsRefillAt ? Math.max(0, heartsRefillAt - now) : HEART_REFILL_MS;
+  const mm = String(Math.floor(remaining / 60000)).padStart(2, "0");
+  const ss = String(Math.floor((remaining % 60000) / 1000)).padStart(2, "0");
+  return (
+    <section className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+      <h1 className="font-display text-4xl uppercase">Out of hearts 💚</h1>
+      <p className="text-ink-500 max-w-xs">
+        Hearts refill by themselves. Come back in {mm}:{ss}, or read the lesson again.
+      </p>
+      <LimeButton onClick={onBack}>Back to Home</LimeButton>
+    </section>
+  );
+}
+
+function Results({
+  lesson,
+  accuracy,
+  kiwis,
+  onContinue,
+}: {
+  lesson: Lesson;
+  accuracy: number;
+  kiwis: number;
+  onContinue: () => void;
+}) {
+  return (
+    <div className="rounded-card bg-forest-700 relative flex flex-1 flex-col items-center justify-center gap-6 overflow-hidden p-6 text-center text-white">
+      <AuroraBackground />
+      <ConfettiBurst />
+      <Target size={120} />
+      <h1 className="font-display relative text-5xl text-lime-500 uppercase">Your results</h1>
+      <p className="relative text-white/75">{lesson.title}</p>
+      <div className="relative flex flex-wrap justify-center gap-3">
+        <StatPill dark icon="🎯" value={`${accuracy}%`} label="correct answers" />
+        <StatPill dark icon="🥝" value={`+${kiwis}`} label="kiwis earned" />
+      </div>
+      <div className="relative w-full pt-4">
+        <LimeButton full onClick={onContinue}>
+          Continue
+        </LimeButton>
+      </div>
+    </div>
+  );
+}
