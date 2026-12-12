@@ -1,0 +1,216 @@
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import QRCode from "qrcode";
+
+import { AuroraBackground } from "@/components/brand/aurora-background";
+import { Glass } from "@/components/brand/glass";
+import { Wordmark } from "@/components/brand/wordmark";
+import { currentStepIndex, JOURNEY_STEPS } from "@/lib/journey";
+import { cn } from "@/lib/utils";
+
+export function PresenterShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  // ?capture=1 hides the presenter chrome. Read from the URL on the client; the server renders it off.
+  const capture = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).get("capture") === "1",
+    () => false,
+  );
+  const [qr, setQr] = useState<string | null>(null);
+  const [mode, setMode] = useState<"checking" | "cloud" | "local">("checking");
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  useEffect(() => {
+    void QRCode.toDataURL(window.location.href, {
+      margin: 1,
+      width: 180,
+      color: { dark: "#17380E", light: "#FFFFFF" },
+    }).then(setQr);
+    fetch("/api/health", { cache: "no-store" })
+      .then((r) => r.json() as Promise<{ mode?: string }>)
+      .then((j) => setMode(j.mode === "cloud" ? "cloud" : "local"))
+      .catch(() => setMode("local"));
+  }, []);
+
+  // Keyboard: 1-7 jump to a step, E opens the engine console, R resets (with confirmation).
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      )
+        return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const n = Number(event.key);
+      if (n >= 1 && n <= 7) {
+        router.push(JOURNEY_STEPS[n - 1].href);
+      } else if (event.key.toLowerCase() === "e") {
+        window.open("/engine", "_blank", "noopener");
+      } else if (event.key.toLowerCase() === "r") {
+        setConfirmReset(true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router]);
+
+  function resetDemo() {
+    window.localStorage.clear();
+    setConfirmReset(false);
+    router.push("/start");
+  }
+
+  const active = currentStepIndex(pathname);
+
+  return (
+    <div className={cn("relative min-h-dvh", capture && "bg-forest-900")}>
+      {!capture ? <AuroraBackground className="hidden lg:block" /> : null}
+      <div
+        className={cn(
+          "min-h-dvh lg:grid lg:items-center lg:gap-12 lg:px-10 lg:py-10",
+          capture
+            ? "lg:grid-cols-1 lg:justify-items-center"
+            : "lg:grid-cols-[1fr_360px] lg:justify-items-stretch",
+        )}
+      >
+        <div
+          className={cn(
+            "relative mx-auto w-full overflow-hidden bg-white",
+            "lg:border-forest-900 lg:h-[844px] lg:w-[390px] lg:rounded-[52px] lg:border-[12px] lg:shadow-2xl",
+            capture && "lg:mx-auto",
+          )}
+          data-testid="device-frame"
+        >
+          <div
+            aria-hidden="true"
+            className="bg-forest-900 absolute top-3 left-1/2 z-50 hidden h-7 w-28 -translate-x-1/2 rounded-full lg:block"
+          />
+          <div className="h-dvh w-full overflow-y-auto lg:h-full lg:pt-11">{children}</div>
+        </div>
+
+        {!capture ? (
+          <aside className="hidden lg:block" aria-label="Presenter panel">
+            <Glass className="space-y-5">
+              <Wordmark />
+              <p className="text-xs font-semibold tracking-widest text-lime-300 uppercase">
+                India · case prototype
+              </p>
+              <p className="text-lg leading-6">From first salary to first SIP, in 7 screens.</p>
+
+              <ol className="space-y-1">
+                {JOURNEY_STEPS.map((s, index) => {
+                  const state =
+                    active === -1
+                      ? "upcoming"
+                      : index < active
+                        ? "done"
+                        : index === active
+                          ? "current"
+                          : "upcoming";
+                  return (
+                    <li key={s.step}>
+                      <Link
+                        href={s.href}
+                        className="flex items-center gap-3 rounded-xl px-2 py-2 text-sm hover:bg-white/10"
+                        aria-current={state === "current" ? "step" : undefined}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "size-2.5 rounded-full",
+                            state === "done" && "bg-lime-500",
+                            state === "current" && "bg-lime-300 ring-4 ring-lime-500/30",
+                            state === "upcoming" && "bg-white/25",
+                          )}
+                        />
+                        <span className="text-white/60 tabular-nums">{s.step}</span>
+                        <span className={state === "current" ? "font-semibold" : ""}>
+                          {s.label}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="rounded-pill border border-white/20 px-3 py-1">
+                  Data: {mode === "checking" ? "…" : mode === "cloud" ? "Cloud ✓" : "Local"}
+                </span>
+                <Link
+                  href="/engine"
+                  target="_blank"
+                  className="rounded-pill border border-white/20 px-3 py-1 hover:bg-white/10"
+                >
+                  Open Engine console ↗
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(true)}
+                  className="rounded-pill border border-white/20 px-3 py-1 hover:bg-white/10"
+                >
+                  Reset demo
+                </button>
+              </div>
+
+              {qr ? (
+                <div className="flex items-center gap-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
+                  <img
+                    src={qr}
+                    alt="QR code to open this prototype on a phone"
+                    className="size-24 rounded-lg bg-white p-1"
+                  />
+                  <p className="text-sm text-white/70">Scan to open it on your phone.</p>
+                </div>
+              ) : null}
+
+              <p className="text-xs text-white/50">
+                Prototype, not an official Finanz release. Keys: 1–7 jump, E engine, R reset.
+              </p>
+            </Glass>
+          </aside>
+        ) : null}
+      </div>
+
+      {confirmReset ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reset-title"
+          className="bg-forest-900/70 fixed inset-0 z-[60] grid place-items-center p-6"
+        >
+          <div className="rounded-card text-forest-700 w-full max-w-sm bg-white p-6">
+            <h2 id="reset-title" className="font-display text-2xl uppercase">
+              Reset the demo?
+            </h2>
+            <p className="text-ink-500 mt-2 text-sm">
+              This clears progress saved on this device and starts again at onboarding.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="rounded-pill border-forest-700 h-12 flex-1 border-2 font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={resetDemo}
+                className="rounded-pill h-12 flex-1 bg-lime-500 font-semibold"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
