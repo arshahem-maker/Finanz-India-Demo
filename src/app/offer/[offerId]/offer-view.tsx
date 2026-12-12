@@ -80,7 +80,7 @@ function OfferContent({ offerId }: { offerId: string }) {
           <div className="mb-4">
             <h2 className="text-forest-900 mb-2 text-lg font-semibold">{offer.product}</h2>
             <p className="text-forest-600 text-sm">
-              Matched to the goal you set. Not a recommendation of any product.
+              Offered because you chose this goal. Not advice, and not a recommendation of any product.
             </p>
           </div>
 
