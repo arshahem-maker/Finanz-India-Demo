@@ -174,3 +174,10 @@ Profile and privacy (branch `feat/profile-privacy`):
 - Cloud routes: `GET /api/me/export` (JSON attachment) and `POST /api/me/delete` (requires `{"confirm":"DELETE"}`, returns 204, and deletes the auth user so the cascade removes every row).
 - Cloud routes are not yet verified against the database. Supabase rate-limited anonymous sign-ups from this IP after repeated test runs. Verify export and erase on a fresh session once the limit resets, then delete the test user.
 
+Finanz AI (branch `feat/ask-retrieval`):
+
+- Retrieval answers run in the browser from the lessons and glossary, with MiniSearch. They work in both modes and need no server call.
+- Each answer ends with the education-only disclaimer and passes the compliance check. If a snippet breaks the rules, the answer falls back to a neutral pointer.
+- Open: the optional Gemini layer and `POST /api/ask` (system instruction, post-filter, and the 20-questions-per-IST-day limit in `ai_usage`). Retrieval is the fallback for all of them.
+- Open: the floating Ask button inside lessons.
+

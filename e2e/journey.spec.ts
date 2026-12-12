@@ -284,3 +284,20 @@ test.describe('Tools', () => {
     await expect(page.getByText('This page took a wrong SIP.')).toBeVisible();
   });
 });
+
+test.describe('Finanz AI', () => {
+  test('a suggestion chip answers with links and the disclaimer', async ({ page }) => {
+    await page.goto('/ask');
+    await page.getByRole('button', { name: "What's a SIP?" }).click();
+    await expect(page.getByText('From your lessons:')).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Read: / }).first()).toBeVisible();
+    await expect(page.getByText('Education only — not investment advice.').first()).toBeVisible();
+  });
+
+  test('a typed question with no match says so, without an error', async ({ page }) => {
+    await page.goto('/ask');
+    await page.getByLabel('Ask a question').fill('zxqvbn unknown topic');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByText("I don't have a lesson on that yet.")).toBeVisible();
+  });
+});
