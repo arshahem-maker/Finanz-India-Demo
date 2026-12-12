@@ -63,7 +63,7 @@ export const sipHabitNotHype: Lesson = {
     {
       type: "concept",
       title: "THE REAL ENEMY: STOPPING",
-      body: "In March and April 2026, more SIPs in India were stopped or ended than started. The habit is the skill.",
+      body: "In March 2026, about as many SIPs in India ended as started, by press reports of AMFI data. The habit is the skill.",
       sourceId: "F-05",
     },
     {
