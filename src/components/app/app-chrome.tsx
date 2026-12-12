@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { BookOpen, Home, MessageCircle, UserRound, Wrench } from "lucide-react";
 
 import { StatPill } from "@/components/brand/stat-pill";
+import { useAppStore } from "@/lib/store/app-store";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -16,8 +17,10 @@ const NAV = [
   { href: "/profile", label: "Profile", icon: UserRound },
 ] as const;
 
-/** Top pills: hearts and kiwis. Counts are placeholders until the store lands in Phase 3. */
-export function AppTopBar({ hearts = 5, kiwis = 0 }: { hearts?: number; kiwis?: number }) {
+/** Top pills: hearts and kiwis, from the store. The server reconciles both after each sync. */
+export function AppTopBar() {
+  const hearts = useAppStore((s) => s.hearts);
+  const kiwis = useAppStore((s) => s.kiwis);
   return (
     <header className="bg-surface-2/90 sticky top-0 z-30 flex items-center justify-end gap-2 px-4 pt-4 pb-3 backdrop-blur">
       <StatPill

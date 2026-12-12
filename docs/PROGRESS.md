@@ -90,3 +90,22 @@ Not verified yet:
 
 - Reduced motion is implemented in CSS and in the motion hooks. I did not run an emulated reduced-motion pass.
 - Lighthouse and axe are part of Phase 8.
+
+## Phase 3 · Onboarding, Home, store and sync
+
+Done:
+
+- Pure logic with unit tests: IST dates and payday countdown (including month and year rollover and clamping), en-IN money and lakh/crore words, personalisation rules (goal to path, student and income gates for card offers), and the readiness score (50/30/20 weighting).
+- Local-first store (Zustand with persist, key `finanz-india-v1`). Hydration gate so screens never flash stale state.
+- Sync queue: waits for the anonymous session, posts batched actions to `/api/sync`, retries with backoff (2s, 4s, 8s, capped at 30s), and falls back to local mode after two failures, with a visible banner.
+- `POST /api/sync`: zod-validated, user id taken from the verified session (never the body), welcome kiwis awarded once on first onboarding, and the server returns authoritative kiwis and hearts.
+- `/start`: welcome with the 18+ gate, three questions that auto-advance after 250 ms, and the plan reveal with optional name. Returning users skip to `/home`.
+- `/home`: greeting by IST hour, story bubbles (placeholders until Phase 6), journey card, payday countdown (or a payday prompt), readiness meter, and a flip-to-fact myth card.
+- Root `/` redirects to `/home` or `/start`. The anonymous session boot moved into the root layout.
+- e2e: `journey-onboarding.spec.ts` passes on mobile and desktop (local demo mode). It covers onboarding to Home and progress surviving a reload.
+
+Known gaps:
+
+- Lesson routes (`/lesson/...`) and the payday splitter (`/tools`) are Phase 4 and Phase 6. The plan reveal and the journey card link there, so those links are dead until then.
+- Readiness reads zero until lesson progress exists (Phase 4).
+- Cloud sync is verified against production after merge (see the follow-up notes).

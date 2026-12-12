@@ -1,0 +1,221 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+import { LimeButton } from "@/components/brand/lime-button";
+import { SectionTag } from "@/components/brand/section-tag";
+import { Glass } from "@/components/brand/glass";
+import { Spotlight } from "@/components/illustrations";
+import { PATH_TITLES, pathFor } from "@/content/personalization";
+import { daysUntilPayday, greetingForIst } from "@/lib/ist";
+import { readinessScore } from "@/lib/readiness";
+import { flushSync } from "@/lib/store/sync";
+import { useAppStore } from "@/lib/store/app-store";
+import { useHydrated } from "@/lib/store/use-hydrated";
+import { cn } from "@/lib/utils";
+
+const STORIES = [
+  { id: "myth-of-the-day", label: "Myth of the day", emoji: "🧠" },
+  { id: "scam-shield", label: "Scam shield", emoji: "🛡️" },
+  { id: "market-explained", label: "Market, explained", emoji: "📈" },
+  { id: "salary-day", label: "Salary day", emoji: "💰" },
+] as const;
+
+export function HomeScreen() {
+  const router = useRouter();
+  const hydrated = useHydrated();
+  const onboardedAt = useAppStore((s) => s.onboardedAt);
+  const answers = useAppStore((s) => s.answers);
+  const kiwis = useAppStore((s) => s.kiwis);
+  const hearts = useAppStore((s) => s.hearts);
+
+  // Returning users only. First-time visitors start at onboarding.
+  useEffect(() => {
+    if (hydrated && !onboardedAt) router.replace("/start");
+  }, [hydrated, onboardedAt, router]);
+
+  // Retry any writes that were deferred while offline.
+  useEffect(() => {
+    if (hydrated) void flushSync();
+  }, [hydrated]);
+
+  if (!hydrated || !onboardedAt) {
+    return <div aria-hidden="true" className="bg-surface-2 min-h-dvh animate-pulse" />;
+  }
+
+  const name = answers.name ?? "friend";
+  const path = pathFor(answers);
+
+  return (
+    <div className="space-y-6 px-4 pt-2 pb-6">
+      <header className="space-y-1">
+        <p className="text-ink-500 text-sm">
+          {greetingForIst()}, {name} ☀️
+        </p>
+        <p className="sr-only">
+          Hearts {hearts}, kiwis {kiwis}
+        </p>
+      </header>
+
+      <section aria-label="Stories" className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-1">
+        {STORIES.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => toast("Stories arrive in Phase 6.")}
+            className="text-forest-700 flex shrink-0 flex-col items-center gap-1.5 text-xs font-semibold"
+          >
+            <span className="flex size-16 items-center justify-center rounded-full bg-white text-2xl ring-[3px] ring-lime-500">
+              <span aria-hidden="true">{s.emoji}</span>
+            </span>
+            <span className="w-20 text-center leading-tight">{s.label}</span>
+          </button>
+        ))}
+      </section>
+
+      <JourneyCard pathTitle={PATH_TITLES[path]} />
+
+      <div className="space-y-4">
+        <PaydayCard payday={answers.payday} />
+        <ReadinessCard />
+        <MythCard />
+      </div>
+    </div>
+  );
+}
+
+function JourneyCard({ pathTitle }: { pathTitle: string }) {
+  return (
+    <Glass className="bg-forest-700 relative overflow-hidden p-6">
+      <Spotlight size={96} className="absolute -top-2 -right-2 opacity-90" />
+      <p className="text-xs font-semibold tracking-widest text-lime-300 uppercase">
+        Your personal journey
+      </p>
+      <h2 className="font-display mt-2 max-w-[13rem] text-3xl leading-[0.95] uppercase">
+        {pathTitle}
+      </h2>
+      <p className="mt-2 text-sm text-white/75">0 of 5 lessons</p>
+      <Link href="/lesson/sip-habit-not-hype" className="mt-5 inline-flex">
+        <LimeButton>Continue · 4 min</LimeButton>
+      </Link>
+    </Glass>
+  );
+}
+
+function PaydayCard({ payday }: { payday?: number }) {
+  const setPayday = useAppStore((s) => s.setPayday);
+  const [draft, setDraft] = useState("");
+
+  if (!payday) {
+    return (
+      <SmartCard title="Set your payday">
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const n = Number(draft);
+            if (Number.isInteger(n) && n >= 1 && n <= 31) setPayday(n);
+          }}
+        >
+          <label className="sr-only" htmlFor="payday">
+            Salary day of the month
+          </label>
+          <input
+            id="payday"
+            inputMode="numeric"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 2))}
+            placeholder="Day 1–31"
+            className="rounded-pill border-forest-700/20 h-11 flex-1 border px-4"
+          />
+          <button
+            type="submit"
+            className="rounded-pill bg-forest-700 h-11 px-5 font-semibold text-white"
+          >
+            Save
+          </button>
+        </form>
+      </SmartCard>
+    );
+  }
+
+  const days = daysUntilPayday(payday);
+  return (
+    <SmartCard
+      title={days === 0 ? "Payday is today" : `Payday in ${days} day${days === 1 ? "" : "s"}`}
+    >
+      <p className="text-ink-500 text-sm">Plan it in 60 seconds.</p>
+      <Link
+        href="/tools"
+        className="text-forest-700 mt-2 inline-block font-semibold underline underline-offset-4"
+      >
+        Open the salary-day splitter →
+      </Link>
+    </SmartCard>
+  );
+}
+
+function ReadinessCard() {
+  // Lesson progress arrives in Phase 4. Until then the meter reads the empty state honestly.
+  const score = readinessScore({
+    sipLessonsDone: 0,
+    sipLessonsTotal: 5,
+    checklistConfirmed: 0,
+    checklistTotal: 4,
+    quizAccuracy: 0,
+  });
+  return (
+    <SmartCard title="First-SIP readiness">
+      <div className="flex items-center gap-4">
+        <div
+          role="meter"
+          aria-label="First-SIP readiness"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={score}
+          className="grid size-16 place-items-center rounded-full bg-[conic-gradient(var(--color-lime-500)_calc(var(--p)*1%),var(--color-lime-100)_0)]"
+          style={{ "--p": score } as React.CSSProperties}
+        >
+          <span className="grid size-12 place-items-center rounded-full bg-white text-sm font-bold tabular-nums">
+            {score}%
+          </span>
+        </div>
+        <p className={cn("text-ink-500 text-sm", score >= 80 && "text-forest-700 font-semibold")}>
+          Finish the SIP path to build your readiness.
+        </p>
+      </div>
+    </SmartCard>
+  );
+}
+
+function MythCard() {
+  const [flipped, setFlipped] = useState(false);
+  return (
+    <button
+      type="button"
+      aria-pressed={flipped}
+      onClick={() => setFlipped((v) => !v)}
+      className="rounded-card shadow-card w-full bg-white p-5 text-left"
+    >
+      <SectionTag>{flipped ? "Fact" : "Myth"}</SectionTag>
+      <p className="text-forest-700 mt-3 text-sm">
+        {flipped
+          ? "Some fund houses allow first-time investors to start a SIP with ₹250 a month. Conditions apply."
+          : "You need lakhs to start investing."}
+      </p>
+      <p className="text-ink-500 mt-2 text-xs">Tap to flip</p>
+    </button>
+  );
+}
+
+function SmartCard({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-card shadow-card bg-white p-5">
+      <h2 className="font-display text-forest-700 text-2xl leading-[0.95] uppercase">{title}</h2>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
