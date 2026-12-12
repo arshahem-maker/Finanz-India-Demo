@@ -30,8 +30,8 @@ export const FACTS = {
   },
   "F-05": {
     id: "F-05",
-    text: "Press reports of AMFI data put the SIP stoppage ratio at about 100% in March 2026 (as many SIPs ended as started). Reports differ, from about 76% to 101%.",
-    source: "AMFI monthly data as reported by Angel One (2026); AMFI release not yet checked",
+    text: "In the year to March 2026, about 7.2 crore new SIPs were registered and about 6.8 crore SIPs were discontinued or completed (a ratio of about 95%).",
+    source: "AMFI, mutual fund statistics for Apr 2025 to Mar 2026 (amfiindia.com)",
   },
   "F-06": {
     id: "F-06",
