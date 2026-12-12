@@ -6,6 +6,7 @@ import { getOffer } from '@/content/offers';
 import type { LeadStatus } from '@/lib/lead-machine';
 import { generateRefCode } from '@/lib/ref-code';
 import { useAppStore } from '@/lib/store/app-store';
+import { ensureAnonymousSession } from '@/lib/supabase/anonymous';
 
 export type PartnerEvent = 'kyc_started' | 'account_opened' | 'activated';
 
@@ -69,6 +70,8 @@ export async function createHandoff(
     return { ref, redirectUrl: `/partner/${offer.partnerId}/${ref}` };
   }
 
+  // The boot sign-in may still be in flight. Cloud calls need the session cookie, so wait for it.
+  await ensureAnonymousSession();
   const consentRes = await fetch('/api/consents', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -105,6 +108,7 @@ export async function reportPartnerEvent(ref: string, event: PartnerEvent): Prom
     if (status === null) throw new Error('This request is not on this device any more.');
     return;
   }
+  await ensureAnonymousSession();
   const res = await fetch('/api/simulator/partner-event', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -126,6 +130,7 @@ export async function loadLead(ref: string): Promise<LeadView | null> {
       events: lead.events.map((e) => ({ to: e.to, at: e.at })),
     };
   }
+  await ensureAnonymousSession();
   const res = await fetch(`/api/leads/${encodeURIComponent(ref)}`, { cache: 'no-store' });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Could not load your request (${await readError(res)}).`);
