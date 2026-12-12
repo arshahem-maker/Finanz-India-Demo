@@ -122,7 +122,7 @@ function OfferContent({ offerId }: { offerId: string }) {
           <Button
             onClick={handleProceed}
             disabled={loading || !unlocked}
-            className="w-full bg-lime-500 text-forest-900 hover:bg-lime-400"
+            className="w-full border-2 border-forest-900 bg-white font-semibold text-forest-900 hover:bg-forest-50"
             size="lg"
           >
             {loading ? 'Opening...' : 'Compare offer'}
@@ -131,7 +131,7 @@ function OfferContent({ offerId }: { offerId: string }) {
           <Button
             onClick={handleDecline}
             variant="outline"
-            className="w-full border-forest-300 text-forest-700 hover:bg-forest-100"
+            className="w-full border-2 border-forest-900 bg-white font-semibold text-forest-900 hover:bg-forest-50"
             size="lg"
           >
             Not now

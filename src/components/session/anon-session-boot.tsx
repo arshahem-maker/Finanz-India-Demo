@@ -1,14 +1,30 @@
 "use client";
 
 import { useEffect } from "react";
+import { toast } from "sonner";
 
+import { isLocalMode } from "@/lib/lead-client";
+import { useAppStore } from "@/lib/store/app-store";
 import { ensureAnonymousSession } from "@/lib/supabase/anonymous";
 
-/** Starts an anonymous session in the browser on first load. There is no login wall. */
+/**
+ * Starts an anonymous session in the browser on first load. There is no login wall.
+ * If sign-in still fails after its retries, the app switches to local demo mode and says so
+ * (MASTER_PROMPT §5.2.3): the journey keeps working on this device, with a visible notice.
+ */
 export function AnonSessionBoot() {
   useEffect(() => {
+    // Local demo mode has no cloud session to start. Skipping it avoids needless sign-ups, and the
+    // store is left untouched, so nothing overwrites the device copy.
+    if (isLocalMode()) return;
     ensureAnonymousSession().catch((error: unknown) => {
-      console.error("Anonymous sign-in failed", error);
+      console.error("Anonymous sign-in failed; switching to local demo mode", error);
+      // Only switch when cloud is still active. A write here saves the whole store, so it must not
+      // happen needlessly.
+      if (useAppStore.getState().mode !== "local") {
+        useAppStore.getState().setMode("local");
+        toast("Offline demo mode: progress is saved on this device.");
+      }
     });
   }, []);
 

@@ -8,6 +8,9 @@ const BASE_URL = process.env.BASE_URL ?? `http://localhost:${PORT}`;
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
+  // Five workers locally. Eight overloaded this machine: background VMs and browsers share its 10 cores, and
+  // the test-run timeouts that followed were load, not app failures. CI keeps its own default.
+  workers: process.env.CI ? undefined : 5,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",

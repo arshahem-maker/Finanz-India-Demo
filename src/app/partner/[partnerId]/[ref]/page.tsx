@@ -117,6 +117,7 @@ export default function PartnerKYCPage({
           <h1 className="text-2xl font-bold" style={{ color: partner?.brandColor ?? '#17380E' }}>
             {partnerName}
           </h1>
+          <p className="mt-1 text-xs text-forest-700">Demo partner, fictional. You are leaving Finanz.</p>
         </div>
 
         {/* Progress bar */}

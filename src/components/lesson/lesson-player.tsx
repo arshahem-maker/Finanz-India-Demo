@@ -179,7 +179,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
       {!story && (
         <Link
           href={`/ask?q=${encodeURIComponent(lesson.title)}`}
-          className="bg-forest-700 fixed bottom-24 right-4 z-40 rounded-full px-4 py-2 text-sm font-semibold text-lime-300 shadow-lg"
+          className="bg-forest-700 fixed right-4 top-20 z-40 rounded-full px-4 py-2 text-sm font-semibold text-lime-300 shadow-lg"
         >
           Ask Finanz AI
         </Link>
