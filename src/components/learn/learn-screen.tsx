@@ -46,7 +46,7 @@ export function LearnScreen() {
                       className="text-forest-800 hover:bg-lime-50 flex items-center gap-3 rounded-lg px-2 py-2 text-sm"
                     >
                       {isDone ? (
-                        <Check aria-hidden="true" className="size-4 text-lime-600" />
+                        <Check aria-hidden="true" className="size-4 text-lime-700" />
                       ) : (
                         <Circle aria-hidden="true" className="text-forest-300 size-4" />
                       )}

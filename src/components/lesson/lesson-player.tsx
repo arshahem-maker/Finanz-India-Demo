@@ -149,6 +149,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
         <div
           className="flex flex-1 gap-1"
           role="progressbar"
+          aria-label="Lesson progress"
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={index + (results ? 1 : 0)}

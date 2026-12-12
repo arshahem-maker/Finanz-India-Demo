@@ -237,7 +237,7 @@ export default function PartnerKYCPage({
                   <div className="text-sm font-semibold text-forest-900">
                     Monthly amount
                   </div>
-                  <div className="text-lg font-bold text-lime-600">₹5,000</div>
+                  <div className="text-lg font-bold text-lime-700">₹5,000</div>
                 </div>
                 <div className="rounded-lg bg-forest-50 p-3">
                   <div className="text-sm font-semibold text-forest-900">
@@ -279,7 +279,7 @@ export default function PartnerKYCPage({
                 loading ||
                 (step === 'digilocker' && otp.length !== 6)
               }
-              className="w-full bg-lime-600 text-white hover:bg-lime-700"
+              className="w-full bg-lime-500 text-forest-900 hover:bg-lime-400"
               size="lg"
             >
               {loading ? 'Processing...' : 'Next'}

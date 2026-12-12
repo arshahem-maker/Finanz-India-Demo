@@ -9,6 +9,7 @@ import { AuroraBackground } from "@/components/brand/aurora-background";
 import { Glass } from "@/components/brand/glass";
 import { Wordmark } from "@/components/brand/wordmark";
 import { currentStepIndex, JOURNEY_STEPS } from "@/lib/journey";
+import { notesForStep } from "@/content/designer-notes";
 import { useAppStore } from "@/lib/store/app-store";
 import { cn } from "@/lib/utils";
 
@@ -103,6 +104,17 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
                 India · case prototype
               </p>
               <p className="text-lg leading-6">From first salary to first SIP, in 7 screens.</p>
+
+              {active >= 0 && (
+                <section aria-label="Designer notes" className="mt-4 rounded-xl bg-white/5 p-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-lime-300">Designer notes</h3>
+                  <ul className="mt-2 space-y-2 text-xs text-white/80">
+                    {notesForStep(JOURNEY_STEPS[active].step).map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
               <ol className="space-y-1">
                 {JOURNEY_STEPS.map((s, index) => {

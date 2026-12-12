@@ -136,7 +136,7 @@ export function EngineConsole() {
           <section aria-labelledby="leads-h" className="mt-10">
             <h2 id="leads-h" className="font-semibold text-lime-300">Leads</h2>
             <p className="text-xs text-white/60">Reference codes only. No names, phone numbers or user ids.</p>
-            <div className="mt-3 overflow-x-auto">
+            <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Leads table">
               <table className="w-full text-left text-sm">
                 <thead className="text-white/60">
                   <tr>

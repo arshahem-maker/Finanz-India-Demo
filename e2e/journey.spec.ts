@@ -373,3 +373,30 @@ test.describe('Finanz Engine console', () => {
     expect(text).not.toMatch(/@|\+91|user_id|[0-9a-f]{8}-[0-9a-f]{4}/i);
   });
 });
+
+test.describe('Phase 8 public pieces', () => {
+  test('the About page states the disclaimer and the sourced problem facts', async ({ page }) => {
+    await page.goto('/about');
+    await expect(page.getByRole('heading', { level: 1, name: 'From first salary to first SIP' })).toBeVisible();
+    await expect(page.getByText('Prototype, not an official Finanz release.').first()).toBeVisible();
+    await expect(page.getByText(/Only about 19.3% of India/)).toBeVisible();
+  });
+
+  test('the PWA manifest and the social card are served', async ({ request }) => {
+    const manifest = await request.get('/manifest.webmanifest');
+    expect(manifest.ok()).toBe(true);
+    const body = await manifest.json();
+    expect(body.name).toBe('Finanz India (demo)');
+    expect(body.theme_color).toBe('#17380e');
+    const card = await request.get('/opengraph-image');
+    expect(card.ok()).toBe(true);
+    expect(card.headers()['content-type']).toContain('image/png');
+  });
+
+  test('presenter mode shows the designer note for the current step', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'The presenter panel is laptop-only');
+    await page.goto('/home');
+    await expect(page.getByRole('region', { name: 'Designer notes' })).toBeVisible();
+    await expect(page.getByText(/The journey card shows one next step/)).toBeVisible();
+  });
+});

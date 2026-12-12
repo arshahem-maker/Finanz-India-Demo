@@ -81,7 +81,7 @@ export function PrivacyScreen() {
       <Card className="bg-white p-5">
         <h2 className="text-forest-900 font-semibold">Download a copy</h2>
         <p className="text-forest-600 mt-1 text-sm">A JSON file with your answers, progress, leads and consents.</p>
-        <Button onClick={exportData} className="mt-4 w-full bg-lime-600 text-white hover:bg-lime-700" size="lg">
+        <Button onClick={exportData} className="mt-4 w-full bg-lime-500 text-forest-900 hover:bg-lime-400" size="lg">
           Download my data
         </Button>
       </Card>

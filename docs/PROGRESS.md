@@ -211,3 +211,13 @@ Phase 7 · Finanz Engine console (branch `feat/engine-console`):
 - The Phase 5 acceptance item ("`/engine` renders live data") is now met.
 - Not yet done: a separate `e2e/engine.spec.ts` (the console tests are in `journey.spec.ts`), and the console's daily chart.
 
+Phase 8 · Polish (branch `feat/pwa-about-security`):
+
+- Designer notes from §12 in presenter mode: the active step's notes show under the step list.
+- `/about`: the strategy in one scroll. Every statistic comes from the facts register, the assumptions are labelled, and it ends with the spec's credit line.
+- PWA: `manifest.webmanifest` (name, theme `#17380e`, standalone, start `/home`), icons 192, 512 and a maskable 512 generated from the logo with `scripts/make-icons.mjs`.
+- Social card: `opengraph-image` (dark aurora, wordmark, tagline, phone silhouette).
+- Security headers in `next.config.ts`: `nosniff`, strict referrer, permissions policy, `SAMEORIGIN` framing, and a CSP that allows Supabase only.
+- Accessibility: `e2e/a11y.spec.ts` runs axe (WCAG 2.0/2.1 A and AA) on 15 screens and fails on serious or critical issues. Fixed: lime-600 buttons and text (white on lime-600 fell below 4.5:1, so the buttons now use the brand pairing of forest text on lime), a keyboard-reachable engine table, and a named lesson progress bar. Result: all screens pass.
+- Open: the Lighthouse run on production (mobile, `/home` and `/start`, target 90 in each category), the copy proofread, and the axe run on the presenter panel at 1440×900.
+
