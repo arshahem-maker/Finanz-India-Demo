@@ -9,6 +9,7 @@ import { AuroraBackground } from "@/components/brand/aurora-background";
 import { Glass } from "@/components/brand/glass";
 import { Wordmark } from "@/components/brand/wordmark";
 import { currentStepIndex, JOURNEY_STEPS } from "@/lib/journey";
+import { useAppStore } from "@/lib/store/app-store";
 import { cn } from "@/lib/utils";
 
 export function PresenterShell({ children }: { children: React.ReactNode }) {
@@ -61,9 +62,9 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
 
   function resetDemo() {
     window.localStorage.clear();
+    useAppStore.getState().resetAll();
     setConfirmReset(false);
-    // A full load drops the in-memory store as well, so the reset is complete.
-    window.location.assign("/start");
+    router.push("/start");
   }
 
   const active = currentStepIndex(pathname);
@@ -82,7 +83,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
         <div
           className={cn(
             "relative mx-auto w-full overflow-hidden bg-white",
-            "lg:border-forest-900 lg:h-[844px] lg:w-[390px] lg:rounded-[52px] lg:border-[12px] lg:shadow-2xl",
+            "lg:border-forest-900 lg:h-211 lg:w-97.5 lg:rounded-[52px] lg:border-12 lg:shadow-2xl",
             capture && "lg:mx-auto",
           )}
           data-testid="device-frame"
@@ -184,7 +185,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-title"
-          className="bg-forest-900/70 fixed inset-0 z-[60] grid place-items-center p-6"
+          className="bg-forest-900/70 fixed inset-0 z-60 grid place-items-center p-6"
         >
           <div className="rounded-card text-forest-700 w-full max-w-sm bg-white p-6">
             <h2 id="reset-title" className="font-display text-2xl uppercase">
