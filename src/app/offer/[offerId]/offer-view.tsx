@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { notFound, useRouter } from 'next/navigation';
-import { getOffer, getPartner, offerUnlocked } from '@/content/offers';
-import { PATH_LESSONS } from '@/content/lessons';
-import { useAppStore } from '@/lib/store/app-store';
-import { useHydrated } from '@/lib/store/use-hydrated';
-import { Suspense } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import Link from 'next/link';
+import { useState } from "react";
+import { notFound, useRouter } from "next/navigation";
+import { getOffer, getPartner, offerUnlocked } from "@/content/offers";
+import { PATH_LESSONS } from "@/content/lessons";
+import { useAppStore } from "@/lib/store/app-store";
+import { useHydrated } from "@/lib/store/use-hydrated";
+import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import Link from "next/link";
 
 /**
  * /offer/[offerId] — Partner offer disclosure and CTA
@@ -31,9 +31,9 @@ export function OfferPage({ offerId }: { offerId: string }) {
 
 function OfferLoadingStub() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-forest-50">
+    <div className="bg-forest-50 flex min-h-screen items-center justify-center">
       <div className="text-center">
-        <div className="text-lg text-forest-700">Loading offer…</div>
+        <div className="text-forest-700 text-lg">Loading offer…</div>
       </div>
     </div>
   );
@@ -63,25 +63,23 @@ function OfferContent({ offerId }: { offerId: string }) {
 
   const handleDecline = () => {
     // Go back to home
-    router.push('/home');
+    router.push("/home");
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-forest-50 px-4 py-8">
+    <div className="bg-forest-50 flex min-h-screen flex-col items-center px-4 py-8">
       <div className="w-full max-w-sm">
         {/* Header */}
         <div className="mb-8 text-center">
-          <div className="mb-2 text-sm text-forest-700">Partner offer</div>
-          <h1 className="text-2xl font-bold text-forest-900">{partner?.name ?? 'Demo partner'}</h1>
+          <div className="text-forest-700 mb-2 text-sm">Partner offer</div>
+          <h1 className="text-forest-900 text-2xl font-bold">{partner?.name ?? "Demo partner"}</h1>
         </div>
 
         {/* Offer card */}
         <Card className="mb-6 bg-white p-6">
           <div className="mb-4">
-            <h2 className="mb-2 text-lg font-semibold text-forest-900">
-              {offer.product}
-            </h2>
-            <p className="text-sm text-forest-600">
+            <h2 className="text-forest-900 mb-2 text-lg font-semibold">{offer.product}</h2>
+            <p className="text-forest-600 text-sm">
               Matched to the goal you set. Not a recommendation of any product.
             </p>
           </div>
@@ -91,17 +89,18 @@ function OfferContent({ offerId }: { offerId: string }) {
             {offer.benefits.map((benefit, i) => (
               <div key={i} className="flex items-start gap-2">
                 <span className="mt-1 text-lime-700">✓</span>
-                <span className="text-sm text-forest-700">{benefit}</span>
+                <span className="text-forest-700 text-sm">{benefit}</span>
               </div>
             ))}
           </div>
 
           {/* Disclosure */}
-          <div className="rounded-lg bg-forest-50 p-3">
-            <p className="text-xs text-forest-600">
-              <strong>Sponsored offer.</strong> <span className="font-semibold">Demo partner, fictional.</span> Finanz partners with {partner?.name ?? 'Demo partner'} to
-              help you open an account. When you apply, Finanz earns a
-              referral fee; this doesn&apos;t change your pricing.{' '}
+          <div className="bg-forest-50 rounded-lg p-3">
+            <p className="text-forest-600 text-xs">
+              <strong>Sponsored offer.</strong>{" "}
+              <span className="font-semibold">Demo partner, fictional.</span> Finanz partners with{" "}
+              {partner?.name ?? "Demo partner"} to help you open an account. When you apply, Finanz
+              earns a referral fee; this doesn&apos;t change your pricing.{" "}
               <span className="font-semibold">Your data is never shared without your consent.</span>
             </p>
           </div>
@@ -110,8 +109,13 @@ function OfferContent({ offerId }: { offerId: string }) {
         {/* Unlock gate: an offer shows only after its path is complete (MASTER_PROMPT §8.4) */}
         {hydrated && !unlocked && nextLesson && (
           <Card className="mb-4 bg-white p-4 text-center">
-            <p className="text-sm text-forest-700">Finish this learning path to unlock the offer.</p>
-            <Link href={`/lesson/${nextLesson}`} className="mt-2 inline-block text-sm font-semibold text-lime-700 underline">
+            <p className="text-forest-700 text-sm">
+              Finish this learning path to unlock the offer.
+            </p>
+            <Link
+              href={`/lesson/${nextLesson}`}
+              className="mt-2 inline-block text-sm font-semibold text-lime-700 underline"
+            >
               Continue your path
             </Link>
           </Card>
@@ -122,16 +126,16 @@ function OfferContent({ offerId }: { offerId: string }) {
           <Button
             onClick={handleProceed}
             disabled={loading || !unlocked}
-            className="w-full border-2 border-forest-900 bg-white font-semibold text-forest-900 hover:bg-forest-50"
+            className="border-forest-900 text-forest-900 hover:bg-forest-50 w-full border-2 bg-white font-semibold"
             size="lg"
           >
-            {loading ? 'Opening...' : 'Compare offer'}
+            {loading ? "Opening..." : unlocked ? "Compare offer" : "Compare offer (locked)"}
           </Button>
 
           <Button
             onClick={handleDecline}
             variant="outline"
-            className="w-full border-2 border-forest-900 bg-white font-semibold text-forest-900 hover:bg-forest-50"
+            className="border-forest-900 text-forest-900 hover:bg-forest-50 w-full border-2 bg-white font-semibold"
             size="lg"
           >
             Not now
@@ -139,7 +143,7 @@ function OfferContent({ offerId }: { offerId: string }) {
         </div>
 
         {/* Footer note */}
-        <p className="mt-6 text-center text-xs text-forest-600">
+        <p className="text-forest-600 mt-6 text-center text-xs">
           <Link href="/about" className="text-lime-700 hover:underline">
             How Finanz makes money
           </Link>

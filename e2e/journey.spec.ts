@@ -67,7 +67,7 @@ test.describe('Partner journey', () => {
     await expect(page.getByText('Sponsored offer.')).toBeVisible();
     await expect(page.getByText('Your data is never shared without your consent.')).toBeVisible();
 
-    await expect(page.getByRole('button', { name: 'Compare offer' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Compare offer/ })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Not now' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Not now' }).click();
@@ -86,7 +86,7 @@ test.describe('Partner journey', () => {
     await page.reload();
 
     await expect(page.getByText('Finish this learning path to unlock the offer.')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Compare offer' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /Compare offer/ })).toBeDisabled();
     await expect(page.getByRole('link', { name: 'Continue your path' })).toHaveAttribute(
       'href',
       '/lesson/sip-what-is-investing',
@@ -386,7 +386,7 @@ test.describe('Content Security Policy', () => {
     });
     await seedOnboardedDevice(page);
     await page.goto('/offer/peepal-first-sip');
-    await page.getByRole('button', { name: 'Compare offer' }).waitFor();
+    await page.getByRole('button', { name: /Compare offer/ }).waitFor();
     await createRequest(page);
     expect(violations).toEqual([]);
   });
