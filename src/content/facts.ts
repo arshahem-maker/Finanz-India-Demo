@@ -30,8 +30,8 @@ export const FACTS = {
   },
   "F-05": {
     id: "F-05",
-    text: "The SIP stoppage ratio exceeded 100% in March and April 2026 (more SIPs ended than started).",
-    source: "AMFI data, via Finnovate (Jun 2026)",
+    text: "The SIP stoppage ratio reached about 100% in March 2026: as many SIPs ended as started.",
+    source: "AMFI data, reported by Angel One (2026)",
   },
   "F-06": {
     id: "F-06",
