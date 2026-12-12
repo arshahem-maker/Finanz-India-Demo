@@ -1,11 +1,17 @@
 import { lessonSchema, type Lesson } from "../schema";
 import { sipFirstChecklist } from "./sip-first-checklist";
 import { sipHabitNotHype } from "./sip-habit-not-hype";
+import { salaryCtcVsInhand } from "./salary-ctc-vs-inhand";
+import { salaryDaySplit } from "./salary-day-split";
+import { salaryLifestyleCreep } from "./salary-lifestyle-creep";
 
 /** Every lesson that exists so far. Other lessons arrive in Phase 6. */
 export const LESSONS: Record<string, Lesson> = {
   [sipHabitNotHype.id]: lessonSchema.parse(sipHabitNotHype),
   [sipFirstChecklist.id]: lessonSchema.parse(sipFirstChecklist),
+  [salaryCtcVsInhand.id]: lessonSchema.parse(salaryCtcVsInhand),
+  [salaryDaySplit.id]: lessonSchema.parse(salaryDaySplit),
+  [salaryLifestyleCreep.id]: lessonSchema.parse(salaryLifestyleCreep),
 };
 
 /**
@@ -13,6 +19,7 @@ export const LESSONS: Record<string, Lesson> = {
  * incomplete until Phase 6 writes the three missing lessons. Missing ids are simply not in LESSONS yet.
  */
 export const PATH_LESSONS: Record<string, string[]> = {
+  "salary-path": ["salary-ctc-vs-inhand", "salary-day-split", "salary-lifestyle-creep"],
   "sip-path": [
     "sip-what-is-investing",
     "sip-habit-not-hype",
