@@ -105,8 +105,8 @@ export default function AboutPage() {
             five.
           </li>
           <li>
-            Under India&apos;s DPDP Act, core obligations apply from 13 May 2027 (MeitY, F-11). This
-            prototype is built for that.
+            Under India&apos;s DPDP Act, core obligations apply from 13 May 2027 (source: MeitY, Nov
+            2025 notification). This prototype is built for that.
           </li>
         </ul>
       </Section>
