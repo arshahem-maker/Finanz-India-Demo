@@ -7,6 +7,9 @@ import { test, expect } from '@playwright/test';
  */
 test.skip(!process.env.BASE_URL, 'Runs only against a live URL (set BASE_URL)');
 
+// Live functions can cold-start, and the journey makes several signed calls. Allow more time than the default.
+test.setTimeout(120_000);
+
 const SIP_PATH = [
   'sip-what-is-investing',
   'sip-habit-not-hype',
