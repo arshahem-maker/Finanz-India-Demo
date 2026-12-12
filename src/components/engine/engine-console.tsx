@@ -154,7 +154,7 @@ export function EngineConsole() {
             <Kpi
               label="Est. partner revenue"
               value={formatINR(revenueInr)}
-              sub={`≈ €${inrToEur(revenueInr, fx).toLocaleString("en-IN")}`}
+              sub={`≈ €${inrToEur(revenueInr, fx).toLocaleString("en-IN")} at ₹${fx} to €1 (assumed)`}
             />
             <Kpi label="Ready for investing (≥80%)" value={maskCount(merged.ready_for_investing)} />
           </section>

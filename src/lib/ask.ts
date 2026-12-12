@@ -162,7 +162,17 @@ const NOT_FOUND =
  * Answer from the retrieved snippets only. If the wording breaks the compliance rules, fall back to a
  * neutral pointer to the lessons. Always ends with the education-only disclaimer.
  */
+/** Asks for a named fund, stock, bank or card, or for a return figure. Finanz never picks one. */
+const PICK_PATTERN =
+  /\b(which|what|best|good|should i (buy|invest|pick|choose)|recommend)\b.*\b(fund|stock|share|bank|card|mutual fund|etf|scheme)s?\b|\b(\d+\s?%|returns?)\b.*\b(guarantee|promise|will i get|double)\b/i;
+
+const REFUSAL =
+  "Finanz cannot recommend a fund, stock, bank or card, or promise a return. Here is what to check first: the fees, the risk, and how long you can stay invested.";
+
 export function answerQuestion(question: string): AskAnswer {
+  if (PICK_PATTERN.test(question)) {
+    return { answer: `${REFUSAL} ${DISCLAIMER}`, sources: [], mode: "retrieval" };
+  }
   const sources = retrieve(question);
   if (sources.length === 0) {
     return { answer: `${NOT_FOUND} ${DISCLAIMER}`, sources, mode: "retrieval" };
