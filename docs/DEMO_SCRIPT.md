@@ -17,6 +17,10 @@ Show `/about` for the sourced problem facts: 19% of demat accounts active, more 
 3. Follow the journey card to the first lesson. Show a slider card: move the monthly amount, watch the illustrative
    value. Point out "Illustration — not a prediction".
 4. Answer the quiz. A wrong answer costs a heart. Hearts refill through practice, never payment.
+   If the hearts run out (answer quiz questions wrong until they reach 0; five wrong answers from full), the
+   out-of-hearts screen shows the countdown to the next heart. **Practice to refill** opens three questions from
+   lessons already finished; each right answer gives one heart back. Say: "Hearts never come back for money."
+
 
 ## 0:45 — Tools and Ask (15 seconds)
 

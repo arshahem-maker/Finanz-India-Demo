@@ -84,3 +84,14 @@ export function touchStreak(state: StreakState, todayIst: string): StreakState {
   }
   return { count, best: Math.max(state.best, count), freezes, lastActiveDay: todayIst };
 }
+
+/** Practice to refill: a review of up to three questions from completed lessons. Each correct answer gives one heart. */
+export const PRACTICE_QUESTIONS = 3;
+
+/** Adds one heart per correct practice answer, after the refill rule has run. Capped at 5. */
+export function applyPracticeCorrect(state: HeartState, correct: number, now: number): HeartState {
+  const refilled = refillHearts(state, now);
+  const hearts = Math.min(MAX_HEARTS, refilled.hearts + Math.max(0, correct));
+  if (hearts >= MAX_HEARTS) return { hearts, heartsRefillAt: null };
+  return { hearts, heartsRefillAt: refilled.heartsRefillAt ?? now + HEART_REFILL_MS };
+}

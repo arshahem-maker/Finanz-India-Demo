@@ -246,3 +246,23 @@ Phase 9 · Hardening and handover (branch `docs/phase-9-final`):
 - Final production smoke test passes.
 - Open: the copy was checked for banned phrases but not read in full for editorial quality; the kiwi shop (a cut line) is not built; the profile route's cloud write is not yet verified; Gemini is wired but not exercised live (no key); unknown offers return HTTP 200 (ADR-026).
 
+
+## Pending-items close-out (branch `feat/practice-to-refill`)
+
+Done in this pass:
+
+- **Practice to refill** (MASTER_PROMPT §8.3). The out-of-hearts screen now offers it, and it was missing before. `/practice` asks up to three questions from finished lessons; each right answer gives one heart, capped at five. Server check: `POST /api/hearts/practice` (answers checked against the lesson content, lesson must be completed). Local mode does the same on the device. Unit tests: `src/lib/practice.test.ts`. E2e: `e2e/practice.spec.ts`. ADR-033.
+- **Lockout copy** now says when the next heart returns. The 30-minute rule is unchanged.
+- **Demo script** has the lockout note (step 4 of 0:15, with the practice line).
+- **Kiwi shop** deferred as the third cut line in §17, logged in ADR-034.
+- Gates: `npm run check` 202 unit tests, contrast 13 pairs; `npm run e2e` 106 passed, 4 skipped (the production smoke test is gated on `BASE_URL`); leak scan OK.
+
+Still open (not started or not verifiable here):
+
+- Independent re-review after this change. It runs against the production URL once this merge is deployed; the result goes in the final report.
+- Editorial copy proofread of every screen (Indian English). Banned-phrase checks pass; the full read is not done.
+- Cloud check of `PATCH /api/profile` (anonymous sign-up is rate-limited from this IP) and cloud `POST /api/hearts/practice`. Both are type-checked and unit-tested, not run live.
+- Gemini layer: wired, not exercised (no `GEMINI_API_KEY`).
+- ADR-026: unknown offers return HTTP 200.
+- Engine daily chart (cut line 7, optional).
+- Phase 10 bonus: not started. §17 allows it only after every acceptance list is green, and the review above is still open.
