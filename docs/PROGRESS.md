@@ -9,8 +9,8 @@ Production URL: https://finanz-india-demo.vercel.app (placeholder page; health a
 | 1 · Backend foundation                           | Done, merged (#2)     | `phase-1-backend`         |
 | 2 · Design system and shell                      | Done, merged (#4)     | `phase-2-design-system`   |
 | 3 · Onboarding, Home, store and sync             | Done, merged (#5, #6) | `phase-3-onboarding-home` |
-| 4 · Lesson engine and showcase lesson            | Not started           |                           |
-| 5 · Offer, handoff, partner sim, postback, done  | Not started           |                           |
+| 4 · Lesson engine and showcase lesson            | Done, merged (#10, #11) | `phase-4-lessons`         |
+| 5 · Offer, handoff, partner sim, postback, done  | In progress           | `phase-5-offer-consent`   |
 | 6 · All content, Tools, Ask, Profile and Privacy | Not started           |                           |
 | 7 · Finanz Engine India console                  | Not started           |                           |
 | 8 · Polish                                       | Not started           |                           |
@@ -116,3 +116,39 @@ Cloud verification (production, after merge):
 - The browser still held a session for a user removed earlier. The 401 triggered the recovery from ADR-019, and the queue drained with cloud mode and 20 welcome kiwis.
 - The database row matches the answers: first job, first SIP, ₹25k–50k, adult, onboarded, 20 kiwis, 5 hearts.
 - Phase 3 is complete.
+
+## Phase 5 · Offer, handoff, partner sim, postback, done (in review)
+
+Done (branch `phase-5-journey-spec`, PR pending merge):
+
+- Route folders had literal backslashes in their names. Renamed to real dynamic segments. The build is green.
+- `POST /api/partner/postback` verifies an HMAC-SHA256 signature (`PARTNER_WEBHOOK_SECRET`), enforces the 5-minute window, checks the lead's partner, applies `canTransition`, and writes a `lead_events` row. Repeats are no-ops.
+- `POST /api/simulator/partner-event` is the simulated partner. It checks the caller owns the lead, signs server-side and forwards to the postback. The browser never holds the secret.
+- `GET /api/leads/[ref]` returns the owner's lead and its timeline. Unknown or foreign refs get 404.
+- Lead creation writes the `created` event as well as `handed_off`.
+- Local demo mode keeps the same lead flow on the device (`src/lib/lead-client.ts`, `leads` in the store), with the same transition rules.
+- Offers and partners come from one catalogue, `src/content/offers.ts`, matching the DB seed ids.
+- Partner KYC and the done screen read real state. The done timeline comes from the lead's events and shows pending stages honestly. Unknown refs say so.
+- Fixed a root bug: Next 16 `params` is a Promise. The client pages now use `use(params)`. Without this, the offer, handoff and partner steps received `undefined` ids.
+- Compliance: no pre-ticked optional consent, the fund name removed from partner copy, the "check your email" claim removed (no email is sent).
+- Accessibility: consent checkbox wrapped in its label, OTP field has an accessible name.
+- Refs use Crockford base32 with `crypto.getRandomValues` (ADR-027).
+- The e2e journey was rewritten against the real screens and copy. It seeds an onboarded device, so it starts at the offer.
+
+Gate results (local, before merge):
+
+- `npm run check`: lint, typecheck, 73 unit tests, contrast pass.
+- `npm run build` (local demo flag): passes.
+- `npx playwright test`: 18 of 18 pass (journey 7 × 2 viewports, onboarding, lesson-hearts).
+
+Not yet verified:
+
+- Cloud-mode lead flow against Supabase (the API routes and the `GET` route). Local mode is covered by e2e. Verify with a prod smoke run after merge.
+- Calendar `.ics` opened in a calendar app.
+
+Known gaps (logged in DECISIONS.md):
+
+- Unknown offers render the on-brand 404 page with HTTP 200 (ADR-026).
+- The qualification score sent with a lead is `0` until readiness is computed (`TODO(readiness)` in `lead-client.ts`).
+
+After merge: send the production URL with a 5-line status (Phase 5 checkpoint).

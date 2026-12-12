@@ -1,0 +1,83 @@
+/**
+ * Fictional partners and their offers. Ids must match supabase/migrations/0003_seed_demo_partners.sql.
+ * Every partner is labelled "Demo partner" and "fictional" in the UI (CLAUDE.md compliance rules).
+ * No fund, stock or scheme names here: copy describes the product type only.
+ */
+
+export type OfferCategory = 'investing' | 'credit_card';
+
+export interface Partner {
+  id: string;
+  name: string;
+  legalName: string;
+  brandColor: string;
+  category: OfferCategory;
+}
+
+export interface Offer {
+  id: string;
+  partnerId: string;
+  product: string;
+  category: OfferCategory;
+  cta: string;
+  benefits: readonly string[];
+}
+
+export const PARTNERS: Readonly<Record<string, Partner>> = {
+  'peepal-invest': {
+    id: 'peepal-invest',
+    name: 'Peepal Invest',
+    legalName: 'Peepal Invest Pvt. Ltd. (fictional)',
+    brandColor: '#0F766E',
+    category: 'investing',
+  },
+  'nilgiri-markets': {
+    id: 'nilgiri-markets',
+    name: 'Nilgiri Markets',
+    legalName: 'Nilgiri Markets Pvt. Ltd. (fictional)',
+    brandColor: '#1D4ED8',
+    category: 'investing',
+  },
+  'tulsi-bank': {
+    id: 'tulsi-bank',
+    name: 'Tulsi Bank',
+    legalName: 'Tulsi Bank Ltd. (fictional)',
+    brandColor: '#C2410C',
+    category: 'credit_card',
+  },
+};
+
+export const OFFERS: Readonly<Record<string, Offer>> = {
+  'peepal-first-sip': {
+    id: 'peepal-first-sip',
+    partnerId: 'peepal-invest',
+    product: 'Monthly investing account',
+    category: 'investing',
+    cta: 'Open account',
+    benefits: ['Free account opening', 'Monthly SIP set-up in the app', 'Payout shown before you apply'],
+  },
+  'nilgiri-first-sip': {
+    id: 'nilgiri-first-sip',
+    partnerId: 'nilgiri-markets',
+    product: 'Investing account with ETF access',
+    category: 'investing',
+    cta: 'Open account',
+    benefits: ['Free account opening', 'Fee table shown before you apply', 'Next-business-day activation'],
+  },
+  'tulsi-firstcard': {
+    id: 'tulsi-firstcard',
+    partnerId: 'tulsi-bank',
+    product: 'First salary credit card',
+    category: 'credit_card',
+    cta: 'Apply now',
+    benefits: ['Annual fee table shown before you apply', 'Rewards terms shown in full', 'Decision by the bank'],
+  },
+};
+
+export function getOffer(offerId: string): Offer | undefined {
+  return Object.prototype.hasOwnProperty.call(OFFERS, offerId) ? OFFERS[offerId] : undefined;
+}
+
+export function getPartner(partnerId: string): Partner | undefined {
+  return Object.prototype.hasOwnProperty.call(PARTNERS, partnerId) ? PARTNERS[partnerId] : undefined;
+}

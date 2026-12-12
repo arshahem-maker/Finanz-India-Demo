@@ -1,0 +1,154 @@
+import { test, expect, type Page } from '@playwright/test';
+
+/**
+ * The partner journey: offer → consent handoff → partner KYC (simulated) → done.
+ * Runs in local demo mode (playwright.config.ts). The onboarded state is seeded so the
+ * journey starts at the offer, with no sign-in and no cloud dependency.
+ *
+ * The mobile and desktop projects come from playwright.config.ts, so there is no viewport loop here.
+ */
+
+const STORE_KEY = 'finanz-india-v1';
+const REF_PATTERN = /\/partner\/peepal-invest\/(FZ-[0-9A-HJKMNP-TV-Z]{8})$/;
+
+async function seedOnboardedDevice(page: Page) {
+  await page.addInitScript((key: string) => {
+    // Seed once per browser context: later navigations must keep the leads already created.
+    if (localStorage.getItem(key)) return;
+    const state = {
+      answers: { stage: 'first_job', goal: 'first_sip', incomeBand: '25k_50k' },
+      isAdult: true,
+      onboardedAt: '2026-12-01T09:00:00.000Z',
+      kiwis: 20,
+      hearts: 5,
+      heartsRefillAt: null,
+      progress: {},
+      mode: 'local',
+      pending: [],
+      leads: {},
+    };
+    localStorage.setItem(key, JSON.stringify({ state, version: 0 }));
+  }, STORE_KEY);
+}
+
+/** Runs the handoff and returns the request ref from the partner page URL. */
+async function createRequest(page: Page): Promise<string> {
+  await page.goto('/handoff/peepal-first-sip');
+  await page.getByRole('button', { name: 'Next: Partner account' }).click();
+  await page.waitForURL(REF_PATTERN);
+  const match = REF_PATTERN.exec(new URL(page.url()).pathname);
+  if (!match) throw new Error('Partner page URL did not include a request ref');
+  return match[1];
+}
+
+test.beforeEach(async ({ page }) => {
+  await seedOnboardedDevice(page);
+});
+
+test.describe('Partner journey', () => {
+  test('offer discloses the partner and offers equal-weight choices', async ({ page }) => {
+    await page.goto('/offer/peepal-first-sip');
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Peepal Invest' })).toBeVisible();
+    await expect(page.getByText('Sponsored offer.')).toBeVisible();
+    await expect(page.getByText('Your data is never shared without your consent.')).toBeVisible();
+
+    await expect(page.getByRole('button', { name: 'Compare offer' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Not now' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Not now' }).click();
+    await page.waitForURL('**/home');
+  });
+
+  test('consent is unticked by default and the handoff opens a partner request', async ({ page }) => {
+    await page.goto('/handoff/peepal-first-sip');
+
+    const share = page.getByRole('checkbox', { name: /Share my profile/ });
+    await expect(share).not.toBeChecked();
+    await expect(page.getByText('Never shared')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Next: Partner account' }).click();
+    await page.waitForURL(REF_PATTERN);
+    await expect(page.getByText('Verify your identity')).toBeVisible();
+  });
+
+  test('partner KYC rejects a wrong OTP and then completes to the done screen', async ({ page }) => {
+    await createRequest(page);
+
+    const otp = page.getByLabel('One-time password');
+    const next = page.getByRole('button', { name: 'Next', exact: true });
+
+    await otp.fill('000000');
+    await next.click();
+    await expect(page.getByText('Invalid OTP. Try 123456 for demo.')).toBeVisible();
+
+    await otp.fill('123456');
+    await next.click();
+    await expect(page.getByText('Verify your bank account')).toBeVisible();
+
+    await next.click();
+    await expect(page.getByText('Review & sign')).toBeVisible();
+
+    await next.click();
+    await expect(page.getByText('Fund your first SIP')).toBeVisible();
+
+    await next.click();
+    await page.waitForURL(/\/done\/FZ-[0-9A-HJKMNP-TV-Z]{8}$/);
+  });
+
+  test('done screen shows the real timeline, calendar export and reminders', async ({ page }) => {
+    const ref = await createRequest(page);
+
+    const otp = page.getByLabel('One-time password');
+    const next = page.getByRole('button', { name: 'Next', exact: true });
+    await otp.fill('123456');
+    await next.click();
+    await next.click();
+    await next.click();
+    await next.click();
+    await page.waitForURL(`**/done/${ref}`);
+
+    await expect(page.getByRole('heading', { name: 'Account Activated' })).toBeVisible();
+    for (const label of [
+      'Lead created',
+      'Handed off to partner',
+      'KYC verification started',
+      'Account opened',
+      'First SIP activated',
+    ]) {
+      await expect(page.getByText(label, { exact: true })).toBeVisible();
+    }
+
+    await expect(page.getByText(ref)).toBeVisible();
+    await expect(page.getByText('Investment reminders')).toBeVisible();
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Export to calendar/ }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe(`finanz-sip-${ref}.ics`);
+  });
+
+  test('an unknown request ref says so instead of showing an empty timeline', async ({ page }) => {
+    await page.goto('/done/FZ-ZZZZZZZZ');
+    await expect(page.getByRole('status')).toContainText("We couldn't find this request");
+  });
+
+  test('an unknown offer shows the on-brand not-found page', async ({ page }) => {
+    await page.goto('/offer/no-such-offer');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText("Let's head home.")).toBeVisible();
+  });
+
+  test('offer and handoff expose one heading and labelled controls', async ({ page }) => {
+    await page.goto('/offer/peepal-first-sip');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    const offerButtons = page.getByRole('button');
+    const offerCount = await offerButtons.count();
+    for (let i = 0; i < offerCount; i++) {
+      await expect(offerButtons.nth(i)).not.toHaveText(/^\s*$/);
+    }
+
+    await page.goto('/handoff/peepal-first-sip');
+    await expect(page.getByRole('checkbox', { name: /Share my profile/ })).toBeVisible();
+  });
+});
