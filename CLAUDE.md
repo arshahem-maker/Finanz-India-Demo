@@ -21,7 +21,7 @@ Rules:
 - Next 16 uses proxy.ts (not middleware.ts). Use motion/react (not framer-motion).
 - Never commit secrets (the repo is public). Stage with git add -A. Run npm run scan:leaks before every push.
 - Env files are gitignored except .env.example. Never name env files in a git add command.
-- Commits: Conventional Commit messages, one small commit at a time. Open PRs with gh, wait for CI, then squash-merge.
+- Commits: Conventional Commit messages, one small commit at a time. Open PRs with gh, wait for CI, then merge with a merge commit (`gh pr merge --merge --delete-branch`), so branch history stays visible on main.
 - Main must always be deployable. Never merge a red build. Never use --no-verify.
 - Quality: no `any`, no `@ts-ignore`, no `eslint-disable` without a one-line reason. Fix the problem, never disable the test.
 - Keep docs/PROGRESS.md updated after each phase. Write decisions to docs/DECISIONS.md.

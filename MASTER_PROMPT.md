@@ -78,7 +78,7 @@ The reviewer also asked for:
 2. **Git permissions (explicitly granted).** You may **commit, push, create branches, open pull requests and merge them** without asking. Workflow per phase:
    - `git switch -c phase-N-<slug>`, then make small commits with Conventional Commit messages.
    - Push, then open a PR (`gh pr create --fill --base main`).
-   - Wait for CI to pass, then merge (`gh pr merge --squash --delete-branch`).
+   - Wait for CI to pass, then merge with a merge commit (`gh pr merge --merge --delete-branch`). Owner decision: keep branch history visible (ADR-028).
    - Then `git switch main && git pull`.
    - If `gh` isn't installed or authenticated, ask the user once to run `gh auth login`. If they can't, commit on `main` and push directly. Never stop progress over PR tooling.
 3. **Never commit secrets.** The repo is public. Keep `.env*` in `.gitignore` before the first commit, with `!.env.example` as the one exception. Stage with `git add -A` (never name env files in a `git add` command). Before every push, run `npm run scan:leaks`, which runs `node scripts/scan-leaks.mjs`, and abort on any match. Write that script in Phase 0 with the Write tool. It reads the added lines of `git diff --cached` (or of the whole history with `--history`, via `git log -p --all`) and exits 1 if any line matches a **real-looking value**:

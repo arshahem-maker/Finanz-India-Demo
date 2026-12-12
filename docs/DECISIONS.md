@@ -135,3 +135,8 @@ Partial prerendering and Cache Components do not allow `dynamicParams = false`, 
 
 `FZ-` plus 8 characters from `0-9A-Z` without I, L, O and U. Generated in `src/lib/ref-code.ts` and used by the API and by local mode.
 
+## ADR-028 · Merge commits instead of squash merges
+
+Decision: PRs merge with a merge commit (`gh pr merge --merge --delete-branch`). Owner's choice, so branch history stays visible on `main`. Earlier PRs (#1–#13) were squash merges, and their branch history is not visible on `main`.
+Trade-off: more commits on `main`, in exchange for a graph that shows each branch joining `main`.
+
