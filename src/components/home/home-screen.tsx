@@ -244,7 +244,7 @@ function MythCard() {
       <SectionTag>{flipped ? "Fact" : "Myth"}</SectionTag>
       <p className="text-forest-700 mt-3 text-sm">
         {flipped
-          ? "Some fund houses allow first-time investors to start a SIP with ₹250 a month. Conditions apply."
+          ? "Some fund houses accept small monthly SIPs from first-time investors. Conditions apply."
           : "You need lakhs to start investing."}
       </p>
       <p className="text-ink-500 mt-2 text-xs">Tap to flip</p>
