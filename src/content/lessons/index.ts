@@ -2,6 +2,9 @@ import { lessonSchema, type Lesson } from "../schema";
 import { sipFirstChecklist } from "./sip-first-checklist";
 import { sipHabitNotHype } from "./sip-habit-not-hype";
 import { salaryCtcVsInhand } from "./salary-ctc-vs-inhand";
+import { sipWhatIsInvesting } from "./sip-what-is-investing";
+import { sipDirectVsRegular } from "./sip-direct-vs-regular";
+import { sipFnoIsNotAShortcut } from "./sip-fno-is-not-a-shortcut";
 import { salaryDaySplit } from "./salary-day-split";
 import { salaryLifestyleCreep } from "./salary-lifestyle-creep";
 
@@ -10,6 +13,9 @@ export const LESSONS: Record<string, Lesson> = {
   [sipHabitNotHype.id]: lessonSchema.parse(sipHabitNotHype),
   [sipFirstChecklist.id]: lessonSchema.parse(sipFirstChecklist),
   [salaryCtcVsInhand.id]: lessonSchema.parse(salaryCtcVsInhand),
+  [sipWhatIsInvesting.id]: lessonSchema.parse(sipWhatIsInvesting),
+  [sipDirectVsRegular.id]: lessonSchema.parse(sipDirectVsRegular),
+  [sipFnoIsNotAShortcut.id]: lessonSchema.parse(sipFnoIsNotAShortcut),
   [salaryDaySplit.id]: lessonSchema.parse(salaryDaySplit),
   [salaryLifestyleCreep.id]: lessonSchema.parse(salaryLifestyleCreep),
 };
