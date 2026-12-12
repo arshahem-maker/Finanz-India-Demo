@@ -27,7 +27,7 @@ export const FACTS = {
   "F-04": {
     id: "F-04",
     text: "NSE had 13.1 crore registered investors in May 2026; 38.3% were under 30.",
-    source: "NSE Market Pulse, Jun 2026",
+    source: "NSE press release, 7 Jun 2026 (13.1 crore as of 31 May 2026); under-30 share from NSE Market Pulse (unchecked)",
   },
   "F-05": {
     id: "F-05",
@@ -47,7 +47,7 @@ export const FACTS = {
   "F-08": {
     id: "F-08",
     text: "Only about 19.3% of India's 23.8 crore demat accounts were active in August 2026.",
-    source: "NSE active clients vs demat accounts, Aug 2026, reported by Business Today (Sep 2026)",
+    source: "Business Today, Sep 2026 (citing NSE active clients vs demat accounts data, Aug 2026; primary NSE/CDSL data unchecked)",
   },
   "F-09": {
     id: "F-09",
