@@ -165,3 +165,5 @@ Earlier-phase items closed (branch `feat/offer-eligibility`):
 - Cloud smoke test completes the SIP path through the lesson API before the handoff.
 - Stale local branch `phase-5-offer-consent` deleted. Its commit is recoverable, and its files are on `main` via PR #12.
 
+Production smoke (cloud, live URL): passes on `main` after PR #20 (37 s, with cold starts). Phase 5 journey complete. The one open acceptance item is `/engine` rendering live data, which belongs to Phase 7.
+
