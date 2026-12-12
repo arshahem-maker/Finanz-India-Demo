@@ -34,7 +34,7 @@ function HandoffLoadingStub() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-forest-50">
       <div className="text-center">
-        <div className="text-lg text-forest-700">Loading...</div>
+        <div className="text-lg text-forest-700">Loading…</div>
       </div>
     </div>
   );

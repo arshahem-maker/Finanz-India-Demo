@@ -33,7 +33,7 @@ function OfferLoadingStub() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-forest-50">
       <div className="text-center">
-        <div className="text-lg text-forest-700">Loading offer...</div>
+        <div className="text-lg text-forest-700">Loading offer…</div>
       </div>
     </div>
   );
@@ -82,7 +82,7 @@ function OfferContent({ offerId }: { offerId: string }) {
               {offer.product}
             </h2>
             <p className="text-sm text-forest-600">
-              Suggested from the answers you gave. Not a recommendation of any product.
+              Matched to the goal you set. Not a recommendation of any product.
             </p>
           </div>
 
@@ -100,7 +100,7 @@ function OfferContent({ offerId }: { offerId: string }) {
           <div className="rounded-lg bg-forest-50 p-3">
             <p className="text-xs text-forest-600">
               <strong>Sponsored offer.</strong> <span className="font-semibold">Demo partner, fictional.</span> Finanz partners with {partner?.name ?? 'Demo partner'} to
-              help you find products that fit. When you apply, Finanz earns a
+              help you open an account. When you apply, Finanz earns a
               referral fee; this doesn&apos;t change your pricing.{' '}
               <span className="font-semibold">Your data is never shared without your consent.</span>
             </p>
