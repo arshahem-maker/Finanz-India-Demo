@@ -1,0 +1,182 @@
+import { createServerClient } from '@supabase/ssr';
+import { cookies } from 'next/headers';
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import 'server-only';
+
+/**
+ * POST /api/leads — Create a lead and begin handoff to partner.
+ *
+ * This endpoint:
+ * 1. Creates a lead record with a unique ref_code (FZ-XXXXXXXX format)
+ * 2. Records the qualification data (lessons_done, path_score, readiness)
+ * 3. Returns the lead ID and ref code for handoff
+ *
+ * Request body:
+ * {
+ *   offerId: string,
+ *   consentId: uuid,
+ *   qualification: {
+ *     lessons_done: number,
+ *     path_score: number (0-100),
+ *     readiness: number (0-100),
+ *     intent: string
+ *   }
+ * }
+ *
+ * Response: { leadId: uuid, refCode: string, redirectUrl: string }
+ */
+
+const leadSchema = z.object({
+  offerId: z.string(),
+  consentId: z.string().uuid(),
+  qualification: z.object({
+    lessons_done: z.number().int().nonnegative(),
+    path_score: z.number().min(0).max(100),
+    readiness: z.number().min(0).max(100),
+    intent: z.string(),
+  }),
+});
+
+function generateRefCode(): string {
+  // Generate FZ-XXXXXXXX format ref code
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let code = '';
+  for (let i = 0; i < 8; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return `FZ-${code}`;
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const leadReq = leadSchema.parse(body);
+
+    // Get user ID from session
+    const cookieStore = await cookies();
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SECRET_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return cookieStore.getAll();
+          },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value, options }) => {
+              cookieStore.set(name, value, options);
+            });
+          },
+        },
+      },
+    );
+
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      return NextResponse.json({ error: 'Unauthenticated' }, { status: 401 });
+    }
+
+    const userId = userData.user.id;
+
+    // Get offer to fetch partner_id
+    const { data: offerData, error: offerError } = await supabase
+      .from('offers')
+      .select('partner_id')
+      .eq('id', leadReq.offerId)
+      .single();
+
+    if (offerError || !offerData) {
+      return NextResponse.json({ error: 'Offer not found' }, { status: 404 });
+    }
+
+    // Generate unique ref code
+    let refCode = '';
+    let attempts = 0;
+    const maxAttempts = 10;
+
+    while (attempts < maxAttempts) {
+      refCode = generateRefCode();
+      const { data: existing } = await supabase
+        .from('leads')
+        .select('id')
+        .eq('ref_code', refCode)
+        .limit(1);
+
+      if (!existing || existing.length === 0) break;
+      attempts++;
+    }
+
+    if (attempts >= maxAttempts) {
+      return NextResponse.json(
+        { error: 'Failed to generate unique ref code' },
+        { status: 500 },
+      );
+    }
+
+    // Create lead
+    const { data, error } = await supabase
+      .from('leads')
+      .insert({
+        ref_code: refCode,
+        user_id: userId,
+        offer_id: leadReq.offerId,
+        partner_id: offerData.partner_id,
+        status: 'created',
+        qualification: leadReq.qualification,
+        consent_id: leadReq.consentId,
+        shared_fields: [],
+      })
+      .select('id')
+      .single();
+
+    if (error) {
+      console.error('Lead insert error:', error);
+      return NextResponse.json(
+        { error: 'Failed to create lead' },
+        { status: 500 },
+      );
+    }
+
+    // Advance status to handed_off
+    const { error: updateError } = await supabase
+      .from('leads')
+      .update({ status: 'handed_off' })
+      .eq('id', data.id);
+
+    if (updateError) {
+      console.error('Lead status update error:', updateError);
+    }
+
+    // Log the handoff event
+    await supabase
+      .from('lead_events')
+      .insert({
+        lead_id: data.id,
+        from_status: 'created',
+        to_status: 'handed_off',
+        source: 'app',
+      });
+
+    return NextResponse.json(
+      {
+        leadId: data.id,
+        refCode,
+        redirectUrl: `/partner/${offerData.partner_id}/${refCode}`,
+      },
+      { status: 201 },
+    );
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: 'Invalid request', details: err.issues },
+        { status: 400 },
+      );
+    }
+    console.error('Leads route error:', err);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 },
+    );
+  }
+}

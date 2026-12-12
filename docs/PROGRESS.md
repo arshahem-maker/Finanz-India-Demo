@@ -9,8 +9,8 @@ Production URL: https://finanz-india-demo.vercel.app (placeholder page; health a
 | 1 · Backend foundation                           | Done, merged (#2)     | `phase-1-backend`         |
 | 2 · Design system and shell                      | Done, merged (#4)     | `phase-2-design-system`   |
 | 3 · Onboarding, Home, store and sync             | Done, merged (#5, #6) | `phase-3-onboarding-home` |
-| 4 · Lesson engine and showcase lesson            | Not started           |                           |
-| 5 · Offer, handoff, partner sim, postback, done  | Not started           |                           |
+| 4 · Lesson engine and showcase lesson            | Done, merged (#10, #11) | `phase-4-lessons`         |
+| 5 · Offer, handoff, partner sim, postback, done  | In progress           | `phase-5-offer-consent`   |
 | 6 · All content, Tools, Ask, Profile and Privacy | Not started           |                           |
 | 7 · Finanz Engine India console                  | Not started           |                           |
 | 8 · Polish                                       | Not started           |                           |
@@ -116,3 +116,31 @@ Cloud verification (production, after merge):
 - The browser still held a session for a user removed earlier. The 401 triggered the recovery from ADR-019, and the queue drained with cloud mode and 20 welcome kiwis.
 - The database row matches the answers: first job, first SIP, ₹25k–50k, adult, onboarded, 20 kiwis, 5 hearts.
 - Phase 3 is complete.
+
+## Phase 5 · Offer, handoff, partner sim, postback, done (in progress)
+
+Done on `phase-5-offer-consent` (not merged):
+
+- Route folders were created with literal backslashes (`\[ref\]`). Renamed to real dynamic segments. The build failed on this, and it is now green.
+- `POST /api/partner/postback` verifies an HMAC-SHA256 signature with `PARTNER_WEBHOOK_SECRET` (503 if unset, 403 on a bad signature, 5-minute freshness window). It looks the lead up by `ref_code`, checks the partner, and uses `canTransition`. Repeats are no-ops. Each change writes a `lead_events` row.
+- `POST /api/simulator/partner-event` is the simulated partner. It checks the caller owns the lead, signs server-side, and forwards to the postback handler. The browser never sees the webhook secret. The offer, handoff and partner pages now use it. The old unsigned calls are gone.
+- The partner page shows a visible error when the postback fails. It used to fail silently.
+- Fixed zod v4 typing (`err.issues`, two-argument `z.record`) and the `refCode` definite-assignment error.
+- Added the shadcn `card` primitive (imported by the Phase 5 pages, never installed).
+
+Gate results (local):
+
+- `npm run check`: lint, typecheck, 66 unit tests and contrast all pass.
+- `npm run build`: passes.
+- `e2e/journey.spec.ts`: 12 of 38 pass; 26 fail. The spec was written before the UI, so it expects copy that does not exist ("Learn, compare & invest", "Start learning", "Proceed") and numeric lesson ids. It must be rewritten against the real screens. Not yet green.
+
+Live (production, before this branch merges):
+
+- `/` 200, `/api/health` `{"ok":true,"db":"up","mode":"cloud"}`, `/start` 200, `/engine` 404 (Phase 7).
+- `PARTNER_WEBHOOK_SECRET` is set on Vercel production.
+
+Open for Phase 5 acceptance:
+
+- Rewrite `e2e/journey.spec.ts` against the real copy and routes, then get it green on mobile and desktop.
+- Not yet verified: `/done/[ref]` timeline and `.ics`, `demo.seedTo` in e2e, and a prod smoke run after merge.
+- After merge: send the production URL with a 5-line status (Phase 5 checkpoint).
