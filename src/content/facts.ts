@@ -30,8 +30,8 @@ export const FACTS = {
   },
   "F-05": {
     id: "F-05",
-    text: "The SIP stoppage ratio reached about 100% in March 2026: as many SIPs ended as started.",
-    source: "AMFI data, reported by Angel One (2026)",
+    text: "Press reports of AMFI data put the SIP stoppage ratio at about 100% in March 2026 (as many SIPs ended as started). Reports differ, from about 76% to 101%.",
+    source: "AMFI monthly data as reported by Angel One (2026); AMFI release not yet checked",
   },
   "F-06": {
     id: "F-06",
@@ -46,7 +46,7 @@ export const FACTS = {
   "F-08": {
     id: "F-08",
     text: "Only about 19.3% of India's 23.8 crore demat accounts were active in August 2026.",
-    source: "360 ONE Capital via Business Today (Sep 2026)",
+    source: "NSE active clients vs demat accounts, Aug 2026, reported by Business Today (Sep 2026)",
   },
   "F-09": {
     id: "F-09",
