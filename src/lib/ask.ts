@@ -169,9 +169,16 @@ const PICK_PATTERN =
 const REFUSAL =
   "Finanz cannot recommend a fund, stock, bank or card, or promise a return. Here is what to check first: the fees, the risk, and how long you can stay invested.";
 
+const NAMED_REFUSAL =
+  "Finanz does not name providers or promise returns. Ask about the idea instead, such as how a SIP works or how fees reduce returns.";
+
 export function answerQuestion(question: string): AskAnswer {
   if (PICK_PATTERN.test(question)) {
     return { answer: `${REFUSAL} ${DISCLAIMER}`, sources: [], mode: "retrieval" };
+  }
+  // The answer is checked, but a question that names a provider or promises a return must be refused too.
+  if (complianceViolations(question).length > 0) {
+    return { answer: `${NAMED_REFUSAL} ${DISCLAIMER}`, sources: [], mode: "retrieval" };
   }
   const sources = retrieve(question);
   if (sources.length === 0) {
