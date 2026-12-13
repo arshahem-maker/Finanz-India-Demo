@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { answerQuestion, DISCLAIMER, SUGGESTIONS, type Snippet } from "@/lib/ask";
 import { isLocalMode } from "@/lib/lead-client";
+import { useHydrated } from "@/lib/store/use-hydrated";
 
 interface Turn {
   role: "user" | "assistant";
@@ -39,6 +40,7 @@ async function answerFor(q: string): Promise<{ answer: string; sources: Snippet[
 export function AskScreen({ initialQuestion = "" }: { initialQuestion?: string }) {
   const [turns, setTurns] = useState<Turn[]>([GREETING]);
   const [draft, setDraft] = useState(initialQuestion);
+  const hydrated = useHydrated();
 
   const ask = async (question: string) => {
     const q = question.trim();
@@ -62,6 +64,7 @@ export function AskScreen({ initialQuestion = "" }: { initialQuestion?: string }
             key={chip}
             type="button"
             onClick={() => ask(chip)}
+            disabled={!hydrated}
             className="rounded-full border border-lime-500/60 px-3 py-1 text-sm text-lime-100 hover:bg-lime-500/10"
           >
             {chip}
@@ -112,9 +115,11 @@ export function AskScreen({ initialQuestion = "" }: { initialQuestion?: string }
           onChange={(e) => setDraft(e.target.value)}
           maxLength={300}
           placeholder="Ask about money"
+          disabled={!hydrated}
           className="flex-1 rounded-full bg-white px-4 py-2 text-base text-forest-900"
         />
-        <button type="submit" className="rounded-full bg-lime-500 px-5 py-2 font-semibold text-forest-900">
+        {/* Until hydration, typed text would not reach React state and Send would see an empty question. */}
+        <button type="submit" disabled={!hydrated} className="rounded-full bg-lime-500 px-5 py-2 font-semibold text-forest-900 disabled:opacity-60">
           Send
         </button>
       </form>

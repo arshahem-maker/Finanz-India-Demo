@@ -2,6 +2,7 @@
 // from the best matches. It reads public content only, so it runs in the browser in both modes.
 import MiniSearch from "minisearch";
 
+import { REVIEWED_ANSWERS } from "@/content/ask-answers";
 import { GLOSSARY } from "@/content/glossary";
 import { LESSONS } from "@/content/lessons";
 import type { LessonCard } from "@/content/schema";
@@ -152,7 +153,7 @@ export function retrieve(question: string, limit = 4): Snippet[] {
 export interface AskAnswer {
   answer: string;
   sources: Snippet[];
-  mode: "retrieval";
+  mode: "retrieval" | "reviewed";
 }
 
 const NOT_FOUND =
@@ -179,6 +180,13 @@ export function answerQuestion(question: string): AskAnswer {
   // The answer is checked, but a question that names a provider or promises a return must be refused too.
   if (complianceViolations(question).length > 0) {
     return { answer: `${NAMED_REFUSAL} ${DISCLAIMER}`, sources: [], mode: "retrieval" };
+  }
+  const reviewed = REVIEWED_ANSWERS[question.trim()];
+  if (reviewed) {
+    const sources: Snippet[] = reviewed.lessonIds
+      .filter((id) => LESSONS[id])
+      .map((id) => ({ id, title: LESSONS[id].title, text: LESSONS[id].title, href: `/lesson/${id}` }));
+    return { answer: `From your lessons: ${reviewed.answer} ${DISCLAIMER}`, sources, mode: "reviewed" };
   }
   const sources = retrieve(question);
   if (sources.length === 0) {

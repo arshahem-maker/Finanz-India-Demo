@@ -313,13 +313,11 @@ Not done, and why:
 
 ## Things to do later
 
-- **Gemini key (blocked).** The Gemini layer for Finanz AI needs a `GEMINI_API_KEY` for this project, which we do not have. Retrieval (ADR-035) is the live path until a key is provided. When one is added: set it in the Vercel environment, enable the Gemini branch in `src/lib/ask.ts`, add a test that the refusal and the retrieval fallback still apply, and log the decision in docs/DECISIONS.md.
-- **Demat ratio (19.3%, F-08).** The 23.8 crore total is checked against primary data: NSDL's August 2026 workbook (about 4.67 crore) plus CDSL's August 2026 statistics (19.10 crore) gives 23.77 crore. The active count (about 4.6 crore, NSE) still comes only from Business Today citing 360 ONE Capital Research; NSE's own publication for that month could not be reached.
-- **NSE under-30 share (F-04).** Replaced with NSE Market Pulse, July 2026, Table 63: 37.9% under 30 at June 2026. The earlier 38.3% for May 2026 came only from a secondary report and was removed.
-- **Editorial proofread.** Every screen in Indian English, by a person. Banned-phrase checks pass; a full read has not been done.
-- **Partner contract (repair 18).** Real partner handoffs stay out until a permitted partner contract exists. Demo partners stay fictional and labelled.
-- **Repair register items still partial** (see docs/IMPLEMENTATION_PROGRESS.md): 01 (other views use the goal path selector), 02 (full five-lesson unseeded route in e2e), 03 (checklist persistence), 04 (required non-quiz evidence), 05 and 06 (full content and credit-policy review), 07 (truthful acknowledgement on referral), 09 (full engine reporting), 11 and 14 (offline and deletion race tests), 12 and 13 (concurrency tests for lead and postback paths; retention definitions review), 07 (acknowledgement copy review), 15 (review other gamification), 17 (full tool review and interaction tests).
-- **Repair register items pending:** 10 (documentation and walkthrough).
+- **Gemini key.** No longer needed for the demo. The five suggestion questions use reviewed answers (ADR-041), and every other question uses retrieval. If free-form generation is ever wanted, the researched options are in ADR-041; the lowest-friction one is Vercel AI Gateway with the deployment's OIDC token and a written budget.
+- **NSE active-client count (F-08).** The 23.8 crore total is checked against NSDL and CDSL. The active count is still from Business Today citing 360 ONE Capital Research. Searched without success: NSE's registered client accounts page (it counts client codes, not active clients), the September 2026 Market Pulse (active cash-segment investors, a different measure), and Angel One's August 2026 business update and Q2 filing. If Angel One's next investor presentation states its NSE active clients and market share for August, dividing one by the other gives the NSE total from a filing.
+- **Editorial read by a person.** The automated review is done and its open decisions are in docs/EDITORIAL_REVIEW.md.
+- **Screen readers and real phones.** Proxies are done: an axe scan (docs/ACCESSIBILITY_SCAN.md), the accessibility tree check, and the full e2e suite in WebKit with iPhone and Safari profiles. A manual pass with VoiceOver on a real iPhone and TalkBack on Android is still needed.
+- **Partner contract (repair 18).** Needs a partner. The checklist for that negotiation is docs/PARTNER_READINESS.md.
 
 ## Batch 5 verification (MASTER_PROMPT, 13 December 2026)
 
@@ -343,3 +341,10 @@ Not checked, and not claimed:
 - NSE active-client count for August 2026: still not found in a primary source. The NSE site is reachable from the browser now. Its registered client accounts page gives unique client codes by state, a different measure from active clients, so it does not replace the active count. The September 2026 Market Pulse gives active investors in the cash segment (1.256 crore), which is also a different measure. The 19.3% ratio stays on a secondary report.
 - Accessibility: an automated WCAG 2.2 AA scan is now repeatable (scripts/a11y-scan.mjs). It found no serious or critical violations on 11 screens at two widths. A manual screen-reader pass is still needed.
 - Not attempted, and not possible from this environment: the editorial read by a person, the partner contract, the Gemini key, and a real-device test.
+
+## Workarounds round (13 December 2026)
+
+- WebKit run (iPhone 13 and Desktop Safari profiles): the full e2e suite found one real defect. On mobile WebKit, typing into Finanz AI before the page hydrated was lost, so Send did nothing. The input, Send and the suggestion chips now stay disabled until hydration. After the fix: WebKit 111 passed and 4 skipped; Chromium 112 passed and 4 skipped. The long five-lesson test is marked slow; it passed 4 of 4 in WebKit with retries off.
+- Accessibility tree check on start, preview, offer, handoff and splitter: no unnamed controls, sensible heading order, and the presenter notes are hidden from screen readers on phones.
+- Gemini workaround: reviewed answers for the five suggestion questions (ADR-041).
+- Partner readiness checklist written (docs/PARTNER_READINESS.md).

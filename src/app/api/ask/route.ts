@@ -13,7 +13,8 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: { code: "invalid_request", message: "Ask a question of 2 to 300 characters" } }, { status: 400 });
   const question = parsed.data.question;
   const retrieval = answerQuestion(question);
-  if (process.env.FINANZ_AI_GENERATION_ENABLED !== "true" || !SUGGESTIONS.some((suggestion) => suggestion === question) || !retrieval.sources.length) return NextResponse.json(retrieval);
+  // Reviewed answers (ADR-041) are final. Generation, if ever enabled, applies only where no reviewed answer exists.
+  if (retrieval.mode === "reviewed" || process.env.FINANZ_AI_GENERATION_ENABLED !== "true" || !SUGGESTIONS.some((suggestion) => suggestion === question) || !retrieval.sources.length) return NextResponse.json(retrieval);
   const apiKey = process.env.GEMINI_API_KEY ?? "", model = process.env.GEMINI_MODEL ?? "";
   if (!apiKey || !model) return NextResponse.json(retrieval);
   try {
