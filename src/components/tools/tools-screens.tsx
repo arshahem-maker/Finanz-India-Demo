@@ -20,6 +20,7 @@ import {
   CREDIT_QUESTIONS,
   creditReadiness,
   emergencyTarget,
+  blankChallengeUrl,
   monthsCovered,
   PRESETS,
   type Split,
@@ -228,6 +229,20 @@ export function PaydayRehearsal({ track = false }: { track?: boolean }) {
   );
   const [reviewAnswer, setReviewAnswer] = useState<string | null>(null);
   const operationId = useRef<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const challengeLink = useSyncExternalStore(
+    () => () => undefined,
+    () => blankChallengeUrl(window.location.origin),
+    () => "",
+  );
+  async function copyChallenge() {
+    try {
+      await navigator.clipboard.writeText(challengeLink);
+      setCopied(true);
+    } catch {
+      // The read-only field below stays selectable for copying by hand.
+    }
+  }
   const recordExercise = useAppStore((state) => state.recordExercise);
   useEffect(() => {
     let active = true;
@@ -288,6 +303,20 @@ export function PaydayRehearsal({ track = false }: { track?: boolean }) {
         <p className="text-forest-600 text-xs">Only a completion marker is saved. Your amounts are not sent.</p>
         {saveError && <p role="alert" className="text-danger text-sm">{saveError}</p>}
       </div>}
+      <div className="border-forest-100 space-y-2 border-t pt-3">
+        <p className="text-forest-900 text-sm font-semibold">Share a blank challenge</p>
+        <p className="text-forest-600 text-xs">The link has no amounts, names or scores. It opens the same fictional example.</p>
+        <Button type="button" variant="outline" onClick={() => void copyChallenge()}>
+          {copied ? "Link copied" : "Copy challenge link"}
+        </Button>
+        <input
+          readOnly
+          aria-label="Challenge link"
+          value={challengeLink}
+          onFocus={(e) => e.currentTarget.select()}
+          className="border-forest-200 w-full rounded-lg border px-3 py-2 text-xs"
+        />
+      </div>
     </Card>
   );
 }

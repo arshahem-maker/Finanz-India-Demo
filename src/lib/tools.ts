@@ -156,3 +156,8 @@ export function creditReadiness(answers: Record<string, number>): {
   const level = points >= 8 ? "ready" : points >= 4 ? "building" : "getting-started";
   return { points, max, level, tips };
 }
+
+/** A shareable challenge with no values, names, scores or identifiers. It opens the exercise at its fictional defaults. */
+export function blankChallengeUrl(origin: string): string {
+  return `${origin.replace(/\/+$/, "")}/tools/splitter`;
+}
