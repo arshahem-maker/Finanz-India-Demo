@@ -1,6 +1,6 @@
 // Seeded synthetic cohort for the Finanz Engine console (MASTER_PROMPT §8.12). Deterministic: the same seed
 // always gives the same cohort, so the console and the tests agree. Labelled "Synthetic data for illustration".
-import type { EngineLead, EngineOverview, EnginePartner } from "@/lib/engine";
+import type { EngineOverview, EnginePartner } from "@/lib/engine";
 
 export const COHORT_SIZE = 2000;
 export const COHORT_SEED = 20261212;
@@ -50,7 +50,6 @@ export function syntheticCohort(seed = COHORT_SEED, now = new Date("2026-12-12T0
   const lessonCounts: Record<string, number> = Object.fromEntries(LESSON_IDS.map((id) => [id, 0]));
   let lessonsCompleted = 0;
   let accuracySum = 0;
-  let ready = 0;
 
   for (let i = 0; i < COHORT_SIZE; i++) {
     const stage = pick(rand, STAGE);
@@ -60,8 +59,6 @@ export function syntheticCohort(seed = COHORT_SEED, now = new Date("2026-12-12T0
     audience.goal[goal] = (audience.goal[goal] ?? 0) + 1;
     audience.income[income] = (audience.income[income] ?? 0) + 1;
 
-    const readiness = Math.round(40 + rand() * 60);
-    if (readiness >= 80) ready += 1;
     const done = Math.floor(rand() * 4);
     lessonsCompleted += done;
     for (let l = 0; l < done; l++) {
@@ -98,36 +95,16 @@ export function syntheticCohort(seed = COHORT_SEED, now = new Date("2026-12-12T0
     };
   });
 
-  // Recent leads: deterministic refs and statuses. No names, no user ids, no income values.
-  const recentRand = mulberry32(seed + 1);
-  const statuses = ["handed_off", "kyc_started", "account_opened", "activated"] as const;
-  const recent_leads: EngineLead[] = Array.from({ length: 20 }, (_, n) => {
-    const ref = `FZ-${Array.from({ length: 8 }, () => CROCKFORD[Math.floor(recentRand() * 32)]).join("")}`;
-    const partner = pick(recentRand, PARTNER_MIX.map((p) => [p.id, p.share * 100] as [string, number]));
-    const status = statuses[Math.floor(recentRand() * statuses.length)];
-    const minutesAgo = n * 137 + Math.floor(recentRand() * 90);
-    return {
-      ref_code: ref,
-      partner_id: partner,
-      status,
-      readiness: Math.round(60 + recentRand() * 40),
-      consented: true,
-      created_at: new Date(now.getTime() - minutesAgo * 60_000).toISOString(),
-    };
-  });
-
   return {
     generated_at: now.toISOString(),
     window_days: 30,
     learners_active: COHORT_SIZE,
     lessons_completed: lessonsCompleted,
     avg_quiz_accuracy: Math.round((accuracySum / COHORT_SIZE) * 1000) / 1000,
-    ready_for_investing: ready,
     funnel,
     by_partner,
     est_revenue_inr: by_partner.reduce((s, p) => s + p.est_revenue_inr, 0),
     audience,
     top_lessons: LESSON_IDS.map((id) => ({ lesson_id: id, completions: lessonCounts[id] })).sort((a, b) => b.completions - a.completions),
-    recent_leads,
   };
 }

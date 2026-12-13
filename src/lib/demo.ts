@@ -7,7 +7,6 @@
 export interface DemoLeadConfig {
   lessonsCompleted?: number;
   pathScore?: number;
-  readiness?: number;
   intent?: number;
   partnerId?: string;
 }
@@ -41,7 +40,6 @@ export async function seedTo(
   const defaults: DemoLeadConfig = {
     lessonsCompleted: 1,
     pathScore: 75,
-    readiness: 80,
     intent: 85,
     partnerId: 'peepal-invest',
     ...config,
@@ -116,7 +114,6 @@ export async function seedTo(
         qualification: {
           lessons_done: defaults.lessonsCompleted || 1,
           path_score: defaults.pathScore || 75,
-          readiness: defaults.readiness || 80,
           intent: defaults.intent || 85,
         },
       }),
