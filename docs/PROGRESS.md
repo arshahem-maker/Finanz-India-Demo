@@ -320,3 +320,20 @@ Not done, and why:
 - **Partner contract (repair 18).** Real partner handoffs stay out until a permitted partner contract exists. Demo partners stay fictional and labelled.
 - **Repair register items still partial** (see docs/IMPLEMENTATION_PROGRESS.md): 01 (other views use the goal path selector), 02 (full five-lesson unseeded route in e2e), 03 (checklist persistence), 04 (required non-quiz evidence), 05 and 06 (full content and credit-policy review), 07 (truthful acknowledgement on referral), 09 (full engine reporting), 11 and 14 (offline and deletion race tests), 12 and 13 (concurrency tests for lead and postback paths; retention definitions review), 07 (acknowledgement copy review), 15 (review other gamification), 17 (full tool review and interaction tests).
 - **Repair register items pending:** 10 (documentation and walkthrough).
+
+## Batch 5 verification (MASTER_PROMPT, 13 December 2026)
+
+Automated, on this branch in local demo mode:
+- `npm run check`: 275 unit tests, lint, typecheck, contrast. Passed.
+- `npm run content:check`: 79 tests. Passed.
+- `npm run db:test`: 24 PGlite tests. Passed.
+- `npm run build`: passed.
+- `CI=1 npm run e2e` with 2 workers: 112 passed, 4 skipped (the production smoke test, which is gated on a live URL), exit 0.
+
+Browser, production build on a local port, emulated viewports:
+- 320, 360, 390, 430 and 1440 pixels: no horizontal overflow on the start page; 390 on the preview and splitter; 1440 on the Engine.
+- Touch targets: the "Try the two-minute demo" link and the "Why?" button were under 44 pixels high at 320. Both now have a 44-pixel minimum height (fix in this PR). The "Why?" button is 37 pixels wide, its label width; it meets WCAG 2.2's 24-pixel minimum.
+- Console: one error on each page, a 503 from /api/health. This is expected in demo mode, where the database is intentionally absent.
+
+Not checked, and not claimed:
+- Reduced motion, slow-connection loading, 200 percent zoom in a real browser (the 320-pixel reflow check stands in for it), real devices and screen readers. These need a person with the device.
