@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   adjustSplit,
+  blankChallengeUrl,
   amountsFor,
   BUCKETS,
   creditReadiness,
@@ -138,5 +139,13 @@ describe("credit readiness", () => {
       expect(complianceViolations(q.question)).toEqual([]);
       for (const o of q.options) expect(complianceViolations(o.tip + o.label)).toEqual([]);
     }
+  });
+});
+
+describe("blank payday challenge", () => {
+  it("links to the exercise with no query values", () => {
+    const url = blankChallengeUrl("https://example.test/");
+    expect(url).toBe("https://example.test/tools/splitter");
+    expect(url).not.toMatch(/[?&=]|\d{3,}/);
   });
 });
