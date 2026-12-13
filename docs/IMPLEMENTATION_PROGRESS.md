@@ -30,3 +30,26 @@ Second batch verification. Typecheck and lint passed after the payday rehearsal 
 Latest batch. The full check passed 232 tests before the newest queue and aggregate changes. The previous full browser run used old Engine expectations and had 107 pass, 8 fail and 5 skip; those expectations have since been replaced and must be rerun against a fresh build. Migrations 0006–0008 are local only. Preview browser checks passed on mobile and desktop. No real partner events or production migration were run.
 
 Latest verification. A fresh isolated local build passed after migrations 0006–0008, the queue and dashboard changes. Ten targeted browser checks passed on mobile and desktop emulation for onboarding, preview, Engine separation and the heart lesson. The new queue has three unit tests covering original, different and unknown session owners. The safe aggregate and atomic completion migrations pass PGlite tests. The full browser suite still needs a fresh rerun with revised Engine tests. No migration has been applied to a remote database.
+
+## MASTER_PROMPT status (batches 1 to 2 checked against the code)
+
+Batch 1, containment and content:
+- 1.1 public engine: done. The route returns only the allowlisted schema in src/lib/engine-public.ts (strict; extra fields fail; empty cells fail). Tests in src/lib/engine-public.test.ts. Cohort and observed views are separate (ADR-040). The individual referral feed was removed by migration 0006.
+- 1.2 SIP content: done for pause, redemption and cancellation wording (lessons, feedback and facts F-05). Open: review of nominee, AutoPay, Aadhaar, costs and risks against current primary sources; a human reviewer should confirm each high-stakes statement.
+- 1.3 simulated partner and inputs: done. The partner simulator has only checkboxes (no PAN, OTP, bank or identity fields). Each simulated step is labelled. Credit acquisition is off (ADR-038).
+
+Batch 2, one journey:
+- 2.1 path selector: done (src/lib/learning-journey.ts; Home, Learn and profile share one current path).
+- 2.2 onboarding and Home: partly done. Goal and stage share one view; name and income come later. Open: the resume and first-paint checks need a browser run.
+- 2.3 two journeys: partly done. The seven-view preview (src/app/preview) runs unseeded. Open: the preview does not yet end in a fictional referral receipt.
+- 2.4 payday rehearsal: done for the numbers (₹3,000 left, ₹2,000 short, ₹0 when paused after the repair), the units question and a blank challenge link (copy button, read-only fallback). The link carries no values (src/lib/tools.ts, tested).
+- 2.5 calendar reminder: done behind the flag NEXT_PUBLIC_PAYDAY_REMINDER_ENABLED (off unless set). Month-end and leap-year cases are tested.
+- 2.6 nested controls and accessibility: not verified in this pass. Needs the browser checks listed in Batch 5.
+
+Batch 3, one trustworthy record:
+- 3.1 readiness: done. The composite readiness module had no production callers and was removed. Open: the engine data model still carries a composite readiness value for the simulated cohort; remove it with the cohort tests.
+- 3.3 offer eligibility: done for credit (fail closed; ADR-038).
+- 3.4 consent and receipt: partly done (ADR-038 and repair 07). Open: an explicit view of permitted fields versus transmitted fields.
+- 3.5 migrations: 0006 to 0016 applied. Open: the persisted-store upgrade for legacy unknowns and the activity-based retention rule.
+
+Not started in this pass: Batch 4 (forecast view, organic acquisition model) and Batch 5 (full browser matrix at 320 to 430 px, 200% zoom, reduced motion, screenshots).
