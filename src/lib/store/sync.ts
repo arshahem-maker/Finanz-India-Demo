@@ -1,7 +1,7 @@
 "use client";
 
 import { ensureAnonymousSession } from "@/lib/supabase/anonymous";
-import { currentLessonOwner } from "./lesson-sync";
+import { currentLessonOwner, sealLessonSync, unsealLessonSync } from "./lesson-sync";
 import { useAppStore, type OnboardingAnswers, type SyncAction } from "./app-store";
 
 const LOCAL_ONLY = process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE === "true";
@@ -10,6 +10,7 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let flushing = false;
 let controller: AbortController | null = null;
 let generation = 0;
+let sealed = false;
 
 /** A new action may bind once to the session that performs its first sync. */
 export function submitOnboarding(answers: OnboardingAnswers): void {
@@ -19,6 +20,18 @@ export function submitOnboarding(answers: OnboardingAnswers): void {
   };
   useAppStore.getState().completeOnboarding(action);
   void flushSync();
+}
+
+/** Seals every queue while data is being erased. Unseal only after the erase succeeds or is abandoned. */
+export function sealSync(): void {
+  sealed = true;
+  sealLessonSync();
+  cancelOnboardingSync();
+}
+
+export function unsealSync(): void {
+  sealed = false;
+  unsealLessonSync();
 }
 
 export function cancelOnboardingSync(): void {
@@ -32,7 +45,7 @@ export function cancelOnboardingSync(): void {
 export async function flushSync(): Promise<void> {
   const store = useAppStore.getState();
   if (LOCAL_ONLY) { store.setMode("local"); return; }
-  if (flushing || store.pending.length === 0) return;
+  if (sealed || flushing || store.pending.length === 0) return;
   flushing = true;
   const run = generation;
   controller = new AbortController();

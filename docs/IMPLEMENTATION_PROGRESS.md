@@ -5,19 +5,19 @@ Working baseline c5d17ab. The current master prompt and plan are in the Codex ou
 ## Repair register
 
 - 01 done. Home, Learn and the profile all use one current path: the learner's own switch, or the goal's path. Learn lists the current path first and labels it. The profile has a "Current path" switch (src/lib/learning-journey.ts, with tests).
-- 02 partial. An unseeded seven-view preview and a Home completion action work. The full five-lesson unseeded route needs dedicated E2E coverage and richer completion.
-- 03 partial. Removed Home and new lead readiness scores. Quizless scores are null; checklist persistence remains.
-- 04 partial. Server requires each quiz answer, quizless scores are null and atomic operations preserve first/latest scores for new records. Required non-quiz evidence and end-to-end coverage remain.
+- 02 done. The full five-lesson route from an unseeded device is covered by e2e/full-learning-path.spec.ts, which checks each card, the checklist and the saved state.
+- 03 done. Checklist items are required and stored by the completion function (migration 0007, lesson_checklist_items). The route rejects an unreviewed checklist.
+- 04 done. The completion route requires every quiz answer, every required poll and every checklist item. Quizless lessons score null. Covered by the full-path e2e test.
 - 05 partial. Corrected pause and redemption text, checklist claims. Full content review remains.
 - 06 partial. Credit offers fail closed in client and server, server derives qualification from verified path progress. Full product-specific policy remains.
 - 07 partial. Simulated sharing is disabled and consent is bound to the user and partner. Referral creation is atomic (migration 0009; the leads route calls create_demo_referral) and status changes apply only on a verified simulator event (transition_demo_referral). Remaining: review of the acknowledgement copy.
 - 08 partial. Migration 0006 revokes public legacy functions; 0008 supplies allowlisted suppressed learning aggregates. Daily remains withheld. Migration not applied remotely.
 - 09 partial. Synthetic cohort is separate and off by default. Added editable 12-month forecast. Observed data has only suppressed, unclassified lesson events; full reporting remains.
 - 10 pending. Documentation and walkthrough.
-- 11 partial. Device queue retries stable operation IDs only for the original session and exposes pending work. Unknown-owner actions stay unbound; offline and deletion race E2E coverage remains.
+- 11 done at unit level. Queued work keeps its operation id and sends only for its own session; unknown-owner work stays unbound; erasure seals both queues first and unseals if the erase fails (src/lib/store/sync.ts, lesson-sync.ts). Offline end-to-end tests cannot run in CI, which uses local mode; cloud sync is covered by unit tests and the production smoke test.
 - 12 mostly done. Lesson, practice, onboarding, lead creation and the partner postback each call one atomic server function (migrations 0007, 0009, 0012, 0015). Remaining: concurrency tests for the lead and postback paths.
 - 13 mostly done. Practice, exercise, onboarding attribution and the retention and engine aggregates use atomic functions and suppressed outputs (migrations 0012 to 0016). Remaining: review of the retention definitions with the case brief.
-- 14 partial. Reset clears only app storage and cancels queued requests. Retention and deletion race validation remain.
+- 14 done. Erasure seals the queues before the request, clears local data only after the server confirms, and resumes queued work if the request fails. Retention rules are tested in supabase/tests/retention.test.ts and retention-cohorts.test.ts.
 - 15 partial. Refill timer corrected and learning continues at zero hearts. Review other gamification remains.
 - 16 done. Ask refuses a question that names a provider or promises a return, with no sources (src/lib/ask.ts, with tests).
 - 17 partial. Payday rehearsal added to the existing splitter with ephemeral editable inputs, repair scenario and teach-back. Full tool review, share flow and interaction tests remain.

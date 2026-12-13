@@ -8,11 +8,22 @@ let flushing = false;
 let retry: ReturnType<typeof setTimeout> | null = null;
 let failures = 0;
 let controller: AbortController | null = null;
+let sealed = false;
 
 /** Read the existing session only. Never create or switch an identity for queued work. */
 export async function currentLessonOwner(): Promise<string | null> {
   try { return (await createSupabaseBrowserClient().auth.getSession()).data.session?.user.id ?? null; }
   catch { return null; }
+}
+
+/** While sealed (during erasure), no queued work starts. Queued items stay on the device until unsealed. */
+export function sealLessonSync(): void {
+  sealed = true;
+  cancelLessonSync();
+}
+
+export function unsealLessonSync(): void {
+  sealed = false;
 }
 
 export function cancelLessonSync(): void {
@@ -22,7 +33,7 @@ export function cancelLessonSync(): void {
 }
 
 export async function flushLessonSync(): Promise<void> {
-  if (flushing || process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE === "true") return;
+  if (sealed || flushing || process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE === "true") return;
   flushing = true;
   controller = new AbortController();
   try {

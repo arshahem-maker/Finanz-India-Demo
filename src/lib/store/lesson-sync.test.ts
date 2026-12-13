@@ -51,3 +51,19 @@ describe("lesson queue session isolation", () => {
     } finally { cancelLessonSync(); vi.useRealTimers(); }
   });
 });
+
+describe("erasure seal", () => {
+  beforeEach(() => { useAppStore.getState().resetAll(); session.id = "user-a"; vi.restoreAllMocks(); });
+  it("sending waits while sealed, and resumes once unsealed", async () => {
+    const { sealLessonSync, unsealLessonSync } = await import("./lesson-sync");
+    useAppStore.getState().queueLesson(item);
+    sealLessonSync();
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ stats: { kiwis: 10, hearts: 5 } }), { status: 200 }));
+    await flushLessonSync();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(useAppStore.getState().pendingLessons).toHaveLength(1);
+    unsealLessonSync();
+    await flushLessonSync();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
