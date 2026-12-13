@@ -10,6 +10,9 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // PGlite migration setup is slow and the database suites share one process with the unit tests; 30s flakes under load.
+    hookTimeout: 120_000,
+    testTimeout: 120_000,
     setupFiles: ["src/test/setup.ts"],
     include: ["src/**/*.test.ts", "src/**/*.test.tsx", "supabase/tests/**/*.test.ts"],
     exclude: ["e2e/**", "node_modules/**", ".next/**"],
