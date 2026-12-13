@@ -47,9 +47,9 @@ export const STORIES: readonly Story[] = [
     cards: [
       { type: "intro", title: "SALARY DAY", body: "The first salary feels like a win. Let's make it work for the next one too." },
       { type: "concept", title: "PAYDAY ORDER", body: "Pay the needs, set the savings and investing amount, then spend what is left within a limit you chose." },
-      { type: "mythfact", title: "SAVE WHAT'S LEFT", myth: "Save whatever remains at the end of the month.", fact: "Save first on payday. A fixed amount builds the habit, even when it starts small." },
+      { type: "mythfact", title: "SAVE WHAT'S LEFT", myth: "Save whatever remains at the end of the month.", fact: "Many people save first on payday, because a fixed amount builds the habit, even when it starts small." },
       { type: "concept", title: "KNOW YOUR IN-HAND", body: "Plan from the amount that lands in your account, not from the CTC on your offer letter.", glossary: "In-hand salary" },
-      { type: "summary", title: "PLAN PAYDAY", takeaways: ["Pay the needs first.", "Invest on payday.", "Plan from in-hand pay."], nextUp: "Split your salary" },
+      { type: "summary", title: "PLAN PAYDAY", takeaways: ["Pay the needs first.", "Plan an investing amount for payday.", "Plan from in-hand pay."], nextUp: "Split your salary" },
     ],
   },
 ];

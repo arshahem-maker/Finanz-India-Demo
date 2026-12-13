@@ -43,7 +43,7 @@ export const safetyEmergencyFund: Lesson = {
       options: [
         {
           id: "invest-all",
-          label: "Invest all of it, the market always comes back",
+          label: "Invest all of it and keep no cash reserve",
           correct: false,
           feedback: "If you need the money in an emergency, a fall at that moment can force a loss.",
         },

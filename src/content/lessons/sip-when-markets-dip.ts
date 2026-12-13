@@ -10,7 +10,7 @@ export const sipWhenMarketsDip: Lesson = {
     {
       type: "intro",
       title: "THE DIP IS COMING",
-      body: "Prices will fall at some point. It is part of investing, not a sign that you chose badly. Let's plan for it now.",
+      body: "Prices may fall at some point. It is part of investing, not a sign that you chose badly. Let's plan for it now.",
     },
     {
       type: "concept",

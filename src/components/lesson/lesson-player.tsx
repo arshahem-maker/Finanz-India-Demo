@@ -425,7 +425,6 @@ function CardView({
               <li key={o.id}>
                 <button type="button" aria-pressed={pollChoice === o.id} onClick={() => onPollAnswer(o.id)} className="rounded-card border-forest-700/15 flex w-full items-center justify-between border p-3 text-left">
                   <span>{o.label}</span>
-                  {pollChoice && <span className="text-ink-500 text-sm">{card.demoShares[i]}%</span>}
                 </button>
               </li>
             ))}

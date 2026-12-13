@@ -41,14 +41,14 @@ export const salaryDaySplit: Lesson = {
       type: "mythfact",
       title: "INVEST WHAT'S LEFT?",
       myth: "Invest whatever is left at the end of the month.",
-      fact: "Invest first, then spend what's left. A fixed amount on payday builds the habit, even when it starts small.",
+      fact: "Some people set money aside on payday, before they spend. A fixed amount builds the habit, even when it starts small.",
     },
     {
       type: "summary",
       title: "DECIDE BEFORE THE MONTH",
       takeaways: [
         "Decide the split before the month starts.",
-        "Invest on payday, not at month end.",
+        "Some people invest on payday rather than at month end.",
         "Adjust the percentages to your rent and city.",
       ],
       nextUp: "Watch out for EMI traps",
