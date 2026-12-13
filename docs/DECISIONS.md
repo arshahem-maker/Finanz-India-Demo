@@ -233,3 +233,13 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - Audit, 13 Dec 2026: every statistic in `src/content/lessons`, `stories.ts` and `designer-notes.ts` was checked. The SIP figures match F-05. The F&O figures match F-01 and F-02. The PF rate is labelled general knowledge (G-02). The remaining amounts are labelled illustrations or quiz values.
 - Not covered: the human editorial read of every screen (Indian English, tone). That remains open and needs a person.
 - Primary checks this round: NSE Market Pulse, July 2026, Table 63 (under 30 share), NSDL's August 2026 workbook and CDSL's August 2026 statistics (demat total). See `src/content/facts.ts`.
+
+## ADR-040 · The public engine stays aggregate-only (repair 09)
+
+- Decision: the observed view of `/engine` shows only suppressed aggregates. It does not show a leads table, a "Ready for investing" segment or top lessons. The synthetic cohort is off by default and labelled. The live label ("updates every 5 s") is shown in the observed view.
+- Why, against spec §8.12:
+  - The leads table: migration 0006 withdrew the legacy overview because it exposed individual referrals. The public engine cannot return rows about individuals, even with reference codes, without a new decision and a privacy review.
+  - "Ready for investing" and top lessons: these need counts that stay above the suppression threshold. The observed demo data does not reach it, so the segment would show as withheld in the observed view. It is shown in the synthetic cohort only.
+  - The synthetic cohort default: the spec says on by default. We keep it off, so that illustrative numbers are never mistaken for observed ones. The toggle stays in the header with its label.
+- Recommendation taken: keep the engine aggregate-only and record these three deviations here. Reopen the leads table only with a privacy review and a new migration.
+- Status: closed for this demo.
