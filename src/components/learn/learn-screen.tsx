@@ -4,14 +4,16 @@ import Link from "next/link";
 import { Check, Circle } from "lucide-react";
 
 import { LESSONS, PATH_LESSONS } from "@/content/lessons";
-import { PATH_TITLES, type PathId } from "@/content/personalization";
+import { PATH_TITLES } from "@/content/personalization";
+import { currentPath, orderedPaths } from "@/lib/learning-journey";
 import { useAppStore } from "@/lib/store/app-store";
-
-const PATH_ORDER: PathId[] = ["sip-path", "salary-path", "safety-path", "credit-path", "shield-path"];
 
 /** Path map: every path, its lessons in order, and progress from this device. */
 export function LearnScreen() {
   const progress = useAppStore((s) => s.progress);
+  const answers = useAppStore((s) => s.answers);
+  const activePath = useAppStore((s) => s.activePath);
+  const current = currentPath(answers, activePath);
   const completed = (id: string) => progress[id]?.completed === true;
 
   return (
@@ -21,7 +23,7 @@ export function LearnScreen() {
         <p className="text-forest-600 mt-1 text-sm">Short lessons, 3 to 5 minutes each. Education only.</p>
       </header>
 
-      {PATH_ORDER.map((pathId) => {
+      {orderedPaths(answers, activePath).map((pathId) => {
         const ids = (PATH_LESSONS[pathId] ?? []).filter((id) => LESSONS[id]);
         if (ids.length === 0) return null;
         const done = ids.filter(completed).length;
@@ -31,6 +33,7 @@ export function LearnScreen() {
               <h2 id={`path-${pathId}`} className="text-forest-900 font-display text-lg uppercase">
                 {PATH_TITLES[pathId]}
               </h2>
+              {pathId === current && <span className="rounded-full bg-lime-100 px-2 py-0.5 text-xs text-forest-900">Your path</span>}
               <span className="text-forest-600 text-xs">
                 {done} of {ids.length}
               </span>

@@ -5,7 +5,8 @@ import { useState } from "react";
 
 import { Card } from "@/components/ui/card";
 import { LESSONS } from "@/content/lessons";
-import type { Goal, IncomeBand, Stage } from "@/content/personalization";
+import { PATH_TITLES, type Goal, type IncomeBand, type PathId, type Stage } from "@/content/personalization";
+import { PATH_ORDER } from "@/lib/learning-journey";
 import { badgesFor } from "@/lib/badges";
 import { ShopCard } from "@/components/profile/shop-card";
 import { isLocalMode } from "@/lib/lead-client";
@@ -42,6 +43,8 @@ const FRAME_CLASS: Record<string, string> = {
 export function ProfileScreen() {
   const answers = useAppStore((s) => s.answers);
   const setAnswer = useAppStore((s) => s.setAnswer);
+  const activePath = useAppStore((s) => s.activePath);
+  const setActivePath = useAppStore((s) => s.setActivePath);
   const kiwis = useAppStore((s) => s.kiwis);
   const hearts = useAppStore((s) => s.hearts);
   const progress = useAppStore((s) => s.progress);
@@ -124,6 +127,12 @@ export function ProfileScreen() {
           value={answers.goal}
           options={GOALS}
           onChange={(v) => save({ goal: v as Goal })}
+        />
+        <Select
+          label="Current path"
+          value={activePath ?? ""}
+          options={[["", "Same as my goal"], ...PATH_ORDER.map((id): [string, string] => [id, PATH_TITLES[id]])]}
+          onChange={(v) => setActivePath(v ? (v as PathId) : null)}
         />
         <Select
           label="Income band"

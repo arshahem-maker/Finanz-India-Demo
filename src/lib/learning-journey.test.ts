@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PATH_LESSONS } from "@/content/lessons";
-import { learningJourney } from "./learning-journey";
+import { pathFor } from "@/content/personalization";
+import { currentPath, learningJourney, orderedPaths, PATH_ORDER } from "./learning-journey";
 
 describe("learning journey", () => {
   it("keeps a deliberately selected path separate from the onboarding goal", () => {
@@ -25,5 +26,20 @@ describe("learning journey", () => {
     expect(result.complete).toBe(true);
     expect(result.nextId).toBeUndefined();
     expect(result.nextHref).toBe(path === "sip-path" ? "/offer/peepal-first-sip" : "/learn");
+  });
+});
+
+describe("path selection across views", () => {
+  const answers = { goal: "first_sip", stage: "first_job" } as const;
+  it("uses the learner's own switch over the goal", () => {
+    expect(currentPath(answers as never, "shield-path")).toBe("shield-path");
+  });
+  it("falls back to the goal's path when there is no switch", () => {
+    expect(currentPath(answers as never, null)).toBe(pathFor(answers as never));
+  });
+  it("lists the current path first and every path exactly once", () => {
+    const order = orderedPaths(answers as never, "safety-path");
+    expect(order[0]).toBe("safety-path");
+    expect(new Set(order).size).toBe(PATH_ORDER.length);
   });
 });
