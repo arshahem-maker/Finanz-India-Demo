@@ -76,6 +76,8 @@ export function touchStreak(state: StreakState, todayIst: string): StreakState {
     count = 1;
   } else {
     const gap = dayDiff(state.lastActiveDay, todayIst);
+    // A stored day after today (a clock that moved back) must not break the streak. The server keeps it too.
+    if (gap < 0) return state;
     if (gap === 1) count = state.count + 1;
     else if (gap === 2 && freezes > 0) {
       freezes -= 1;

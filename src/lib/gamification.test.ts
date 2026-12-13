@@ -90,3 +90,10 @@ describe("touchStreak", () => {
     ).toMatchObject({ count: 1, best: 1 });
   });
 });
+
+describe("streak with a clock that moved back", () => {
+  it("keeps the streak when the stored day is after today", () => {
+    const state = { count: 4, best: 4, freezes: 0, lastActiveDay: "2026-12-10" };
+    expect(touchStreak(state, "2026-12-09")).toEqual(state);
+  });
+});
