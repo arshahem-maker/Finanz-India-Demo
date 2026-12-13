@@ -54,13 +54,6 @@ describe("synthetic cohort", () => {
     expect(cohort.by_partner.every((p) => p.payable >= 0)).toBe(true);
   });
 
-  it("recent leads carry only a ref, partner, status, readiness, consent and time", () => {
-    expect(cohort.recent_leads).toHaveLength(20);
-    for (const lead of cohort.recent_leads) {
-      expect(Object.keys(lead).sort()).toEqual(["consented", "created_at", "partner_id", "readiness", "ref_code", "status"]);
-      expect(lead.ref_code).toMatch(/^FZ-[0-9A-HJKMNP-TV-Z]{8}$/);
-    }
-  });
 });
 
 describe("merging the cohort into the live numbers", () => {
@@ -70,7 +63,6 @@ describe("merging the cohort into the live numbers", () => {
     learners_active: 3,
     lessons_completed: 4,
     avg_quiz_accuracy: 0.8,
-    ready_for_investing: 1,
     funnel: { qualified: 1, created: 1, handed_off: 1, kyc_started: 1, account_opened: 0, activated: 0 },
     by_partner: [
       { partner_id: "peepal-invest", name: "Peepal Invest", category: "investing", payout_event: "activated", leads: 1, account_opened: 0, activated: 0, payable: 0, cpa_inr: 800, est_revenue_inr: 0 },
@@ -78,7 +70,6 @@ describe("merging the cohort into the live numbers", () => {
     est_revenue_inr: 0,
     audience: { stage: { first_job: 3 }, goal: {}, income: {} },
     top_lessons: [],
-    recent_leads: [],
   };
 
   it("with the toggle off, the live numbers are returned unchanged", () => {
@@ -89,7 +80,6 @@ describe("merging the cohort into the live numbers", () => {
     const merged = mergeOverview(live, cohort, true);
     expect(merged.funnel.qualified).toBe(1 + cohort.funnel.qualified);
     expect(merged.est_revenue_inr).toBe(merged.by_partner.reduce((s, p) => s + p.payable * p.cpa_inr, 0));
-    expect(merged.recent_leads.length).toBeLessThanOrEqual(20);
   });
 
   it("a suppressed live count (-1) adds nothing to the total", () => {
@@ -116,14 +106,13 @@ describe("live counts from this device", () => {
   it("each lead counts in every stage it has reached, and card leads pay on account opening", async () => {
     const { liveFromLeads } = await import("./engine");
     const leads = [
-      { ref: "FZ-AAAAAAAA", partnerId: "peepal-invest", status: "activated", consented: true, readiness: 85, createdAt: "2026-12-12T01:00:00Z", events: [{ to: "created" }, { to: "handed_off" }, { to: "kyc_started" }, { to: "account_opened" }, { to: "activated" }] },
-      { ref: "FZ-BBBBBBBB", partnerId: "tulsi-bank", status: "account_opened", consented: true, readiness: 60, createdAt: "2026-12-12T02:00:00Z", events: [{ to: "created" }, { to: "handed_off" }, { to: "account_opened" }] },
+      { ref: "FZ-AAAAAAAA", partnerId: "peepal-invest", status: "activated", consented: true, createdAt: "2026-12-12T01:00:00Z", events: [{ to: "created" }, { to: "handed_off" }, { to: "kyc_started" }, { to: "account_opened" }, { to: "activated" }] },
+      { ref: "FZ-BBBBBBBB", partnerId: "tulsi-bank", status: "account_opened", consented: true, createdAt: "2026-12-12T02:00:00Z", events: [{ to: "created" }, { to: "handed_off" }, { to: "account_opened" }] },
     ];
     const r = liveFromLeads(leads, { "peepal-invest": "Peepal Invest", "tulsi-bank": "Tulsi Bank" }, "2026-12-12T03:00:00Z");
     expect(r.funnel).toMatchObject({ qualified: 2, handed_off: 2, kyc_started: 1, account_opened: 2, activated: 1 });
     expect(r.by_partner.find((p) => p.partner_id === "tulsi-bank")?.payable).toBe(1);
     expect(r.est_revenue_inr).toBe(800 + 1100);
-    expect(r.ready_for_investing).toBe(1);
   });
 });
 
@@ -131,10 +120,10 @@ describe("merge when this device has no partners yet", () => {
   it("cohort partners still count toward revenue", () => {
     const empty: EngineOverview = {
       generated_at: "2026-12-12T00:00:00Z", window_days: 30, learners_active: 0, lessons_completed: 0,
-      avg_quiz_accuracy: 0, ready_for_investing: 0,
+      avg_quiz_accuracy: 0,
       funnel: { qualified: 0, created: 0, handed_off: 0, kyc_started: 0, account_opened: 0, activated: 0 },
       by_partner: [], est_revenue_inr: 0,
-      audience: { stage: {}, goal: {}, income: {} }, top_lessons: [], recent_leads: [],
+      audience: { stage: {}, goal: {}, income: {} }, top_lessons: [],
     };
     const merged = mergeOverview(empty, cohort, true);
     expect(merged.by_partner.map((p) => p.partner_id).sort()).toEqual(

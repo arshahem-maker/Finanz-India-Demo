@@ -23,15 +23,6 @@ export interface EnginePartner {
   est_revenue_inr: number;
 }
 
-export interface EngineLead {
-  ref_code: string;
-  partner_id: string;
-  status: string;
-  readiness: number;
-  consented: boolean;
-  created_at: string;
-}
-
 /** The shape `engine_overview(p_days)` returns (MASTER_PROMPT §6.2). Counts under 5 come back as -1. */
 export interface EngineOverview {
   generated_at: string;
@@ -39,13 +30,11 @@ export interface EngineOverview {
   learners_active: number;
   lessons_completed: number;
   avg_quiz_accuracy: number; // 0-1
-  ready_for_investing: number;
   funnel: EngineFunnel;
   by_partner: EnginePartner[];
   est_revenue_inr: number;
   audience: { stage: Record<string, number>; goal: Record<string, number>; income: Record<string, number> };
   top_lessons: { lesson_id: string; completions: number }[];
-  recent_leads: EngineLead[];
 }
 
 export const DEFAULT_FX_INR_PER_EUR = 101; // assumption, not a rate (ECB reference was ~₹100.95 on 2 Dec 2026)
@@ -99,7 +88,6 @@ export function mergeOverview(live: EngineOverview, cohort: EngineOverview, incl
     ...live,
     learners_active: add(live.learners_active, cohort.learners_active),
     lessons_completed: add(live.lessons_completed, cohort.lessons_completed),
-    ready_for_investing: add(live.ready_for_investing, cohort.ready_for_investing),
     avg_quiz_accuracy: cohort.avg_quiz_accuracy,
     funnel,
     by_partner: partners,
@@ -117,7 +105,6 @@ export function mergeOverview(live: EngineOverview, cohort: EngineOverview, incl
     )
       .map(([lesson_id, completions]) => ({ lesson_id, completions }))
       .sort((a, b) => b.completions - a.completions),
-    recent_leads: [...live.recent_leads, ...cohort.recent_leads].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 20),
   };
 }
 
@@ -127,7 +114,6 @@ export interface DeviceLead {
   partnerId: string;
   status: string;
   consented: boolean;
-  readiness: number;
   createdAt: string;
   events: { to: string }[];
 }
@@ -172,14 +158,10 @@ export function liveFromLeads(leads: DeviceLead[], partnerNames: Record<string, 
     learners_active: 1,
     lessons_completed: 0,
     avg_quiz_accuracy: 0,
-    ready_for_investing: leads.filter((l) => l.readiness >= 80).length,
     funnel,
     by_partner,
     est_revenue_inr: by_partner.reduce((s, p) => s + p.est_revenue_inr, 0),
     audience: { stage: {}, goal: {}, income: {} },
     top_lessons: [],
-    recent_leads: leads
-      .map((l) => ({ ref_code: l.ref, partner_id: l.partnerId, status: l.status, readiness: l.readiness, consented: l.consented, created_at: l.createdAt }))
-      .slice(0, 20),
   };
 }
