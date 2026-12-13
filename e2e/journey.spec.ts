@@ -22,7 +22,7 @@ const sipPathDone = Object.fromEntries(
   ].map((id) => [id, { completed: true, bestScore: 80, attempts: 1 }]),
 );
 
-async function seedOnboardedDevice(page: Page) {
+async function seedOnboardedDevice(page: Page, progress: Record<string, unknown> = sipPathDone) {
   await page.addInitScript(
     ({ key, sipPathDone }: { key: string; sipPathDone: Record<string, unknown> }) => {
     // Seed once per browser context: later navigations must keep the leads already created.
@@ -41,7 +41,7 @@ async function seedOnboardedDevice(page: Page) {
     };
     localStorage.setItem(key, JSON.stringify({ state, version: 0 }));
     },
-    { key: STORE_KEY, sipPathDone },
+    { key: STORE_KEY, sipPathDone: progress },
   );
 }
 
@@ -96,7 +96,7 @@ test.describe('Partner journey', () => {
   test('consent is unticked by default and the handoff opens a partner request', async ({ page }) => {
     await page.goto('/handoff/peepal-first-sip');
 
-    await expect(page.getByText(/No profile details/)).toBeVisible();
+    await expect(page.getByText(/No profile details, quiz answers/)).toBeVisible();
     await expect(page.getByRole('checkbox', { name: /Share my profile/ })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Continue to simulation' }).click();
@@ -178,7 +178,7 @@ test.describe('Partner journey', () => {
     }
 
     await page.goto('/handoff/peepal-first-sip');
-    await expect(page.getByText(/No profile details/)).toBeVisible();
+    await expect(page.getByText(/No profile details, quiz answers/)).toBeVisible();
   });
 });
 
@@ -336,8 +336,10 @@ test.describe('Finanz AI in lessons, profile edits and badges', () => {
   });
 
   test('badges show the first-lesson badge after one lesson is complete', async ({ page }) => {
+    await seedOnboardedDevice(page, { 'sip-what-is-investing': { completed: true, bestScore: 80, attempts: 1 } });
     await page.goto('/profile');
-    await expect(page.getByRole('listitem').filter({ hasText: 'First lesson' })).toContainText('earned');
+    // Match the badge itself: the journey rail also shows a "First lesson" step.
+    await expect(page.getByRole('listitem').filter({ hasText: /^First lesson/ })).toContainText('earned');
   });
 });
 

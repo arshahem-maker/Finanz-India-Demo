@@ -57,6 +57,8 @@ test("the shop refuses a purchase the balance cannot cover", async ({ page }) =>
 test("/engine shows the leads-per-day chart with a table for screen readers", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "Laptop layout only");
   await page.goto("/engine");
+  // The audience section, including the daily chart, is part of the simulated cohort view and is off by default.
+  await page.getByLabel("Show simulated cohort (n=2,000)").check();
   await expect(page.getByText("Leads per day, last 14 days (IST)")).toBeVisible();
   await expect(page.getByRole("table", { name: "Leads and activations per day" })).toHaveCount(1);
   await expect(page.getByRole("columnheader", { name: "Activated" })).toHaveCount(1);
