@@ -66,11 +66,18 @@ for (const path of SCREENS) {
     // Scan only after the app has hydrated. Before that, controls such as a locked offer's button are
     // disabled, and a disabled button is faded, which axe reads as low contrast.
     await page.waitForLoadState('networkidle');
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-    const blocking = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-    expect(
-      blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
-      `${path} has blocking axe violations`,
-    ).toEqual([]);
+    // Slower engines (WebKit) can reach network idle before hydration ends. Poll until the page settles:
+    // a lasting violation still fails after the timeout, a pre-hydration faded state does not.
+    await expect
+      .poll(
+        async () => {
+          const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+          return results.violations
+            .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+            .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+        },
+        { message: `${path} has blocking axe violations`, timeout: 5000, intervals: [250, 500, 1000] },
+      )
+      .toEqual([]);
   });
 }

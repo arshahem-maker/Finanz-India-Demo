@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { LESSONS, PATH_LESSONS } from "../src/content/lessons";
 
 test("a fresh learner completes the five lessons and may decline the offer", async ({ page }) => {
+  // Walks five full lessons in one test, so it needs more than the default budget on slower engines such as WebKit.
+  test.slow();
   await page.goto("/start");
   await page.getByRole("checkbox", { name: /18 or older/i }).check();
   await page.getByRole("button", { name: /let.?s go/i }).click();
