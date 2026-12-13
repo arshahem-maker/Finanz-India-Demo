@@ -18,7 +18,7 @@ Working baseline c5d17ab. The current master prompt and plan are in the Codex ou
 - 12 mostly done. Lesson, practice, onboarding, lead creation and the partner postback each call one atomic server function (migrations 0007, 0009, 0012, 0015). Remaining: concurrency tests for the lead and postback paths.
 - 13 mostly done. Practice, exercise, onboarding attribution and the retention and engine aggregates use atomic functions and suppressed outputs (migrations 0012 to 0016). Remaining: review of the retention definitions with the case brief.
 - 14 done. Erasure seals the queues before the request, clears local data only after the server confirms, and resumes queued work if the request fails. Retention rules are tested in supabase/tests/retention.test.ts and retention-cohorts.test.ts.
-- 15 partial. Refill timer corrected and learning continues at zero hearts. Review other gamification remains.
+- 15 done. Reviewed hearts, kiwis, streak and practice rules. One fix: a stored streak day after today (clock moved back) reset the streak on the device, while the server kept it. The device now keeps it too, with a test (src/lib/gamification.ts). Hearts, kiwis and the freeze rule match the server functions.
 - 16 done. Ask refuses a question that names a provider or promises a return, with no sources (src/lib/ask.ts, with tests).
 - 17 partial. Payday rehearsal added to the existing splitter with ephemeral editable inputs, repair scenario and teach-back. Full tool review, share flow and interaction tests remain.
 - 18 deferred until permitted partner contracts exist.
