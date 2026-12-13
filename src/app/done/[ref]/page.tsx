@@ -1,5 +1,6 @@
 "use client";
 
+import { sharingSentences } from "@/lib/receipt";
 import { use, useEffect, useMemo, useState } from "react";
 import { getPartner } from "@/content/offers";
 import type { LeadStatus } from "@/lib/lead-machine";
@@ -168,7 +169,19 @@ END:VCALENDAR`;
         <Card className="mb-6 bg-white p-5">
           <h2 className="text-forest-900 font-semibold">Your simulation receipt</h2>
           <p className="text-forest-600 mt-2 text-sm">Fictional partner: {getPartner(loadState.lead.partnerId)?.name ?? "Demo partner"}.</p>
-          <p className="text-forest-600 text-sm">Profile details shared: none. No real account or SIP was created, and no partner payment was received.</p>
+          {(() => {
+            const sharing = sharingSentences(loadState.lead.sharing);
+            return (
+              <>
+                <p className="text-forest-600 text-sm">{sharing.permitted}</p>
+                <p className="text-forest-600 text-sm">{sharing.transmitted}</p>
+                {sharing.integrity === "unexpected_field" && (
+                  <p role="alert" className="text-danger text-sm">A detail was sent that you did not allow. Please report this to the demo team.</p>
+                )}
+              </>
+            );
+          })()}
+          <p className="text-forest-600 text-sm">No real account or SIP was created, and no partner payment was received.</p>
           <p className="text-forest-600 mt-2 text-sm">A real commercial arrangement could pay Finanz a fee. This example does not.</p>
           <Link href="/profile/privacy" className="text-forest-700 mt-2 inline-block text-sm underline">Manage privacy</Link>
         </Card>

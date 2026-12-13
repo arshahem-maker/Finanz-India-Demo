@@ -148,7 +148,7 @@ test.describe('Partner journey', () => {
     }
 
     await expect(page.getByText(ref)).toBeVisible();
-    await expect(page.getByText(/Profile details shared: none/)).toBeVisible();
+    await expect(page.getByText(/Profile details sent to the partner: none/)).toBeVisible();
     await expect(page.getByText('Bonus unlocked')).toBeVisible();
 
     const downloadPromise = page.waitForEvent('download');

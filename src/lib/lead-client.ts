@@ -1,3 +1,4 @@
+import type { SharingRecord } from '@/lib/receipt';
 /**
  * Browser-side lead operations. Each one runs on the server in cloud mode and on this device in
  * local demo mode (CLAUDE.md: local demo mode is an approved, visible fallback, never silent).
@@ -21,6 +22,8 @@ export interface LeadView {
   partnerId: string;
   offerId: string;
   events: LeadTimelineEvent[];
+  /** Present for device leads. Cloud responses do not return the consent record, so cloud receipts show none. */
+  sharing?: SharingRecord;
 }
 
 const CONSENT_NOTICE = 'in-2026-12-v1';
@@ -148,6 +151,7 @@ export async function loadLead(ref: string): Promise<LeadView | null> {
       partnerId: lead.partnerId,
       offerId: lead.offerId,
       events: lead.events.map((e) => ({ to: e.to, at: e.at })),
+      sharing: { granted: lead.consent.granted, permittedFields: lead.consent.fields, transmittedFields: [] },
     };
   }
   await ensureAnonymousSession();
