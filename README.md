@@ -70,8 +70,14 @@ See `.env.example`. Values are never committed.
   zod and by the compliance checker. Every statistic cites an ID in the facts register (`src/content/facts.ts`).
 - **Signed partner postbacks.** The partner simulator runs on the server and signs each step with HMAC-SHA256.
   The browser never holds the webhook secret.
-- **Engine aggregates.** `engine_overview(30)` is a SQL function that returns counts only, with a k-anonymity floor
-  of five.
+- **Atomic learning writes.** Lesson completion, practice, onboarding, demo referrals, exercise activity and the
+  daily AI allowance each run as one Postgres function (migrations 0007 to 0015). Each carries an operation id, so a
+  retry returns the stored result instead of writing twice.
+- **Engine aggregates.** `engine_safe_learning()` (migrations 0008, 0014, 0016) returns suppressed counts only, with a
+  floor of five per number and suppression of any overlapping cohort that is too small. The legacy `engine_overview`
+  and `engine_daily` functions are revoked from anonymous and signed-in users (migration 0006). See ADR-040.
+- **Migrations.** Supabase migrations live in `supabase/migrations/` and are tested on PGlite by `npm run db:test`.
+  Applying a migration to the live project is a separate, approved step.
 
 ```mermaid
 flowchart LR
@@ -88,7 +94,7 @@ flowchart LR
   end
   subgraph Supabase[Postgres + RLS]
     Rows[(profiles, user_stats,<br/>lesson_progress, leads, events)]
-    Agg[engine_overview p_days<br/>counts only, k >= 5]
+    Agg[engine_safe_learning<br/>suppressed counts, k >= 5]
   end
   Store -- sync queue --> API
   API -- admin client after session check --> Rows
