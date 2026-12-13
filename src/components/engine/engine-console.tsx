@@ -99,7 +99,7 @@ export function EngineConsole() {
         </div>
       </header>
       {!includeCohort && (
-        <p className="mt-2 flex items-center gap-2 text-xs text-white/70" role="status">
+        <p className="mt-2 flex items-center gap-2 text-xs text-white/70">
           <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-lime-400" />
           Live · updates every 5 s
         </p>
