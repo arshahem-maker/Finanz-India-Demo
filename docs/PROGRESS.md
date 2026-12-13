@@ -310,3 +310,13 @@ Not done, and why:
 - Gates: `npm run check` 252 unit tests (also under CI's local-mode env), `npm run db:test` 24, `npm run content:check` 79, production build, CI e2e green, production smoke test green (cloud lead and signed postback).
 - Pull request #67 merged with a merge commit.
 - Open: the full browser suite on production-style data, and the editorial and repair items still marked partial in docs/IMPLEMENTATION_PROGRESS.md.
+
+## Things to do later
+
+- **Gemini key (blocked).** The Gemini layer for Finanz AI needs a `GEMINI_API_KEY` for this project, which we do not have. Retrieval (ADR-035) is the live path until a key is provided. When one is added: set it in the Vercel environment, enable the Gemini branch in `src/lib/ask.ts`, add a test that the refusal and the retrieval fallback still apply, and log the decision in docs/DECISIONS.md.
+- **Demat ratio (19.3%, F-08).** Still sourced to Business Today. Check against NSE or CDSL primary data before the case is submitted.
+- **NSE under-30 share (38.3%, F-04).** From NSE Market Pulse, not yet checked against the primary report.
+- **Editorial proofread.** Every screen in Indian English, by a person. Banned-phrase checks pass; a full read has not been done.
+- **Partner contract (repair 18).** Real partner handoffs stay out until a permitted partner contract exists. Demo partners stay fictional and labelled.
+- **Repair register items still partial** (see docs/IMPLEMENTATION_PROGRESS.md): 01 (other views use the goal path selector), 02 (full five-lesson unseeded route in e2e), 03 (checklist persistence), 04 (required non-quiz evidence), 05 and 06 (full content and credit-policy review), 07 (truthful acknowledgement on referral), 09 (full engine reporting), 11 and 14 (offline and deletion race tests), 12 and 13 (partner transactions, attribution and retention review), 15 (review other gamification), 17 (full tool review and interaction tests).
+- **Repair register items pending:** 10 (documentation and walkthrough) and 16 (Ask review).
