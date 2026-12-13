@@ -243,3 +243,14 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
   - The synthetic cohort default: the spec says on by default. We keep it off, so that illustrative numbers are never mistaken for observed ones. The toggle stays in the header with its label.
 - Recommendation taken: keep the engine aggregate-only and record these three deviations here. Reopen the leads table only with a privacy review and a new migration.
 - Status: closed for this demo.
+
+## ADR-041 · Reviewed answers replace live generation for the suggestion questions (Gemini workaround)
+
+- Decision: the five suggestion questions in Finanz AI are answered from reviewed text in `src/content/ask-answers.ts`, written from the lessons and the facts register and checked by the compliance tests. Every other question keeps retrieval (ADR-035).
+- Why: the Ask route only ever allowed generation for those five fixed questions. A reviewed answer gives the same result with no key, no cost, no latency and no risk of an unreviewed sentence. It also fixes the retrieval answers for these questions, which glued card headings into sentences and linked unrelated lessons.
+- Alternatives researched, 13 December 2026:
+  - Vercel AI Gateway with the deployment's OIDC token: no API key to store, budgets can cap spend. This team has no Gateway budget or usage yet, and a free allowance could not be confirmed, so it may bill the team. Use it only with a written budget if free-form generation is ever wanted.
+  - Chrome's built-in model (Prompt API): free and on the device, but only in some desktop Chrome builds with enough hardware, and it is a Gemini model.
+  - An in-browser open model (WebLLM or transformers.js): free and keyless, but a download of hundreds of megabytes, slow on phones, and harder to keep within the compliance rules.
+  - Free hosted tiers (Groq, OpenRouter, Hugging Face, Cloudflare Workers AI): each still needs an account token.
+- Result: generation is not needed for the demo. `FINANZ_AI_GENERATION_ENABLED` stays off. If it is turned on later, it never overrides a reviewed answer.
