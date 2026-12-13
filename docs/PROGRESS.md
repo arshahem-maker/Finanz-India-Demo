@@ -301,3 +301,12 @@ Not done, and why:
 - Done: migration 0005 applied to the live project after approval; kiwi shop with saffron and teal themes and gold and leaf frames; the engine's leads-per-day chart; the render-once fix found in CI (#59, ADR-036).
 - Done: promo film, 39 seconds, in `video/` and rendered to `exports/deck/promo.mp4` (ADR-037).
 - Not done, by decision: a keyless generated Finanz AI (Gemini needs a key; ADR-035); the optional extras in the spec's cut lines.
+
+## Learning writes and engine safety (13 Dec 2026)
+
+- Migrations 0006 to 0016 applied to the live project after explicit approval. Advisors: no ERROR findings; the new operation tables are service-role only (INFO).
+- Application writes for lessons, practice, onboarding, demo referrals and exercises go through the atomic server functions, with idempotent operation ids.
+- Engine console reads only suppressed aggregates. The daily series is withheld from the observed view and shown in the simulated cohort view.
+- Gates: `npm run check` 252 unit tests (also under CI's local-mode env), `npm run db:test` 24, `npm run content:check` 79, production build, CI e2e green, production smoke test green (cloud lead and signed postback).
+- Pull request #67 merged with a merge commit.
+- Open: the full browser suite on production-style data, and the editorial and repair items still marked partial in docs/IMPLEMENTATION_PROGRESS.md.
