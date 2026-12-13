@@ -42,7 +42,7 @@ Written for: the team deciding whether to show this demo, run a pilot, or launch
 
 - The Engine forecast and acquisition figures are planning assumptions, not observed data.
 - The NSE active-client count behind the 19.3% demat ratio is still from a secondary report. The total is checked against NSDL and CDSL.
-- No screen-reader or real-device test has been run. Checks used emulation only.
+- No screen-reader or real-device test has been run. An automated axe scan of 11 screens found no serious violations (docs/ACCESSIBILITY_SCAN.md). Checks used emulation only.
 - Gemini generation is not live: it needs a key.
 
 ## Human decisions still open
