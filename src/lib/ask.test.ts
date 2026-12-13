@@ -70,3 +70,24 @@ describe("Finanz AI refusals", () => {
     expect(answerQuestion("What is a SIP?").sources.length).toBeGreaterThan(0);
   });
 });
+
+describe("reviewed answers for the suggestion chips (ADR-041)", () => {
+  it("every suggestion has a reviewed answer that passes compliance, cites real lessons and ends with the disclaimer", async () => {
+    const { complianceViolations } = await import("./compliance");
+    const { LESSONS } = await import("@/content/lessons");
+    const { REVIEWED_ANSWERS } = await import("@/content/ask-answers");
+    for (const chip of SUGGESTIONS) {
+      const reviewed = REVIEWED_ANSWERS[chip];
+      expect(reviewed, chip).toBeDefined();
+      for (const id of reviewed.lessonIds) expect(LESSONS[id], `${chip} -> ${id}`).toBeDefined();
+      const result = answerQuestion(chip);
+      expect(result.mode).toBe("reviewed");
+      expect(result.sources.length).toBeGreaterThan(0);
+      expect(result.answer.endsWith(DISCLAIMER)).toBe(true);
+      expect(complianceViolations(result.answer), chip).toEqual([]);
+    }
+  });
+  it("free-form questions still use retrieval", () => {
+    expect(answerQuestion("What is compounding?").mode).toBe("retrieval");
+  });
+});
