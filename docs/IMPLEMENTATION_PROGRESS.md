@@ -4,7 +4,7 @@ Working baseline c5d17ab. The current master prompt and plan are in the Codex ou
 
 ## Repair register
 
-- 01 partial. Home selects the goal path, supports an independently persisted path switch and derives completion. Other views do not yet all use the selector.
+- 01 done. Home, Learn and the profile all use one current path: the learner's own switch, or the goal's path. Learn lists the current path first and labels it. The profile has a "Current path" switch (src/lib/learning-journey.ts, with tests).
 - 02 partial. An unseeded seven-view preview and a Home completion action work. The full five-lesson unseeded route needs dedicated E2E coverage and richer completion.
 - 03 partial. Removed Home and new lead readiness scores. Quizless scores are null; checklist persistence remains.
 - 04 partial. Server requires each quiz answer, quizless scores are null and atomic operations preserve first/latest scores for new records. Required non-quiz evidence and end-to-end coverage remain.
