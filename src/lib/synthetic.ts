@@ -31,7 +31,6 @@ const STAGE: [string, number][] = [["student", 30], ["first_job", 45], ["experie
 const GOAL: [string, number][] = [["first_sip", 40], ["emergency_fund", 20], ["credit_score", 15], ["payday_gap", 15], ["salary_slip", 10]];
 const INCOME: [string, number][] = [["lt_25k", 35], ["25k_50k", 40], ["50k_1l", 18], ["gt_1l", 7]];
 const LESSON_IDS = ["salary-ctc-vs-inhand", "sip-habit-not-hype", "safety-emergency-fund", "credit-score-basics", "shield-tip-groups"];
-const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
 // Step rates from the spec: qualified 22% of learners, then each step converts the one before it.
 const RATE = { qualified: 0.22, handoff: 0.45, kyc: 0.8, opened: 0.6, activated: 0.55 } as const;
