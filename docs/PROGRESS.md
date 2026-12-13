@@ -337,3 +337,9 @@ Browser, production build on a local port, emulated viewports:
 
 Not checked, and not claimed:
 - Reduced motion, slow-connection loading, 200 percent zoom in a real browser (the 320-pixel reflow check stands in for it), real devices and screen readers. These need a person with the device.
+
+## Remaining items, attempted again (13 December 2026)
+
+- NSE active-client count for August 2026: still not found in a primary source. The NSE site is reachable from the browser now. Its registered client accounts page gives unique client codes by state, a different measure from active clients, so it does not replace the active count. The September 2026 Market Pulse gives active investors in the cash segment (1.256 crore), which is also a different measure. The 19.3% ratio stays on a secondary report.
+- Accessibility: an automated WCAG 2.2 AA scan is now repeatable (scripts/a11y-scan.mjs). It found no serious or critical violations on 11 screens at two widths. A manual screen-reader pass is still needed.
+- Not attempted, and not possible from this environment: the editorial read by a person, the partner contract, the Gemini key, and a real-device test.
