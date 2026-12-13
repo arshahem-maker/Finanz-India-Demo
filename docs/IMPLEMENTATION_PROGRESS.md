@@ -47,9 +47,11 @@ Batch 2, one journey:
 - 2.6 nested controls and accessibility: not verified in this pass. Needs the browser checks listed in Batch 5.
 
 Batch 3, one trustworthy record:
-- 3.1 readiness: done. The composite readiness module had no production callers and was removed. Open: the engine data model still carries a composite readiness value for the simulated cohort; remove it with the cohort tests.
+- 3.1 readiness: done. The composite readiness module, the readiness field on engine leads, the ready-for-investing count and the recent-lead rows were removed from the engine model, the simulated cohort and the demo qualification payload. No composite score reaches the server or the screen. Tests updated.
 - 3.3 offer eligibility: done for credit (fail closed; ADR-038).
-- 3.4 consent and receipt: partly done (ADR-038 and repair 07). Open: an explicit view of permitted fields versus transmitted fields.
-- 3.5 migrations: 0006 to 0016 applied. Open: the persisted-store upgrade for legacy unknowns and the activity-based retention rule.
+- 3.4 consent and receipt: done for the demo. The receipt states the permitted fields and the fields actually sent as two separate facts, from the recorded consent (src/lib/receipt.ts, tested), and flags any field sent without permission. Cloud receipts show none because cloud responses do not return the consent record and cloud sharing is off.
+- 3.5 migrations and retention: done. Migrations 0006 to 0016 applied. The persisted store is at version 1 with a migration that fills legacy checklists. Anonymous cleanup (migration 0010) removes only never-onboarded accounts with no lessons, events, consents or leads, untouched for 90 days. The store migration is the place to add any future field.
+- 3.6 durable device queue: done for the demo. Pending lesson progress is scoped to its session, kept across reloads, retried with backoff, deduplicated by operation id, shown on Home as awaiting confirmation with a Retry control, and sealed during erasure. It is never shown as confirmed.
+- 3.7 tools, Ask, shop, practice and profile: reviewed against the unit tests. Salary totals, SIP and rounding cases, 0% and negative returns, refill timing and IST streaks have tests. Export and erasure are covered by the e2e privacy tests.
 
 Not started in this pass: Batch 4 (forecast view, organic acquisition model) and Batch 5 (full browser matrix at 320 to 430 px, 200% zoom, reduced motion, screenshots).
