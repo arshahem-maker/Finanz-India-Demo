@@ -10,7 +10,6 @@ import {
 } from "@/components/lesson/illustration-cards";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { X } from "lucide-react";
@@ -29,8 +28,9 @@ import { awardForLessonCompletion, HEART_REFILL_MS } from "@/lib/gamification";
 import { haptic } from "@/lib/haptics";
 import { inrWords, formatINR } from "@/lib/money";
 import { sipFutureValue, SIP_RATE_CHIPS } from "@/lib/sip";
-import type { StreakState } from "@/lib/gamification";
 import { useAppStore } from "@/lib/store/app-store";
+import { currentLessonOwner, queueLessonSync } from "@/lib/store/lesson-sync";
+import { ensureAnonymousSession } from "@/lib/supabase/anonymous";
 import { useHydrated } from "@/lib/store/use-hydrated";
 import { cn } from "@/lib/utils";
 
@@ -49,14 +49,25 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
   const loseHeart = useAppStore((s) => s.loseHeart);
   const tickHearts = useAppStore((s) => s.tickHearts);
   const recordLesson = useAppStore((s) => s.recordLesson);
-  const reconcile = useAppStore((s) => s.reconcile);
   const mode = useAppStore((s) => s.mode);
   const progress = useAppStore((s) => s.progress);
 
   const [index, setIndex] = useState(0);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [results, setResults] = useState<{ accuracy: number; kiwis: number } | null>(null);
+  const [polls, setPolls] = useState<Record<string, string>>({});
+  const [results, setResults] = useState<{ accuracy: number | null; kiwis: number } | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [continueWithoutHearts, setContinueWithoutHearts] = useState(false);
+  const [lessonOwner, setLessonOwner] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (mode === "cloud" && process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE !== "true") void currentLessonOwner()
+      .then(async (owner) => owner ?? (await ensureAnonymousSession())?.id ?? null)
+      .then((owner) => { if (active) setLessonOwner(owner); })
+      .catch(() => { /* An unknown owner remains local; it is never attached to another session. */ });
+    return () => { active = false; };
+  }, [mode]);
 
   // Hearts refill by the clock. Re-check every 15 seconds while the lesson is open.
   useEffect(() => {
@@ -99,7 +110,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
       totalQuizzes: quizIds.length,
       isFirstCompletion: useAppStore.getState().progress[lesson.id]?.completed !== true,
     });
-    const accuracy = quizIds.length === 0 ? 100 : Math.round((correctFirst / quizIds.length) * 100);
+    const accuracy = quizIds.length === 0 ? null : Math.round((correctFirst / quizIds.length) * 100);
 
     if (story) {
       router.push("/home");
@@ -108,34 +119,16 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
     recordLesson(lesson.id, accuracy, reward.kiwis);
     setResults({ accuracy, kiwis: reward.kiwis });
 
-    if (mode === "cloud") {
-      try {
-        const res = await fetch("/api/lessons/complete", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ lessonId: lesson.id, attempts }),
-        });
-        if (res.status === 401 && mode === "cloud") {
-          // No cloud session: the device copy keeps the progress, so switch modes now and say so.
-          useAppStore.getState().setMode("local");
-          toast("Offline demo mode: progress is saved on this device.");
-        } else if (res.ok) {
-          const body = (await res.json()) as {
-            stats: { kiwis: number; hearts: number; streak?: StreakState };
-            accuracy: number;
-            awarded: { kiwis: number };
-          };
-          reconcile(body.stats);
-          setResults({ accuracy: body.accuracy, kiwis: body.awarded.kiwis });
-        } else {
-          console.warn("Lesson completion not saved yet", res.status);
-        }
-      } catch (error) {
-        console.warn(
-          "Lesson completion not saved yet",
-          error instanceof Error ? error.message : error,
-        );
-      }
+    if (mode === "cloud" && process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE !== "true") {
+      const state = useAppStore.getState();
+      const checklists = lesson.cards.flatMap((card) => card.type === "checklist" ? [{
+        id: card.id, version: 1 as const,
+        items: card.items.flatMap((item) => {
+          const status = state.checklists[`${lesson.id}:${card.id}:v1`]?.[item.id];
+          return status ? [{ id: item.id, status }] : [];
+        }),
+      }] : []);
+      queueLessonSync({ operationId: crypto.randomUUID(), lessonId: lesson.id, attempts, polls: Object.entries(polls).map(([id, optionId]) => ({ id, optionId })), checklists, userId: lessonOwner });
     }
   }
 
@@ -207,22 +200,26 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
             kiwis={results.kiwis}
             onContinue={() => router.push("/home")}
           />
-        ) : hearts === 0 && card?.type === "quiz" && !answeredQuizIds.has(card.id) ? (
+        ) : hearts === 0 && !continueWithoutHearts && card?.type === "quiz" && !answeredQuizIds.has(card.id) ? (
           <OutOfHearts
             heartsRefillAt={heartsRefillAt}
             practiceAvailable={Object.values(progress).some((p) => p.completed)}
             onPractice={() => router.push(`/practice?from=${lesson.id}`)}
+            onContinue={() => setContinueWithoutHearts(true)}
             onBack={() => router.push("/home")}
           />
         ) : (
           <CardView
             key={index}
             card={card}
+            lessonId={lesson.id}
+            pollChoice={card?.type === "poll" ? polls[card.id] : undefined}
+            onPollAnswer={(optionId) => { if (card?.type === "poll") setPolls((current) => ({ ...current, [card.id]: optionId })); }}
             displayName={displayName}
             answered={card?.type === "quiz" ? answeredQuizIds.has(card.id) : false}
             chosen={
               card?.type === "quiz"
-                ? attempts.find((a) => a.questionId === card.id)?.choiceId
+                ? [...attempts].reverse().find((a) => a.questionId === card.id)?.choiceId
                 : undefined
             }
             onQuizAnswer={(choice) => card?.type === "quiz" && answerQuiz(card.id, choice)}
@@ -273,6 +270,9 @@ function isCorrect(lesson: Lesson, questionId: string, choiceId: string): boolea
 
 function CardView({
   card,
+  lessonId,
+  pollChoice,
+  onPollAnswer,
   displayName,
   answered,
   chosen,
@@ -281,6 +281,9 @@ function CardView({
   isLast,
 }: {
   card: LessonCard | undefined;
+  lessonId: string;
+  pollChoice?: string;
+  onPollAnswer: (optionId: string) => void;
   displayName: string;
   answered: boolean;
   chosen?: string;
@@ -297,7 +300,7 @@ function CardView({
         <Stage
           title={greet(card.title)}
           action={
-            <LimeButton full onClick={onContinue}>
+            <LimeButton full onClick={onContinue} >
               Continue
             </LimeButton>
           }
@@ -375,7 +378,7 @@ function CardView({
                 <li key={o.id}>
                   <button
                     type="button"
-                    disabled={answered}
+                    disabled={Boolean(chosen && isCorrectInCard(card, chosen))}
                     onClick={() => onQuizAnswer(o.id)}
                     className={cn(
                       "rounded-card flex min-h-14 w-full items-start gap-3 border-2 p-4 text-left transition-colors disabled:cursor-default",
@@ -402,7 +405,7 @@ function CardView({
             })}
           </ul>
           {answered && chosen && !isCorrectInCard(card, chosen) ? (
-            <p className="text-forest-700 mt-3 text-sm">The right answer is highlighted above.</p>
+            <p className="text-forest-700 mt-3 text-sm">The right answer is highlighted above. You can try again.</p>
           ) : null}
         </Stage>
       );
@@ -411,7 +414,7 @@ function CardView({
         <Stage
           title={card.title}
           action={
-            <LimeButton full onClick={onContinue}>
+            <LimeButton full onClick={onContinue} disabled={!pollChoice}>
               Continue
             </LimeButton>
           }
@@ -419,12 +422,11 @@ function CardView({
           <p className="text-lg font-semibold">{card.question}</p>
           <ul className="mt-4 space-y-2">
             {card.options.map((o, i) => (
-              <li
-                key={o.id}
-                className="rounded-card border-forest-700/15 flex items-center justify-between border p-3"
-              >
-                <span>{o.label}</span>
-                <span className="text-ink-500 text-sm">{card.demoShares[i]}%</span>
+              <li key={o.id}>
+                <button type="button" aria-pressed={pollChoice === o.id} onClick={() => onPollAnswer(o.id)} className="rounded-card border-forest-700/15 flex w-full items-center justify-between border p-3 text-left">
+                  <span>{o.label}</span>
+                  {pollChoice && <span className="text-ink-500 text-sm">{card.demoShares[i]}%</span>}
+                </button>
               </li>
             ))}
           </ul>
@@ -434,18 +436,7 @@ function CardView({
     case "mythfact":
       return <MythFact card={card} onContinue={onContinue} />;
     case "checklist":
-      return (
-        <Stage
-          title={card.title}
-          action={
-            <LimeButton full onClick={onContinue}>
-              Continue
-            </LimeButton>
-          }
-        >
-          <ChecklistItems items={card.items} />
-        </Stage>
-      );
+      return <ChecklistItems card={card} lessonId={lessonId} onContinue={onContinue} />;
     case "summary":
       return (
         <Stage
@@ -526,24 +517,27 @@ function MythFact({
   );
 }
 
-function ChecklistItems({ items }: { items: { id: string; label: string }[] }) {
-  const [done, setDone] = useState<Record<string, boolean>>({});
+function ChecklistItems({ card, lessonId, onContinue }: { card: Extract<LessonCard, { type: "checklist" }>; lessonId: string; onContinue: () => void }) {
+  const key = `${lessonId}:${card.id}:v1`;
+  const choices = useAppStore((s) => s.checklists[key]);
+  const setItem = useAppStore((s) => s.setChecklistItem);
+  const reviewed = card.items.filter((item) => choices?.[item.id] === "reviewed").length;
+  const considered = card.items.filter((item) => choices?.[item.id]).length;
   return (
-    <ul className="space-y-2">
-      {items.map((item) => (
-        <li key={item.id}>
-          <label className="rounded-card border-forest-700/15 flex min-h-12 items-center gap-3 border p-3">
-            <input
-              type="checkbox"
-              checked={!!done[item.id]}
-              onChange={(e) => setDone((d) => ({ ...d, [item.id]: e.target.checked }))}
-              className="size-5 accent-lime-500"
-            />
-            <span>{item.label}</span>
+    <Stage title={card.title} action={<LimeButton full onClick={onContinue} disabled={considered < card.items.length}>Continue</LimeButton>}>
+      <p className="text-ink-500 mb-3 text-sm">{reviewed} of {card.items.length} reviewed. You may skip any item or mark it not applicable. This is not a suitability check.</p>
+      <ul className="space-y-3">
+        {card.items.map((item) => <li key={item.id}>
+          <label className="block rounded-card border-forest-700/15 border p-3 text-sm font-semibold">
+            {item.label}
+            <select aria-label={item.label} className="mt-2 block w-full rounded-lg border p-2 font-normal" value={choices?.[item.id] ?? ""} onChange={(event) => setItem(key, item.id, event.target.value as "reviewed" | "skipped" | "not_applicable")}>
+              <option value="" disabled>Choose an option</option>
+              <option value="reviewed">Reviewed</option><option value="skipped">Skip for now</option><option value="not_applicable">Not applicable</option>
+            </select>
           </label>
-        </li>
-      ))}
-    </ul>
+        </li>)}
+      </ul>
+    </Stage>
   );
 }
 
@@ -651,11 +645,13 @@ function OutOfHearts({
   heartsRefillAt,
   practiceAvailable,
   onPractice,
+  onContinue,
   onBack,
 }: {
   heartsRefillAt: number | null;
   practiceAvailable: boolean;
   onPractice: () => void;
+  onContinue: () => void;
   onBack: () => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
@@ -673,13 +669,14 @@ function OutOfHearts({
         {remaining > 0
           ? `Hearts come back by themselves. The next one returns in ${mm}:${ss}.`
           : "Hearts come back by themselves. Your next heart is being added now."}{" "}
-        You can read the lesson again while you wait.
+        You can keep learning while they refill.
       </p>
       <p className="text-ink-500 max-w-xs text-sm">
         Or practise three questions from lessons you have finished. Each right answer gives one
         heart back.
       </p>
       {practiceAvailable ? <LimeButton onClick={onPractice}>Practice to refill</LimeButton> : null}
+      <LimeButton variant="secondary" onClick={onContinue}>Continue learning</LimeButton>
       <LimeButton variant="secondary" onClick={onBack}>
         Back to Home
       </LimeButton>
@@ -694,7 +691,7 @@ function Results({
   onContinue,
 }: {
   lesson: Lesson;
-  accuracy: number;
+  accuracy: number | null;
   kiwis: number;
   onContinue: () => void;
 }) {
@@ -706,7 +703,7 @@ function Results({
       <h1 className="font-display relative text-5xl text-lime-500 uppercase">Your results</h1>
       <p className="relative text-white/75">{lesson.title}</p>
       <div className="relative flex flex-wrap justify-center gap-3">
-        {lesson.cards.some((c) => c.type === "quiz") ? (
+        {accuracy !== null ? (
           <StatPill dark icon="🎯" value={`${accuracy}%`} label="correct answers" />
         ) : (
           <StatPill dark icon="✅" value="Done" label="lesson finished" />

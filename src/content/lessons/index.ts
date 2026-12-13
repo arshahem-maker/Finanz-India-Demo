@@ -56,7 +56,7 @@ export const PATH_LESSONS: Record<string, string[]> = {
   ],
 };
 
-/** Number of lessons on the SIP path (five in the spec). Drives the readiness meter. */
+/** Number of lessons on the SIP path (five in the spec). Available to consumers that need the SIP path length. */
 export const MAX_SIP_LESSONS = PATH_LESSONS["sip-path"].length;
 
 /** A path is complete once every lesson listed for it is completed. */

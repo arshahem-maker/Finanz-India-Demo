@@ -2,21 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 import { LimeButton } from "@/components/brand/lime-button";
 import { SectionTag } from "@/components/brand/section-tag";
 import { Wordmark } from "@/components/brand/wordmark";
 import { Rocket } from "@/components/illustrations";
-import { haptic } from "@/lib/haptics";
 import { PATH_PREVIEW, pathFor, PATH_TITLES } from "@/content/personalization";
-import type { Goal, IncomeBand, Stage } from "@/content/personalization";
+import type { Goal, Stage } from "@/content/personalization";
 import { submitOnboarding } from "@/lib/store/sync";
 import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
-import { cn } from "@/lib/utils";
 
-type Screen = "welcome" | "q1" | "q2" | "q3" | "plan";
+type Screen = "welcome" | "questions" | "plan";
 
 const Q1: { value: Stage; emoji: string; title: string; sub: string }[] = [
   {
@@ -68,16 +66,6 @@ const Q2: { value: Goal; emoji: string; title: string; sub: string }[] = [
   },
 ];
 
-const Q3: { value: IncomeBand; title: string }[] = [
-  { value: "lt_25k", title: "Under ₹25k" },
-  { value: "25k_50k", title: "₹25k–50k" },
-  { value: "50k_1l", title: "₹50k–1 lakh" },
-  { value: "gt_1l", title: "₹1 lakh+" },
-  { value: "undisclosed", title: "Prefer not to say" },
-];
-
-const STEP_OF: Partial<Record<Screen, number>> = { q1: 1, q2: 2, q3: 3 };
-
 export function OnboardingFlow() {
   const router = useRouter();
   const hydrated = useHydrated();
@@ -92,26 +80,25 @@ export function OnboardingFlow() {
     if (hydrated && onboardedAt) router.replace("/home");
   }, [hydrated, onboardedAt, router]);
 
+  useEffect(() => {
+    if (!hydrated || onboardedAt || answers.acquisitionSource) return;
+    const source = new URLSearchParams(window.location.search).get("source");
+    if (source === "campus" || source === "community") setAnswer({ acquisitionSource: source });
+  }, [hydrated, onboardedAt, answers.acquisitionSource, setAnswer]);
+
   if (!hydrated) return <FullscreenSkeleton />;
 
-  function pick<T>(key: "stage" | "goal" | "incomeBand", value: T, next: Screen) {
-    haptic();
-    setAnswer({ [key]: value });
-    window.setTimeout(() => setScreen(next), 250); // auto-advance after 250 ms (§8.1)
-  }
-
   if (screen === "welcome") {
-    return <Welcome isAdult={isAdult} onStart={() => setScreen("q1")} />;
+    return <Welcome isAdult={isAdult} onStart={() => setScreen("questions")} />;
   }
 
   if (screen === "plan") {
     return (
       <PlanReveal
         answers={answers}
-        onName={(name) => setAnswer({ name })}
         onContinue={() => {
           submitOnboarding(answers);
-          router.push("/lesson/sip-habit-not-hype");
+          router.push("/home");
         }}
         onLookAround={() => {
           submitOnboarding(answers);
@@ -121,61 +108,25 @@ export function OnboardingFlow() {
     );
   }
 
-  const step = STEP_OF[screen] ?? 1;
-  const back =
-    screen === "q1" ? () => setScreen("welcome") : () => setScreen(screen === "q2" ? "q1" : "q2");
-
   return (
-    <div className="text-forest-700 flex min-h-dvh flex-col bg-white px-6 pt-6 pb-8">
-      <header className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={back}
-          aria-label="Back"
-          className="rounded-pill flex size-11 items-center justify-center"
-        >
-          <ArrowLeft aria-hidden="true" className="size-5" />
-        </button>
-        <div
-          className="flex flex-1 gap-1.5"
-          role="progressbar"
-          aria-valuemin={1}
-          aria-valuemax={3}
-          aria-valuenow={step}
-        >
-          {[1, 2, 3].map((n) => (
-            <span
-              key={n}
-              className={cn("rounded-pill h-1.5 flex-1", n <= step ? "bg-lime-500" : "bg-lime-100")}
-            />
-          ))}
-        </div>
-        <span className="text-xs font-semibold tabular-nums">{step} of 3</span>
-      </header>
-
-      {screen === "q1" ? (
-        <QuestionCards
-          title="WHICH ONE IS YOU?"
-          options={Q1}
-          selected={answers.stage}
-          onPick={(v) => pick("stage", v, "q2")}
-        />
-      ) : null}
-      {screen === "q2" ? (
-        <QuestionCards
-          title="WHAT'S YOUR FIRST MONEY GOAL?"
-          options={Q2}
-          selected={answers.goal}
-          onPick={(v) => pick("goal", v, "q3")}
-        />
-      ) : null}
-      {screen === "q3" ? (
-        <IncomeQuestion
-          selected={answers.incomeBand}
-          onPick={(v) => pick("incomeBand", v, "plan")}
-        />
-      ) : null}
-    </div>
+    <main className="text-forest-700 min-h-dvh bg-white px-6 py-8">
+      <button type="button" className="underline" onClick={() => setScreen("welcome")}>Back</button>
+      <h1 className="font-display mt-6 text-4xl uppercase">Make your plan</h1>
+      <p className="mt-2 text-sm">Choose a goal and tell us where you are in your journey.</p>
+      <label className="mt-6 block font-semibold">What would you like help with?
+        <select value={answers.goal ?? ""} onChange={(e) => setAnswer({ goal: e.target.value as Goal })} className="mt-2 block w-full rounded-lg border p-3">
+          <option value="" disabled>Choose your goal</option>
+          {Q2.map((option) => <option key={option.value} value={option.value}>{option.title}</option>)}
+        </select>
+      </label>
+      <label className="mt-6 block font-semibold">Where are you in your journey?
+        <select value={answers.stage ?? ""} onChange={(e) => setAnswer({ stage: e.target.value as Stage })} className="mt-2 block w-full rounded-lg border p-3">
+          <option value="" disabled>Choose your stage</option>
+          {Q1.map((option) => <option key={option.value} value={option.value}>{option.title}</option>)}
+        </select>
+      </label>
+      <LimeButton full className="mt-8" disabled={!answers.goal || !answers.stage} onClick={() => setScreen("plan")}>See my plan</LimeButton>
+    </main>
   );
 }
 
@@ -227,6 +178,7 @@ function Welcome({ isAdult, onStart }: { isAdult: boolean; onStart: () => void }
         <LimeButton full disabled={!isAdult} onClick={onStart}>
           Let&apos;s go
         </LimeButton>
+        <Link href="/preview" className="block text-center text-sm font-semibold text-lime-300 underline underline-offset-4">Try the two-minute demo</Link>
         <p className="text-center text-xs text-white/60">
           Education only · No investment advice · Free forever
         </p>
@@ -235,93 +187,12 @@ function Welcome({ isAdult, onStart }: { isAdult: boolean; onStart: () => void }
   );
 }
 
-function QuestionCards<T extends string>({
-  title,
-  options,
-  selected,
-  onPick,
-}: {
-  title: string;
-  options: { value: T; emoji: string; title: string; sub: string }[];
-  selected?: T;
-  onPick: (value: T) => void;
-}) {
-  return (
-    <section className="mt-8 flex flex-1 flex-col gap-4">
-      <h1 className="font-display text-4xl leading-[0.95] uppercase">{title}</h1>
-      <ul className="space-y-3">
-        {options.map((o) => (
-          <li key={o.value}>
-            <button
-              type="button"
-              aria-pressed={selected === o.value}
-              onClick={() => onPick(o.value)}
-              className={cn(
-                "rounded-card flex min-h-16 w-full items-center gap-4 border-2 p-4 text-left transition-colors",
-                selected === o.value
-                  ? "border-forest-700 bg-lime-100"
-                  : "border-forest-700/15 bg-white hover:bg-lime-50",
-              )}
-            >
-              <span aria-hidden="true" className="text-2xl">
-                {o.emoji}
-              </span>
-              <span>
-                <span className="block font-semibold">{o.title}</span>
-                <span className="text-ink-500 block text-sm">{o.sub}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function IncomeQuestion({
-  selected,
-  onPick,
-}: {
-  selected?: IncomeBand;
-  onPick: (value: IncomeBand) => void;
-}) {
-  return (
-    <section className="mt-8 flex flex-1 flex-col gap-4">
-      <h1 className="font-display text-4xl leading-[0.95] uppercase">Monthly take-home?</h1>
-      <p className="text-ink-500 text-sm">
-        Only used to personalise your lessons. Partners see only what you tick on the consent screen.
-      </p>
-      <ul className="space-y-3">
-        {Q3.map((o) => (
-          <li key={o.value}>
-            <button
-              type="button"
-              aria-pressed={selected === o.value}
-              onClick={() => onPick(o.value)}
-              className={cn(
-                "rounded-card flex min-h-14 w-full items-center border-2 px-4 text-left font-semibold transition-colors",
-                selected === o.value
-                  ? "border-forest-700 bg-lime-100"
-                  : "border-forest-700/15 bg-white hover:bg-lime-50",
-              )}
-            >
-              {o.title}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 function PlanReveal({
   answers,
-  onName,
   onContinue,
   onLookAround,
 }: {
   answers: { goal?: Goal; name?: string };
-  onName: (name: string) => void;
   onContinue: () => void;
   onLookAround: () => void;
 }) {
@@ -335,18 +206,6 @@ function PlanReveal({
         <h1 className="font-display text-4xl leading-[0.95] uppercase">
           Your plan is ready{answers.name ? `, ${answers.name}` : ""}!
         </h1>
-        <label className="w-full max-w-xs text-left text-sm">
-          <span className="mb-1 block text-white/75">What should we call you?</span>
-          <input
-            type="text"
-            maxLength={40}
-            defaultValue={answers.name ?? ""}
-            onChange={(e) => onName(e.target.value)}
-            placeholder="Optional"
-            className="rounded-pill h-12 w-full border border-white/30 bg-white/10 px-4 text-white placeholder:text-white/50"
-          />
-        </label>
-
         <div className="rounded-card w-full max-w-xs bg-white/10 p-4 text-left">
           <p className="text-xs font-semibold tracking-wider text-lime-300 uppercase">
             {PATH_TITLES[path]}
@@ -367,7 +226,7 @@ function PlanReveal({
 
       <div className="mt-6 space-y-3">
         <LimeButton full onClick={onContinue}>
-          Start lesson 1 · 4 min
+          Go to my learning home
         </LimeButton>
         <button
           type="button"

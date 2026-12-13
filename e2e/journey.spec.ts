@@ -22,7 +22,7 @@ const sipPathDone = Object.fromEntries(
   ].map((id) => [id, { completed: true, bestScore: 80, attempts: 1 }]),
 );
 
-async function seedOnboardedDevice(page: Page) {
+async function seedOnboardedDevice(page: Page, progress: Record<string, unknown> = sipPathDone) {
   await page.addInitScript(
     ({ key, sipPathDone }: { key: string; sipPathDone: Record<string, unknown> }) => {
     // Seed once per browser context: later navigations must keep the leads already created.
@@ -41,14 +41,14 @@ async function seedOnboardedDevice(page: Page) {
     };
     localStorage.setItem(key, JSON.stringify({ state, version: 0 }));
     },
-    { key: STORE_KEY, sipPathDone },
+    { key: STORE_KEY, sipPathDone: progress },
   );
 }
 
 /** Runs the handoff and returns the request ref from the partner page URL. */
 async function createRequest(page: Page): Promise<string> {
   await page.goto('/handoff/peepal-first-sip');
-  await page.getByRole('button', { name: 'Next: Partner account' }).click();
+  await page.getByRole('button', { name: 'Continue to simulation' }).click();
   await page.waitForURL(REF_PATTERN);
   const match = REF_PATTERN.exec(new URL(page.url()).pathname);
   if (!match) throw new Error('Partner page URL did not include a request ref');
@@ -67,7 +67,7 @@ test.describe('Partner journey', () => {
     await expect(page.getByText('Sponsored offer.')).toBeVisible();
     await expect(page.getByText('Your data is never shared without your consent.')).toBeVisible();
 
-    await expect(page.getByRole('button', { name: /Compare offer/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Explore example/ })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Not now' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Not now' }).click();
@@ -86,7 +86,7 @@ test.describe('Partner journey', () => {
     await page.reload();
 
     await expect(page.getByText('Finish this learning path to unlock the offer.')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Compare offer/ })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /Explore example/ })).toBeDisabled();
     await expect(page.getByRole('link', { name: 'Continue your path' })).toHaveAttribute(
       'href',
       '/lesson/sip-what-is-investing',
@@ -96,26 +96,21 @@ test.describe('Partner journey', () => {
   test('consent is unticked by default and the handoff opens a partner request', async ({ page }) => {
     await page.goto('/handoff/peepal-first-sip');
 
-    const share = page.getByRole('checkbox', { name: /Share my profile/ });
-    await expect(share).not.toBeChecked();
-    await expect(page.getByText('Never shared')).toBeVisible();
+    await expect(page.getByText(/No profile details, quiz answers/)).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: /Share my profile/ })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Next: Partner account' }).click();
+    await page.getByRole('button', { name: 'Continue to simulation' }).click();
     await page.waitForURL(REF_PATTERN);
     await expect(page.getByText('Verify your identity')).toBeVisible();
   });
 
-  test('partner KYC rejects a wrong OTP and then completes to the done screen', async ({ page }) => {
+  test('partner simulation uses no real OTP and completes to the done screen', async ({ page }) => {
     await createRequest(page);
 
-    const otp = page.getByLabel('One-time password');
     const next = page.getByRole('button', { name: 'Next', exact: true });
 
-    await otp.fill('000000');
-    await next.click();
-    await expect(page.getByText('Invalid OTP. Try 123456 for demo.')).toBeVisible();
-
-    await otp.fill('123456');
+    await expect(page.getByText(/Never enter a real password or code/)).toBeVisible();
+    await expect(page.getByLabel('One-time password')).toHaveCount(0);
     await next.click();
     await expect(page.getByText('Verify your bank account')).toBeVisible();
 
@@ -133,9 +128,7 @@ test.describe('Partner journey', () => {
   test('done screen shows the real timeline, calendar export and reminders', async ({ page }) => {
     const ref = await createRequest(page);
 
-    const otp = page.getByLabel('One-time password');
     const next = page.getByRole('button', { name: 'Next', exact: true });
-    await otp.fill('123456');
     await next.click();
     await next.click();
     await page.getByLabel('I have read the agreement and I accept points 1 and 2. (Required)').check();
@@ -155,13 +148,13 @@ test.describe('Partner journey', () => {
     }
 
     await expect(page.getByText(ref)).toBeVisible();
-    await expect(page.getByText('Investment reminders')).toBeVisible();
+    await expect(page.getByText(/Profile details shared: none/)).toBeVisible();
     await expect(page.getByText('Bonus unlocked')).toBeVisible();
 
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: /Export to calendar/ }).click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe(`finanz-sip-${ref}.ics`);
+    expect(download.suggestedFilename()).toBe("finanz-demo-review.ics");
   });
 
   test('an unknown request ref says so instead of showing an empty timeline', async ({ page }) => {
@@ -185,7 +178,7 @@ test.describe('Partner journey', () => {
     }
 
     await page.goto('/handoff/peepal-first-sip');
-    await expect(page.getByRole('checkbox', { name: /Share my profile/ })).toBeVisible();
+    await expect(page.getByText(/No profile details, quiz answers/)).toBeVisible();
   });
 });
 
@@ -343,8 +336,10 @@ test.describe('Finanz AI in lessons, profile edits and badges', () => {
   });
 
   test('badges show the first-lesson badge after one lesson is complete', async ({ page }) => {
+    await seedOnboardedDevice(page, { 'sip-what-is-investing': { completed: true, bestScore: 80, attempts: 1 } });
     await page.goto('/profile');
-    await expect(page.getByRole('listitem').filter({ hasText: 'First lesson' })).toContainText('earned');
+    // Match the badge itself: the journey rail also shows a "First lesson" step.
+    await expect(page.getByRole('listitem').filter({ hasText: /^First lesson/ })).toContainText('earned');
   });
 });
 
@@ -372,7 +367,7 @@ test.describe('Phase 8 public pieces', () => {
     test.skip(testInfo.project.name === 'mobile', 'The presenter panel is laptop-only');
     await page.goto('/home');
     await expect(page.getByRole('region', { name: 'Designer notes' })).toBeVisible();
-    await expect(page.getByText(/The journey card shows one next step/)).toBeVisible();
+    await expect(page.getByText(/The next lesson and progress follow the selected learning path/)).toBeVisible();
   });
 });
 
@@ -388,7 +383,7 @@ test.describe('Content Security Policy', () => {
     });
     await seedOnboardedDevice(page);
     await page.goto('/offer/peepal-first-sip');
-    await page.getByRole('button', { name: /Compare offer/ }).waitFor();
+    await page.getByRole('button', { name: /Explore example/ }).waitFor();
     await createRequest(page);
     expect(violations).toEqual([]);
   });

@@ -11,7 +11,7 @@ export interface MonthlyEventInput {
 
 /** RFC 5545 escaping for text fields. */
 export function icsEscape(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  return value.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
 
 export function buildMonthlyIcs({ title, dayOfMonth, description, uid, dtstamp }: MonthlyEventInput): string {
@@ -43,4 +43,23 @@ export function buildMonthlyIcs({ title, dayOfMonth, description, uid, dtstamp }
     "END:VCALENDAR",
     "",
   ].join("\r\n");
+}
+
+/** One optional, neutral reminder. Days 29–31 clamp to the last day of shorter months. */
+export function buildPaydayReviewIcs(dayOfMonth: number, now: Date, uid: string): string {
+  if (!Number.isInteger(dayOfMonth) || dayOfMonth < 1 || dayOfMonth > 31 || !Number.isFinite(now.getTime())) throw new RangeError("Choose a day from 1 to 31");
+  const ist = new Date(now.getTime() + 330 * 60_000);
+  let year = ist.getUTCFullYear(), month = ist.getUTCMonth();
+  const dateFor = () => Math.min(dayOfMonth, new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
+  let start = new Date(Date.UTC(year, month, dateFor(), 3, 30));
+  if (start.getTime() <= now.getTime()) {
+    month += 1;
+    if (month === 12) { month = 0; year += 1; }
+    start = new Date(Date.UTC(year, month, dateFor(), 3, 30));
+  }
+  const format = (date: Date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Finanz India//Prototype//EN", "BEGIN:VEVENT",
+    `UID:${icsEscape(uid)}@finanz-india.local`, `DTSTAMP:${format(now)}`, `DTSTART:${format(start)}`,
+    "DURATION:PT15M", "SUMMARY:Review my monthly plan", "DESCRIPTION:Take a moment to review your plan.",
+    "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
 }

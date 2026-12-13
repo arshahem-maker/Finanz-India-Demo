@@ -22,10 +22,11 @@ describe("hearts", () => {
   });
 
   it("refills one heart per full 30 minutes, carrying the remainder", () => {
-    const state = { hearts: 2, heartsRefillAt: T0 };
+    const state = { hearts: 2, heartsRefillAt: T0 + HEART_REFILL_MS };
     expect(refillHearts(state, T0 + HEART_REFILL_MS - 1)).toEqual(state);
+    expect(refillHearts(state, T0 + HEART_REFILL_MS)).toEqual({ hearts: 3, heartsRefillAt: T0 + HEART_REFILL_MS * 2 });
     const after = refillHearts(state, T0 + HEART_REFILL_MS * 2 + 1000);
-    expect(after).toEqual({ hearts: 4, heartsRefillAt: T0 + HEART_REFILL_MS * 2 });
+    expect(after).toEqual({ hearts: 4, heartsRefillAt: T0 + HEART_REFILL_MS * 3 });
   });
 
   it("caps at five hearts and stops the clock", () => {

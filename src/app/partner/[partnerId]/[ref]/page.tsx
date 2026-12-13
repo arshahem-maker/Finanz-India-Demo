@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -29,10 +29,19 @@ export default function PartnerKYCPage({
   const router = useRouter();
   const [step, setStep] = useState<KYCStep>("digilocker");
   const [loading, setLoading] = useState(false);
-  const [otp, setOtp] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const [ackAttempt, setAckAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    reportPartnerEvent(ref, "handed_off")
+      .then(() => { if (active) { setAcknowledged(true); setError(null); } })
+      .catch(() => { if (active) setError("The simulated partner did not confirm receipt. Try again."); });
+    return () => { active = false; };
+  }, [ref, ackAttempt]);
 
   const partner = getPartner(partnerId);
   const offer = Object.values(OFFERS).find((o) => o.partnerId === partnerId);
@@ -50,14 +59,9 @@ export default function PartnerKYCPage({
 
   const handleOTPSubmit = async () => {
     setError(null);
-    if (otp !== "123456") {
-      setError("Invalid OTP. Try 123456 for demo.");
-      return;
-    }
     setLoading(true);
     try {
       await reportPartnerEvent(ref, "kyc_started");
-      setOtp("");
       setStep("penny_drop");
     } catch (err) {
       console.error("KYC start error:", err);
@@ -115,7 +119,7 @@ export default function PartnerKYCPage({
             {partnerName}
           </h1>
           <p className="text-forest-700 mt-1 text-xs">
-            Demo partner, fictional. You are leaving Finanz.
+            Fictional partner simulation. No account is opened and no money moves.
           </p>
         </div>
 
@@ -158,19 +162,8 @@ export default function PartnerKYCPage({
             <div>
               <h2 className="text-forest-900 mb-4 text-lg font-semibold">Verify your identity</h2>
               <p className="text-forest-600 mb-4 text-sm">
-                We&apos;ve sent a one-time password to your registered DigiLocker account.
+                This is a simulation. No identity check or message is sent. Never enter a real password or code.
               </p>
-              <input
-                type="text"
-                placeholder="Enter OTP"
-                aria-label="One-time password"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.slice(0, 6))}
-                className="border-forest-300 mb-2 w-full rounded-lg border px-3 py-2 text-center text-lg tracking-widest focus:border-lime-600 focus:outline-none"
-                maxLength={6}
-                disabled={loading}
-              />
-              <p className="text-forest-500 text-xs">Demo: use 123456</p>
               {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
             </div>
           )}
@@ -181,10 +174,10 @@ export default function PartnerKYCPage({
                 Verify your bank account
               </h2>
               <p className="text-forest-600 mb-4 text-sm">
-                We&apos;ll deposit ₹1 into your account. Please confirm the amount in your bank app.
+                A real provider may verify a bank account. This simulation sends no deposit.
               </p>
               <div className="bg-forest-50 rounded-lg p-4">
-                <div className="text-forest-700 font-mono text-sm">Waiting for ₹1 deposit...</div>
+                <div className="text-forest-700 font-mono text-sm">Example verification only</div>
               </div>
             </div>
           )}
@@ -193,13 +186,13 @@ export default function PartnerKYCPage({
             <div>
               <h2 className="text-forest-900 mb-4 text-lg font-semibold">Review & sign</h2>
               <p className="text-forest-600 mb-4 text-sm">
-                Please review the account agreement and sign with your registered mobile number.
+                Example agreement only. No signature or mobile number is collected.
               </p>
               <div className="bg-forest-50 rounded-lg p-4">
                 <div className="text-forest-700 mb-3 text-xs font-semibold">ACCOUNT AGREEMENT</div>
                 <div className="text-forest-600 max-h-32 overflow-y-auto text-xs">
                   <p className="mb-2">
-                    1. I authorize {partnerName} to open an investing account in my name.
+                    1. A real application would ask for permission to open an account.
                   </p>
                   <p>2. I have read and accept the terms of service.</p>
                 </div>
@@ -247,14 +240,15 @@ export default function PartnerKYCPage({
           {step === "completed" && (
             <div className="text-center">
               <div className="mb-4 text-5xl">✓</div>
-              <h2 className="text-forest-900 mb-2 text-lg font-semibold">Account active</h2>
-              <p className="text-forest-600 text-sm">Your SIP is now running. Redirecting...</p>
+              <h2 className="text-forest-900 mb-2 text-lg font-semibold">Simulation complete</h2>
+              <p className="text-forest-600 text-sm">This simulated journey is complete. No SIP was created.</p>
             </div>
           )}
         </Card>
 
         {/* CTA buttons */}
         <div className="space-y-3">
+          {!acknowledged && error && <Button onClick={() => { setError(null); setAckAttempt((n) => n + 1); }} variant="outline" className="w-full">Retry confirmation</Button>}
           {step !== "completed" && (
             <Button
               onClick={
@@ -268,7 +262,7 @@ export default function PartnerKYCPage({
               }
               disabled={
                 loading ||
-                (step === "digilocker" && otp.length !== 6) ||
+                !acknowledged ||
                 (step === "esign" && !agreed)
               }
               className="text-forest-900 w-full bg-lime-500 hover:bg-lime-400"

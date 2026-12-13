@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { notFound, useRouter } from "next/navigation";
-import { getOffer, getPartner, offerUnlocked } from "@/content/offers";
+import { getOffer, getPartner, offerEligible } from "@/content/offers";
 import { PATH_LESSONS } from "@/content/lessons";
 import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
@@ -51,8 +51,10 @@ function OfferContent({ offerId }: { offerId: string }) {
   const partner = getPartner(offer.partnerId);
   const hydrated = useHydrated();
   const progress = useAppStore((s) => s.progress);
+  const isAdult = useAppStore((s) => s.isAdult);
+  const stage = useAppStore((s) => s.answers.stage);
   const completedIds = new Set(Object.keys(progress).filter((id) => progress[id]?.completed));
-  const unlocked = hydrated && offerUnlocked(offer, completedIds);
+  const unlocked = hydrated && offerEligible(offer, completedIds, isAdult, stage);
   const nextLesson = (PATH_LESSONS[offer.pathId] ?? []).find((id) => !completedIds.has(id));
 
   const handleProceed = () => {
@@ -80,7 +82,7 @@ function OfferContent({ offerId }: { offerId: string }) {
           <div className="mb-4">
             <h2 className="text-forest-900 mb-2 text-lg font-semibold">{offer.product}</h2>
             <p className="text-forest-600 text-sm">
-              Offered because you chose this goal. Not advice, and not a recommendation of any product.
+              A fictional example for learning. This is not advice or a recommendation.
             </p>
           </div>
 
@@ -98,16 +100,16 @@ function OfferContent({ offerId }: { offerId: string }) {
           <div className="bg-forest-50 rounded-lg p-3">
             <p className="text-forest-600 text-xs">
               <strong>Sponsored offer.</strong>{" "}
-              <span className="font-semibold">Demo partner, fictional.</span> Finanz partners with{" "}
-              {partner?.name ?? "Demo partner"} to help you open an account. When you apply, Finanz
-              earns a referral fee; this doesn&apos;t change your pricing.{" "}
+              <span className="font-semibold">Demo partner, fictional.</span> No partnership or account exists here. In a real arrangement Finanz could earn a fee. Review a real provider&apos;s costs and terms before deciding.{" "}
               <span className="font-semibold">Your data is never shared without your consent.</span>
             </p>
           </div>
         </Card>
 
         {/* Unlock gate: an offer shows only after its path is complete (MASTER_PROMPT §8.4) */}
-        {hydrated && !unlocked && nextLesson && (
+        {hydrated && offer.category === "credit_card" && <p className="mb-4 text-sm text-forest-700">Credit applications are unavailable in this demonstration. You can continue learning about credit.</p>}
+        {hydrated && offer.category !== "credit_card" && (!isAdult || !stage || stage === "student") && <p className="mb-4 text-sm text-forest-700">This fictional referral is available to adult workers. Everyone can continue learning.</p>}
+        {hydrated && offer.category !== "credit_card" && !unlocked && nextLesson && (
           <Card className="mb-4 bg-white p-4 text-center">
             <p className="text-forest-700 text-sm">
               Finish this learning path to unlock the offer.
@@ -129,7 +131,7 @@ function OfferContent({ offerId }: { offerId: string }) {
             className="border-forest-900 text-forest-900 hover:bg-forest-50 w-full border-2 bg-white font-semibold"
             size="lg"
           >
-            {loading ? "Opening..." : unlocked ? "Compare offer" : "Compare offer (locked)"}
+            {loading ? "Opening..." : unlocked ? "Explore example" : "Explore example (locked)"}
           </Button>
 
           <Button

@@ -10,7 +10,7 @@ export async function GET() {
   }
   const db = adminClient();
 
-  const [profile, stats, progress, answers, consents, leads, nudges, events] = await Promise.all([
+  const [profile, stats, progress, answers, consents, leads, nudges, events, checklists, completionOperations, practiceOperations, exerciseOperations, aiUsage, onboardingOperations] = await Promise.all([
     db.from("profiles").select("*").eq("id", userId).maybeSingle(),
     db.from("user_stats").select("*").eq("user_id", userId).maybeSingle(),
     db.from("lesson_progress").select("*").eq("user_id", userId),
@@ -19,9 +19,15 @@ export async function GET() {
     db.from("leads").select("id, ref_code, status, partner_id, offer_id, shared_fields, created_at").eq("user_id", userId),
     db.from("nudges").select("*").eq("user_id", userId),
     db.from("events").select("name, props, created_at").eq("user_id", userId),
+    db.from("lesson_checklist_items").select("lesson_id, checklist_id, content_version, item_id, status, updated_at").eq("user_id", userId),
+    db.from("lesson_completion_operations").select("operation_id, request, created_at").eq("user_id", userId),
+    db.from("practice_operations").select("operation_id, request, created_at").eq("user_id", userId),
+    db.from("exercise_operations").select("operation_id, exercise_id, created_at").eq("user_id", userId),
+    db.from("ai_usage").select("day, count").eq("user_id", userId),
+    db.from("onboarding_operations").select("action_id, request, created_at").eq("user_id", userId),
   ]);
 
-  const failed = [profile, stats, progress, answers, consents, leads, nudges, events].find((r) => r.error);
+  const failed = [profile, stats, progress, answers, consents, leads, nudges, events, checklists, completionOperations, practiceOperations, exerciseOperations, aiUsage, onboardingOperations].find((r) => r.error);
   if (failed?.error) {
     console.error("Export read failed:", failed.error.message);
     return NextResponse.json({ error: { code: "export_failed", message: "Could not build your export" } }, { status: 500 });
@@ -41,6 +47,12 @@ export async function GET() {
     stats: stats.data,
     lesson_progress: progress.data,
     quiz_answers: answers.data,
+    checklist_items: checklists.data,
+    lesson_completion_operations: completionOperations.data,
+    practice_operations: practiceOperations.data,
+    exercise_operations: exerciseOperations.data,
+    ai_usage: aiUsage.data,
+    onboarding_operations: onboardingOperations.data,
     consents: consents.data,
     leads: leads.data,
     lead_events: leadEvents.data,

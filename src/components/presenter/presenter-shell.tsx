@@ -1,5 +1,7 @@
 "use client";
 
+import { cancelOnboardingSync } from "@/lib/store/sync";
+import { cancelLessonSync } from "@/lib/store/lesson-sync";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -28,7 +30,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Loaded on demand: the QR library is only needed by the laptop panel, not by phones.
     void import("qrcode").then(({ default: QRCode }) =>
-      QRCode.toDataURL(window.location.href, {
+      QRCode.toDataURL(new URL("/preview", window.location.origin).toString(), {
         margin: 1,
         width: 180,
         color: { dark: "#17380E", light: "#FFFFFF" },
@@ -64,7 +66,9 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   function resetDemo() {
-    window.localStorage.clear();
+    cancelOnboardingSync();
+    cancelLessonSync();
+    window.localStorage.removeItem("finanz-india-v1");
     useAppStore.getState().resetAll();
     setConfirmReset(false);
     router.push("/start");
@@ -112,6 +116,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
                 India · case prototype
               </p>
               <p className="text-lg leading-6">From first salary to first SIP, in 7 screens.</p>
+              <Link href="/preview" className="inline-block rounded-full bg-lime-500 px-4 py-2 text-sm font-semibold text-forest-900">Start the two-minute preview</Link>
 
               {active >= 0 && (
                 <section aria-label="Designer notes" className="mt-4 rounded-xl bg-white/5 p-3">
@@ -188,7 +193,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
                     alt="QR code to open this prototype on a phone"
                     className="size-24 rounded-lg bg-white p-1"
                   />
-                  <p className="text-sm text-white/70">Scan to open it on your phone.</p>
+                  <p className="text-sm text-white/70">Scan to open the preview on your phone.</p>
                 </div>
               ) : null}
 

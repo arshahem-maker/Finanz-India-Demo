@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { LimeButton } from "@/components/brand/lime-button";
@@ -10,6 +10,7 @@ import { practiceSet, isPracticeCorrect, type PracticeItem } from "@/lib/practic
 import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
 import { cn } from "@/lib/utils";
+import { currentLessonOwner } from "@/lib/store/lesson-sync";
 
 interface Answered {
   item: PracticeItem;
@@ -24,13 +25,21 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
   const progress = useAppStore((s) => s.progress);
   const mode = useAppStore((s) => s.mode);
   const reconcile = useAppStore((s) => s.reconcile);
-  const setMode = useAppStore((s) => s.setMode);
   const addPracticeHearts = useAppStore((s) => s.addPracticeHearts);
 
   const [answered, setAnswered] = useState<Answered[]>([]);
   const [pick, setPick] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const [owner, setOwner] = useState<string | null>(null);
+  const operationId = useRef<string | null>(null);
   const [result, setResult] = useState<{ correct: number; total: number } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (mode === "cloud" && process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE !== "true") void currentLessonOwner().then((id) => { if (active) setOwner(id); });
+    return () => { active = false; };
+  }, [mode]);
 
   if (!hydrated) return <div aria-hidden="true" className="bg-surface-2 min-h-dvh" />;
 
@@ -57,13 +66,17 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
   async function finish(all: Answered[]) {
     const correct = all.filter((a) => a.correct).length;
     const total = all.length;
-    if (mode === "cloud") {
+    if (mode === "cloud" && process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE !== "true") {
       setSaving(true);
+      setSaveError(false);
       try {
+        if (!owner || (await currentLessonOwner()) !== owner) throw new Error("session changed");
         const res = await fetch("/api/hearts/practice", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
+            operationId: operationId.current ??= crypto.randomUUID(),
+            expectedUserId: owner,
             answers: all.map((a) => ({
               lessonId: a.item.lessonId,
               questionId: a.item.quiz.id,
@@ -71,20 +84,18 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
             })),
           }),
         });
-        if (res.status === 401) {
-          setMode("local");
-          toast("Offline demo mode: progress is saved on this device.");
-          addPracticeHearts(correct);
-        } else if (res.ok) {
+        if (res.ok) {
           const body = (await res.json()) as { stats: { kiwis: number; hearts: number } };
           reconcile(body.stats);
         } else {
           toast("Could not save your practice. Try again.");
+          setSaveError(true);
           setSaving(false);
           return;
         }
       } catch {
         toast("Could not save your practice. Try again.");
+        setSaveError(true);
         setSaving(false);
         return;
       }
@@ -133,7 +144,7 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
     );
   }
 
-  if (!current) return null;
+  if (!current) return <Shell><p role="status">{saving ? "Saving your practice…" : "Your practice has not been saved."}</p>{saveError && <LimeButton onClick={() => void finish(answered)}>Retry saving</LimeButton>}<Link className="underline" href="/home">Back to Home</Link></Shell>;
   const chosen = current.quiz.options.find((o) => o.id === pick);
   const isLast = index === items.length - 1;
 

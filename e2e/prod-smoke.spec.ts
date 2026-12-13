@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { LESSONS } from '../src/content/lessons';
+import { randomUUID } from 'node:crypto';
 
 /**
  * Cloud-mode smoke test. It runs only against a live URL (BASE_URL=https://...), never in CI or
@@ -24,7 +26,7 @@ test('partner journey completes in cloud mode with a real signed postback', asyn
   await page.addInitScript((ids: string[]) => {
     if (localStorage.getItem('finanz-india-v1')) return;
     const progress = Object.fromEntries(ids.map((id) => [id, { completed: true, bestScore: 80, attempts: 1 }]));
-    localStorage.setItem('finanz-india-v1', JSON.stringify({ state: { progress }, version: 0 }));
+    localStorage.setItem('finanz-india-v1', JSON.stringify({ state: { progress, isAdult: true, answers: { stage: 'first_job', goal: 'first_sip' } }, version: 0 }));
   }, SIP_PATH);
 
   // Load the app first so the anonymous session is created before the lead calls.
@@ -40,19 +42,27 @@ test('partner journey completes in cloud mode with a real signed postback', asyn
   const profile = await page.request.patch('/api/profile', { data: { name: 'Smoke test' } });
   expect(profile.ok(), 'PATCH /api/profile').toBe(true);
 
+  const exported = await page.request.get("/api/me/export");
+  expect(exported.ok()).toBe(true);
+  const expectedUserId = (await exported.json()).profile.id as string;
+  const synced = await page.request.post('/api/sync', { data: { actions: [{ type: 'onboarding', id: randomUUID(), ownerId: expectedUserId, answers: { stage: 'first_job', goal: 'first_sip', isAdult: true, onboardedAt: new Date().toISOString() } }] } });
+  expect(synced.ok()).toBe(true);
+
   // Complete the SIP path on the server, through the same route the lesson player uses.
   for (const lessonId of SIP_PATH) {
-    const res = await page.request.post('/api/lessons/complete', { data: { lessonId, attempts: [] } });
+    const attempts = LESSONS[lessonId].cards.flatMap((card) => card.type === 'quiz' ? [{ questionId: card.id, choiceId: card.options.find((option) => option.correct)!.id }] : []);
+    const checklists = LESSONS[lessonId].cards.flatMap((card) => card.type === 'checklist' ? [{ id: card.id, version: 1, items: card.items.map((item) => ({ id: item.id, status: 'skipped' })) }] : []);
+    const polls = LESSONS[lessonId].cards.flatMap((card) => card.type === 'poll' ? [{ id: card.id, optionId: card.options[0].id }] : []);
+    const res = await page.request.post('/api/lessons/complete', { data: { lessonId, attempts, polls, checklists, expectedUserId, operationId: randomUUID() } });
     expect(res.ok(), `completing ${lessonId}`).toBe(true);
   }
 
   await page.goto('/handoff/peepal-first-sip');
-  await page.getByRole('button', { name: 'Next: Partner account' }).click();
+  await page.getByRole('button', { name: 'Continue to simulation' }).click();
   await page.waitForURL(/\/partner\/peepal-invest\/FZ-[0-9A-HJKMNP-TV-Z]{8}$/);
   const ref = new URL(page.url()).pathname.split('/').pop() as string;
 
   const next = page.getByRole('button', { name: 'Next', exact: true });
-  await page.getByLabel('One-time password').fill('123456');
   await next.click();
   await expect(page.getByText('Verify your bank account')).toBeVisible();
   await next.click();

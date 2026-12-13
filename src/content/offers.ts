@@ -5,6 +5,7 @@
  */
 
 import { pathComplete } from '@/content/lessons';
+import type { Stage } from '@/content/personalization';
 
 export type OfferCategory = 'investing' | 'credit_card';
 
@@ -83,7 +84,12 @@ export const OFFERS: Readonly<Record<string, Offer>> = {
 
 /** An offer unlocks only when every lesson on its path is completed. Shared by the client and the server. */
 export function offerUnlocked(offer: Offer, completedLessonIds: ReadonlySet<string>): boolean {
-  return pathComplete(offer.pathId, completedLessonIds);
+  return offer.category !== 'credit_card' && pathComplete(offer.pathId, completedLessonIds);
+}
+
+/** This demo's optional referral is available to adult workers with the relevant path complete. */
+export function offerEligible(offer: Offer, completedLessonIds: ReadonlySet<string>, isAdult: boolean, stage?: Stage): boolean {
+  return isAdult && !!stage && stage !== 'student' && offerUnlocked(offer, completedLessonIds);
 }
 
 export function getOffer(offerId: string): Offer | undefined {

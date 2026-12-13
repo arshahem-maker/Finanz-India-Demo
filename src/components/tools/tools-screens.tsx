@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,6 +9,9 @@ import { SIP_RATE_CHIPS, sipFutureValue } from "@/lib/sip";
 import { buildMonthlyIcs } from "@/lib/ics";
 import { formatINR, inrWords } from "@/lib/money";
 import { useAppStore } from "@/lib/store/app-store";
+import { isLocalMode } from "@/lib/lead-client";
+import { currentLessonOwner } from "@/lib/store/lesson-sync";
+import { ensureAnonymousSession } from "@/lib/supabase/anonymous";
 import {
   adjustSplit,
   amountsFor,
@@ -178,6 +181,7 @@ export function SplitterTool() {
   return (
     <div className="space-y-5 px-4 pb-8 pt-4">
       <ToolHeader title="Salary-day splitter" />
+      <PaydayRehearsal track />
       <Card className="space-y-4 bg-white p-5">
         <NumberField id="takehome" label="Take-home pay per month (₹)" value={takeHome} onChange={setTakeHome} />
         <div className="flex flex-wrap gap-2">
@@ -205,6 +209,86 @@ export function SplitterTool() {
         {savedSplit && <p className="text-forest-700 text-sm">Saved on this device.</p>}
       </Card>
     </div>
+  );
+}
+
+/** A private example. Inputs are held only in this component and never placed in a URL. */
+export function PaydayRehearsal({ track = false }: { track?: boolean }) {
+  const [values, setValues] = useState({ income: 35000, essentials: 22000, family: 5000, buffer: 3000, sip: 2000, surprise: 0 });
+  const [paused, setPaused] = useState(false);
+  const [answer, setAnswer] = useState<boolean | null>(null);
+  const [owner, setOwner] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const review = useSyncExternalStore(
+    () => () => undefined,
+    () => track && new URLSearchParams(window.location.search).get("review") === "1",
+    () => false,
+  );
+  const [reviewAnswer, setReviewAnswer] = useState<string | null>(null);
+  const operationId = useRef<string | null>(null);
+  const recordExercise = useAppStore((state) => state.recordExercise);
+  useEffect(() => {
+    let active = true;
+    if (track && !isLocalMode()) void currentLessonOwner().then(async (id) => id ?? (await ensureAnonymousSession())?.id ?? null).then((id) => { if (active) setOwner(id); }).catch(() => undefined);
+    return () => { active = false; };
+  }, [track]);
+  async function saveExercise() {
+    setSaving(true); setSaveError("");
+    try {
+      const id = operationId.current ??= crypto.randomUUID();
+      if (!isLocalMode()) {
+        if (!owner || (await currentLessonOwner()) !== owner) throw new Error("Your session changed. The exercise can still be explored on this device.");
+        const response = await fetch("/api/activity", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ operationId: id, expectedUserId: owner, exerciseId: "payday-rehearsal-v1" }) });
+        if (!response.ok) throw new Error("Could not save your activity. Try again.");
+        if ((await currentLessonOwner()) !== owner) throw new Error("Your session changed. The exercise was recorded in the earlier session.");
+      }
+      recordExercise(id); setSaved(true);
+    } catch (error) { setSaveError(error instanceof Error ? error.message : "Could not save your activity."); }
+    finally { setSaving(false); }
+  }
+  const fields = [
+    ["income", "Take-home pay"], ["essentials", "Essentials"], ["family", "Family commitments"],
+    ["buffer", "Protected set-aside"], ["sip", "Planned contribution"], ["surprise", "Unexpected cost"],
+  ] as const;
+  const remaining = values.income - values.essentials - values.family - values.buffer - (paused ? 0 : values.sip) - values.surprise;
+  return (
+    <Card className="space-y-4 bg-white p-5">
+      <h2 className="text-forest-900 text-lg font-semibold">Try a payday example</h2>
+      {review && <div className="space-y-2 rounded-lg bg-lime-50 p-3">
+        <p className="text-forest-900 font-semibold">Your salary arrives late. What could you review first?</p>
+        <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={() => setReviewAnswer("buffer")}>Essential costs and buffer</Button><Button type="button" variant="outline" onClick={() => setReviewAnswer("increase")}>Increase every payment</Button></div>
+        {reviewAnswer && <p role="status" className="text-sm">{reviewAnswer === "buffer" ? "Reviewing essentials and your buffer can help you understand your options." : "Increasing payments can make a shortfall worse. Review essentials and your buffer first."}</p>}
+      </div>}
+      <p className="text-forest-600 text-sm">Change these fictional amounts to explore a plan. The protected set-aside stays untouched in this example. Your inputs stay on this screen.</p>
+      {fields.map(([id, label]) => (
+        <NumberField key={id} id={`rehearsal-${id}`} label={`${label} (₹)`} value={values[id]}
+          onChange={(value) => setValues((current) => ({ ...current, [id]: Math.min(value, 100000000) }))} />
+      ))}
+      <Button type="button" variant="outline" onClick={() => setValues((v) => ({ ...v, surprise: 5000 }))}>
+        Try a ₹5,000 repair
+      </Button>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={paused} onChange={(event) => setPaused(event.target.checked)} />
+        Pause the example contribution
+      </label>
+      <p className="text-forest-900 font-semibold" aria-live="polite">{remaining < 0 ? `Short by ${formatINR(-remaining)}` : `${formatINR(remaining)} left`}</p>
+      <p className="text-forest-600 text-sm">This is an illustration. The switch does not change a real payment mandate.</p>
+      {paused && <div className="space-y-2">
+        <p className="text-forest-900 font-semibold">Did pausing this instalment sell the units already held?</p>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" onClick={() => setAnswer(true)}>Yes</Button>
+          <Button type="button" variant="outline" onClick={() => setAnswer(false)}>No</Button>
+        </div>
+        {answer !== null && <p role="status" className="text-forest-700 text-sm">{answer ? "Try again. " : "Correct. "}Pausing stops future instalments. Existing units remain invested unless you redeem them. Check your provider’s timing and rules.</p>}
+      </div>}
+      {track && answer === false && values.surprise > 0 && <div className="space-y-2">
+        <Button type="button" onClick={() => void saveExercise()} disabled={saving || saved}>{saved ? "Exercise saved" : saving ? "Saving…" : "Save exercise as complete"}</Button>
+        <p className="text-forest-600 text-xs">Only a completion marker is saved. Your amounts are not sent.</p>
+        {saveError && <p role="alert" className="text-danger text-sm">{saveError}</p>}
+      </div>}
+    </Card>
   );
 }
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { cancelOnboardingSync } from "@/lib/store/sync";
+import { cancelLessonSync } from "@/lib/store/lesson-sync";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -7,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { isLocalMode } from "@/lib/lead-client";
 import { useAppStore } from "@/lib/store/app-store";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { resetAnonymousSession } from "@/lib/supabase/anonymous";
 
 function downloadText(filename: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
@@ -29,7 +31,7 @@ export function PrivacyScreen() {
   const exportData = async () => {
     setMessage(null);
     if (isLocalMode()) {
-      const { answers, progress, kiwis, hearts, leads, onboardedAt } = state;
+      const { answers, progress, kiwis, hearts, leads, onboardedAt, checklists, activities, pendingLessons, pending, activePath, savedSplit, streak, owned, theme, frame } = state;
       downloadText(
         "finanz-my-data.json",
         JSON.stringify(
@@ -41,7 +43,7 @@ export function PrivacyScreen() {
             kiwis,
             hearts,
             progress,
-            leads,
+            leads, checklists, activities, pendingLessons, pending, activePath, savedSplit, streak, owned, theme, frame,
           },
           null,
           2,
@@ -60,6 +62,8 @@ export function PrivacyScreen() {
   const erase = async () => {
     setBusy(true);
     setMessage(null);
+    cancelOnboardingSync();
+    cancelLessonSync();
     try {
       if (!isLocalMode()) {
         const res = await fetch("/api/me/delete", {
@@ -73,7 +77,7 @@ export function PrivacyScreen() {
           );
           return;
         }
-        await createSupabaseBrowserClient().auth.signOut({ scope: "local" });
+        await resetAnonymousSession();
       }
       state.resetAll();
       router.replace("/start");

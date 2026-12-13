@@ -3,12 +3,14 @@ import { z } from "zod";
 
 import { LESSONS } from "@/content/lessons";
 import type { LessonCard } from "@/content/schema";
-import { applyPracticeCorrect, PRACTICE_QUESTIONS, type HeartState } from "@/lib/gamification";
+import { PRACTICE_QUESTIONS } from "@/lib/gamification";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 // Practice answers are checked here against the lesson content. The client only sends what was chosen.
 const bodySchema = z.object({
+  operationId: z.uuid(),
+  expectedUserId: z.uuid(),
   answers: z
     .array(
       z.object({
@@ -36,6 +38,7 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(400, "invalid_body", "Check the practice answers.");
 
+  if (parsed.data.expectedUserId !== auth.user.id) return json(409, "session_changed", "The session changed. Please start practice again.");
   const answers = parsed.data.answers;
   if (new Set(answers.map((a) => a.questionId)).size !== answers.length) {
     return json(400, "invalid_body", "Each question can be practised once per session.");
@@ -49,7 +52,7 @@ export async function POST(request: Request) {
       (c): c is Extract<LessonCard, { type: "quiz" }> =>
         c.type === "quiz" && c.id === answer.questionId,
     );
-    if (!quiz) return json(400, "invalid_attempt", "An answer does not match a lesson question.");
+    if (!quiz || !quiz.options.some((option) => option.id === answer.choiceId)) return json(400, "invalid_attempt", "An answer does not match a lesson question.");
     quizzes.set(answer.questionId, {
       lessonId: answer.lessonId,
       correct: quiz.options.find((o) => o.correct)?.id ?? null,
@@ -58,7 +61,6 @@ export async function POST(request: Request) {
 
   const userId = auth.user.id;
   const admin = createSupabaseAdminClient();
-  const now = Date.now();
 
   // Only lessons the learner has completed may be practised.
   const lessonIds = [...new Set(answers.map((a) => a.lessonId))];
@@ -75,38 +77,12 @@ export async function POST(request: Request) {
 
   const correct = answers.filter((a) => quizzes.get(a.questionId)?.correct === a.choiceId).length;
 
-  const { data: stats } = await admin
-    .from("user_stats")
-    .select("kiwis, hearts, hearts_refill_at")
-    .eq("user_id", userId)
-    .single();
-  if (!stats) return json(503, "db_error", "Could not load your stats. Try again.");
-
-  const heart: HeartState = applyPracticeCorrect(
-    {
-      hearts: stats.hearts,
-      heartsRefillAt: stats.hearts_refill_at ? Date.parse(stats.hearts_refill_at) : null,
-    },
-    correct,
-    now,
-  );
-
-  const { error } = await admin
-    .from("user_stats")
-    .update({
-      hearts: heart.hearts,
-      hearts_refill_at:
-        heart.heartsRefillAt === null ? null : new Date(heart.heartsRefillAt).toISOString(),
-    })
-    .eq("user_id", userId);
-  if (error) {
-    console.error("hearts/practice: stats update failed", error.message);
-    return json(503, "db_error", "Could not save. Try again.");
-  }
-
-  return NextResponse.json({
-    stats: { kiwis: stats.kiwis, hearts: heart.hearts },
-    correct,
-    total: answers.length,
+  const { data, error } = await admin.rpc("complete_practice_atomic", {
+    p_user: userId, p_operation: parsed.data.operationId, p_correct: correct, p_answers: answers,
   });
+  if (error || !data) {
+    console.error("hearts/practice: atomic write failed", error?.message);
+    return json(503, "db_error", "Could not save your practice. Try again.");
+  }
+  return NextResponse.json(data);
 }
