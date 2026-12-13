@@ -42,7 +42,7 @@ export const PATH_PREVIEW: Record<PathId, readonly [string, string, string]> = {
 };
 
 export function pathFor(answers: PersonalAnswers): PathId {
-  return answers.goal ? PATH_FOR_GOAL[answers.goal] : "sip-path";
+  return answers.goal && Object.hasOwn(PATH_FOR_GOAL, answers.goal) ? PATH_FOR_GOAL[answers.goal] : "sip-path";
 }
 
 /** Students never get a card offer, and low or undisclosed income never gets a card CTA. */

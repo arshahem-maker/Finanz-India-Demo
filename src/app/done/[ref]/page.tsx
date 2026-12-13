@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useEffect, useMemo, useState } from "react";
+import { getPartner } from "@/content/offers";
 import type { LeadStatus } from "@/lib/lead-machine";
 import { loadLead, type LeadView } from "@/lib/lead-client";
 import Link from "next/link";
@@ -51,7 +52,6 @@ function StatusPanel({ title, body }: { title: string; body?: string }) {
 
 export default function DonePage({ params }: { params: Promise<{ ref: string }> }) {
   const { ref } = use(params);
-  const [nudgesEnabled, setNudgesEnabled] = useState(true);
   const [exportedCal, setExportedCal] = useState(false);
 
   const [loadState, setLoadState] = useState<LoadState>({ kind: "loading" });
@@ -127,11 +127,11 @@ BEGIN:VEVENT
 DTSTART:${eventStart}Z
 DTEND:${eventEnd}Z
 DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z
-UID:finanz-${ref}@finanz-india.local
+UID:finanz-demo-${crypto.randomUUID()}@finanz-india.local
 CREATED:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z
-DESCRIPTION:First SIP activation for reference ${ref}
+DESCRIPTION:This event records a fictional demonstration.
 LAST-MODIFIED:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z
-SUMMARY:Finanz SIP Activated - First Investment
+SUMMARY:Finanz demo review
 STATUS:CONFIRMED
 END:VEVENT
 END:VCALENDAR`;
@@ -141,7 +141,7 @@ END:VCALENDAR`;
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `finanz-sip-${ref}.ics`;
+    link.download = "finanz-demo-review.ics";
     link.click();
     URL.revokeObjectURL(url);
 
@@ -165,9 +165,16 @@ END:VCALENDAR`;
           </p>
         </div>
 
+        <Card className="mb-6 bg-white p-5">
+          <h2 className="text-forest-900 font-semibold">Your simulation receipt</h2>
+          <p className="text-forest-600 mt-2 text-sm">Fictional partner: {getPartner(loadState.lead.partnerId)?.name ?? "Demo partner"}.</p>
+          <p className="text-forest-600 text-sm">Profile details shared: none. No real account or SIP was created, and no partner payment was received.</p>
+          <p className="text-forest-600 mt-2 text-sm">A real commercial arrangement could pay Finanz a fee. This example does not.</p>
+          <Link href="/profile/privacy" className="text-forest-700 mt-2 inline-block text-sm underline">Manage privacy</Link>
+        </Card>
         {/* Timeline */}
         <Card className="mb-8 bg-white p-6">
-          <h2 className="text-forest-900 mb-6 text-lg font-semibold">Your journey</h2>
+          <h2 className="text-forest-900 mb-6 text-lg font-semibold">Simulated journey</h2>
 
           <div className="space-y-4">
             {timeline.map((step, idx) => (
@@ -217,31 +224,6 @@ END:VCALENDAR`;
           >
             {exportedCal ? "✓ Calendar exported" : "📅 Export to calendar"}
           </Button>
-
-          {/* Nudge toggle */}
-          <Card className="bg-white p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-forest-900 font-semibold">Investment reminders</div>
-                <div className="text-forest-600 text-xs">
-                  {nudgesEnabled ? "Monthly nudges enabled" : "No reminders — manage manually"}
-                </div>
-              </div>
-
-              <button
-                onClick={() => setNudgesEnabled(!nudgesEnabled)}
-                className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${
-                  nudgesEnabled ? "bg-lime-600" : "bg-forest-300"
-                }`}
-              >
-                <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
-                    nudgesEnabled ? "translate-x-6" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </div>
-          </Card>
 
           {/* Bonus lesson, unlocked once the first SIP is active (MASTER_PROMPT §9.2) */}
           {activated && (

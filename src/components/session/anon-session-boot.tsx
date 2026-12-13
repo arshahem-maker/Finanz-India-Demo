@@ -16,7 +16,7 @@ export function AnonSessionBoot() {
   useEffect(() => {
     // Local demo mode has no cloud session to start. Skipping it avoids needless sign-ups, and the
     // store is left untouched, so nothing overwrites the device copy.
-    if (isLocalMode()) return;
+    if (window.location.pathname === "/preview" || isLocalMode()) return;
     ensureAnonymousSession().catch((error: unknown) => {
       console.error("Anonymous sign-in failed; switching to local demo mode", error);
       // Only switch when cloud is still active. A write here saves the whole store, so it must not

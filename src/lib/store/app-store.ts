@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-import type { Goal, IncomeBand, Stage } from "@/content/personalization";
+import type { Goal, IncomeBand, PathId, Stage } from "@/content/personalization";
 import {
   applyPracticeCorrect,
   applyWrongAnswer,
@@ -24,24 +24,39 @@ export interface OnboardingAnswers {
   incomeBand?: IncomeBand;
   name?: string;
   payday?: number;
+  acquisitionSource?: "direct" | "campus" | "community";
 }
 
 /** Queued writes. The server is authoritative for kiwis, hearts and lead status (§5.2.1). */
 export type SyncAction = {
   type: "onboarding";
   id: string;
+  ownerId?: string | null;
+  allowInitialBinding?: boolean;
   answers: OnboardingAnswers & { isAdult: true; onboardedAt: string };
 };
 
+export interface PendingLesson {
+  operationId: string;
+  lessonId: string;
+  userId: string | null;
+  attempts: { questionId: string; choiceId: string }[];
+  polls?: { id: string; optionId: string }[];
+  checklists?: { id: string; version: 1; items: { id: string; status: ChecklistStatus }[] }[];
+}
+
 export interface LessonProgress {
   completed: boolean;
-  bestScore: number; // 0-100
+  bestScore: number | null; // null when there is no assessment
   attempts: number;
 }
+
+export type ChecklistStatus = "reviewed" | "skipped" | "not_applicable";
 
 /** A lead kept on this device in local demo mode. Same state machine as the server (lead-machine.ts). */
 export interface LocalLead {
   ref: string;
+  requestId?: string;
   offerId: string;
   partnerId: string;
   status: LeadStatus;
@@ -59,8 +74,12 @@ export interface AppState {
   hearts: number;
   heartsRefillAt: number | null;
   progress: Record<string, LessonProgress>;
+  activePath: PathId | null;
+  checklists: Record<string, Record<string, ChecklistStatus>>;
+  activities: { operationId: string; kind: "exercise_completed"; at: string }[];
   mode: DataMode;
   pending: SyncAction[];
+  pendingLessons: PendingLesson[];
   leads: Record<string, LocalLead>;
   /** The salary split the learner saved in the splitter tool (whole percentages, sum 100). */
   savedSplit: { needs: number; family: number; invest: number; wants: number } | null;
@@ -73,9 +92,15 @@ export interface AppState {
   setHydrated: (value: boolean) => void;
   setAdult: (value: boolean) => void;
   setAnswer: (patch: OnboardingAnswers) => void;
+  setActivePath: (path: PathId | null) => void;
+  setChecklistItem: (key: string, itemId: string, status: ChecklistStatus) => void;
+  recordExercise: (operationId: string) => void;
   completeOnboarding: (action: SyncAction) => void;
   setPayday: (payday: number | undefined) => void;
   ackSync: (ids: string[]) => void;
+  bindSyncOwner: (id: string, ownerId: string) => void;
+  queueLesson: (lesson: PendingLesson) => void;
+  ackLesson: (operationId: string) => void;
   reconcile: (stats: { kiwis: number; hearts: number; streak?: StreakState }) => void;
   setMode: (mode: DataMode) => void;
   /** A wrong quiz answer: one heart less, refill clock started. */
@@ -89,7 +114,7 @@ export interface AppState {
   /** Apply the refill rule. Call on mount and before showing hearts. */
   tickHearts: (now: number) => void;
   /** Local record of a finished lesson. The server recomputes the same numbers in cloud mode. */
-  recordLesson: (lessonId: string, scorePercent: number, kiwis: number) => void;
+  recordLesson: (lessonId: string, scorePercent: number | null, kiwis: number) => void;
   /** Local mode only: store a new lead (status created, then handed off in one step). */
   addLocalLead: (lead: LocalLead) => void;
   /** Local mode only: move a lead forward if the state machine allows it. Returns the new status. */
@@ -112,8 +137,12 @@ const INITIAL = {
   hearts: 5,
   heartsRefillAt: null as number | null,
   progress: {} as Record<string, LessonProgress>,
+  activePath: null as PathId | null,
+  checklists: {} as Record<string, Record<string, ChecklistStatus>>,
+  activities: [] as { operationId: string; kind: "exercise_completed"; at: string }[],
   mode: "cloud" as DataMode,
   pending: [] as SyncAction[],
+  pendingLessons: [] as PendingLesson[],
   leads: {} as Record<string, LocalLead>,
   savedSplit: null as { needs: number; family: number; invest: number; wants: number } | null,
   streak: { count: 0, best: 0, freezes: 1, lastActiveDay: null } as StreakState,
@@ -131,6 +160,9 @@ export const useAppStore = create<AppState>()(
       setHydrated: (value) => set({ hydrated: value }),
       setAdult: (value) => set({ isAdult: value }),
       setAnswer: (patch) => set((s) => ({ answers: { ...s.answers, ...patch } })),
+      setActivePath: (activePath) => set({ activePath }),
+      setChecklistItem: (key, itemId, status) => set((s) => ({ checklists: { ...s.checklists, [key]: { ...s.checklists[key], [itemId]: status } } })),
+      recordExercise: (operationId) => set((s) => ({ activities: s.activities.some((activity) => activity.operationId === operationId) ? s.activities : [...s.activities, { operationId, kind: "exercise_completed", at: new Date().toISOString() }] })),
       setPayday: (payday) => set((s) => ({ answers: { ...s.answers, payday } })),
 
       // Local first: the UI moves on at once. The server reply later reconciles kiwis and hearts.
@@ -142,6 +174,9 @@ export const useAppStore = create<AppState>()(
         })),
 
       ackSync: (ids) => set((s) => ({ pending: s.pending.filter((a) => !ids.includes(a.id)) })),
+      bindSyncOwner: (id, ownerId) => set((s) => ({ pending: s.pending.map((action) => action.id === id && !action.ownerId && action.allowInitialBinding ? { ...action, ownerId, allowInitialBinding: false } : action) })),
+      queueLesson: (lesson) => set((s) => ({ pendingLessons: [...s.pendingLessons, lesson] })),
+      ackLesson: (operationId) => set((s) => ({ pendingLessons: s.pendingLessons.filter((item) => item.operationId !== operationId) })),
       reconcile: (stats) =>
         set({
           kiwis: stats.kiwis,
@@ -189,7 +224,7 @@ export const useAppStore = create<AppState>()(
 
       recordLesson: (lessonId, scorePercent, kiwis) =>
         set((s) => {
-          const prev = s.progress[lessonId] ?? { completed: false, bestScore: 0, attempts: 0 };
+          const prev = s.progress[lessonId] ?? { completed: false, bestScore: null, attempts: 0 };
           return {
             kiwis: s.kiwis + kiwis,
             streak: touchStreak(s.streak, istDayKey()),
@@ -197,7 +232,7 @@ export const useAppStore = create<AppState>()(
               ...s.progress,
               [lessonId]: {
                 completed: true,
-                bestScore: Math.max(prev.bestScore, scorePercent),
+                bestScore: scorePercent === null ? prev.bestScore : Math.max(prev.bestScore ?? 0, scorePercent),
                 attempts: prev.attempts + 1,
               },
             },
@@ -243,6 +278,9 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: "finanz-india-v1",
+      version: 1,
+      // Old records have no checklist evidence. Never infer answers from lesson completion.
+      migrate: (state) => ({ ...(state as AppState), checklists: {} }),
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({
         answers: s.answers,
@@ -252,8 +290,12 @@ export const useAppStore = create<AppState>()(
         hearts: s.hearts,
         heartsRefillAt: s.heartsRefillAt,
         progress: s.progress,
+        activePath: s.activePath,
+        checklists: s.checklists,
+        activities: s.activities,
         mode: s.mode,
         pending: s.pending,
+        pendingLessons: s.pendingLessons,
         leads: s.leads,
         savedSplit: s.savedSplit,
         streak: s.streak,

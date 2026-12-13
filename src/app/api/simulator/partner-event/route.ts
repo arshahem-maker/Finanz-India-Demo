@@ -21,7 +21,7 @@ import { POST as postPostback } from '@/app/api/partner/postback/route';
 
 const bodySchema = z.object({
   ref: z.string().regex(/^FZ-[A-Z0-9]{8}$/),
-  event: z.enum(['kyc_started', 'account_opened', 'activated']),
+  event: z.enum(['handed_off', 'kyc_started', 'account_opened', 'activated']),
 });
 
 const json = (status: number, code: string | null, message?: string) =>

@@ -10,9 +10,9 @@ test("first visit goes through onboarding to Home, and progress survives a reloa
   await page.getByRole("checkbox", { name: /18 or older/i }).check();
   await page.getByRole("button", { name: /let.?s go/i }).click();
 
-  await page.getByRole("button", { name: /First job/ }).click();
-  await page.getByRole("button", { name: /Start my first SIP/ }).click();
-  await page.getByRole("button", { name: "₹25k–50k" }).click();
+  await page.getByLabel("What would you like help with?").selectOption("first_sip");
+  await page.getByLabel("Where are you in your journey?").selectOption("first_job");
+  await page.getByRole("button", { name: "See my plan" }).click();
 
   await expect(page.getByRole("heading", { name: /Your plan is ready/i })).toBeVisible();
   await page.getByRole("button", { name: /Look around first/i }).click();

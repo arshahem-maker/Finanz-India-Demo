@@ -23,8 +23,8 @@ export function refillHearts(state: HeartState, now: number): HeartState {
     };
   }
   const elapsed = now - state.heartsRefillAt;
-  if (elapsed < HEART_REFILL_MS) return state;
-  const ticks = Math.floor(elapsed / HEART_REFILL_MS);
+  if (elapsed < 0) return state;
+  const ticks = 1 + Math.floor(elapsed / HEART_REFILL_MS);
   const hearts = Math.min(MAX_HEARTS, state.hearts + ticks);
   if (hearts >= MAX_HEARTS) return { hearts, heartsRefillAt: null };
   return { hearts, heartsRefillAt: state.heartsRefillAt + ticks * HEART_REFILL_MS };

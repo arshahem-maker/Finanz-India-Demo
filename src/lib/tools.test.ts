@@ -85,7 +85,7 @@ describe("calendar file for the SIP day", () => {
   });
 
   it("escapes commas, semicolons and newlines", () => {
-    expect(icsEscape("a,b;c\nd")).toBe("a\\,b\;c\\nd");
+    expect(icsEscape("a,b;c\nd")).toBe("a\\,b\\;c\\nd");
   });
 });
 

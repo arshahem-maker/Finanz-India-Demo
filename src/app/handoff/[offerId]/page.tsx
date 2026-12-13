@@ -3,6 +3,7 @@
 import { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createHandoff } from '@/lib/lead-client';
+import { getOffer, getPartner } from '@/content/offers';
 import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -43,15 +44,19 @@ function HandoffLoadingStub() {
 function HandoffContent({ offerId }: { offerId: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  // Optional consent is never pre-ticked (MASTER_PROMPT Part 2 rule 6).
-  const [shareData, setShareData] = useState(false);
+  const offer = getOffer(offerId);
+  const partner = offer ? getPartner(offer.partnerId) : undefined;
   const [error, setError] = useState<string | null>(null);
 
   const handleProceed = async () => {
     setLoading(true);
     setError(null);
     try {
-      const { redirectUrl } = await createHandoff(offerId, shareData);
+      const key = `finanz-demo-request:${offerId}`;
+      const requestId = sessionStorage.getItem(key) ?? crypto.randomUUID();
+      sessionStorage.setItem(key, requestId);
+      const { redirectUrl } = await createHandoff(offerId, false, requestId);
+      sessionStorage.removeItem(key);
       router.push(redirectUrl);
     } catch (err) {
       // Visible error, never silent. The user stays here and can try again.
@@ -73,51 +78,18 @@ function HandoffContent({ offerId }: { offerId: string }) {
           <div className="mb-2 text-sm text-forest-700">Last step</div>
           <h1 className="text-2xl font-bold text-forest-900">Your data</h1>
           <p className="mt-2 text-sm text-forest-600">
-            Choose what we can share with the partner.
+            Review what happens before continuing.
           </p>
         </div>
 
-        {/* Consent options */}
-        <div className="mb-6 space-y-4">
-          {/* Share data */}
-          <Card className="bg-white p-4">
-            <label className="flex cursor-pointer items-start gap-3">
-              <input
-                type="checkbox"
-                checked={shareData}
-                onChange={(e) => setShareData(e.target.checked)}
-                className="mt-1 h-4 w-4 cursor-pointer accent-lime-600"
-              />
-              <div className="flex-1">
-                <div className="font-semibold text-forest-900">
-                  Share my profile
-                </div>
-                <div className="mt-1 text-sm text-forest-600">
-                  Name, mobile, income band
-                </div>
-                <div className="mt-2 text-xs text-forest-600">
-                  {shareData ? "Ticked: these details go to the partner." : "Unticked: nothing is shared. You can continue."}
-                </div>
-              </div>
-            </label>
-          </Card>
-
-          {/* Never shared */}
-          <Card className="border-green-200 bg-green-50 p-4">
-            <div className="flex items-start gap-2">
-              <span className="text-green-600">🔒</span>
-              <div className="flex-1">
-                <div className="font-semibold text-green-900">
-                  Never shared
-                </div>
-                <div className="mt-1 text-sm text-green-700">
-                  Your quiz answers, learning history, heart/kiwi counts, and app
-                  behaviour. Only your profile data, if you consent.
-                </div>
-              </div>
-            </div>
-          </Card>
-        </div>
+        <Card className="mb-6 bg-white p-4">
+          <h2 className="font-semibold text-forest-900">Fictional partner simulation</h2>
+          <p className="mt-2 text-sm text-forest-700">
+            {partner?.name ?? 'This partner'} is fictional. Continuing creates a demo reference for the simulated journey.
+            No profile details, quiz answers or contact information are sent to a partner.
+          </p>
+          <p className="mt-2 text-sm text-forest-700">In a real arrangement Finanz could receive a fee. There is no real transaction or payment here.</p>
+        </Card>
 
         {/* Error message */}
         {error && (
@@ -129,8 +101,7 @@ function HandoffContent({ offerId }: { offerId: string }) {
         {/* Disclosure */}
         <Card className="mb-6 bg-forest-50 p-4">
           <p className="text-xs text-forest-700">
-            You&apos;re about to leave Finanz and open an account with our partner.
-            When you&apos;re done, we&apos;ll show you what happened, step by step.
+            You&apos;ll stay in this demo. No real account will be opened.
           </p>
         </Card>
 
@@ -142,7 +113,7 @@ function HandoffContent({ offerId }: { offerId: string }) {
             className="w-full bg-lime-500 text-forest-900 hover:bg-lime-400"
             size="lg"
           >
-            {loading ? 'Opening partner...' : 'Next: Partner account'}
+            {loading ? 'Opening partner...' : 'Continue to simulation'}
           </Button>
 
           <Button

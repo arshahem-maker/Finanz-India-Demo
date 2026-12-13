@@ -9,8 +9,10 @@ const INCOME = ["lt_25k", "25k_50k", "50k_1l", "gt_1l", "undisclosed"] as const;
 export const onboardingActionSchema = z.object({
   type: z.literal("onboarding"),
   id: z.string().min(1).max(64),
+  ownerId: z.uuid(),
   answers: z.object({
     stage: z.enum(STAGES).optional(),
+    acquisitionSource: z.enum(["direct", "campus", "community"]).optional(),
     goal: z.enum(GOALS).optional(),
     incomeBand: z.enum(INCOME).optional(),
     name: z.string().trim().min(1).max(40).optional(),

@@ -2,43 +2,17 @@
  * Browser-side lead operations. Each one runs on the server in cloud mode and on this device in
  * local demo mode (CLAUDE.md: local demo mode is an approved, visible fallback, never silent).
  */
-import { getOffer, offerUnlocked } from '@/content/offers';
-import { PATH_LESSONS } from '@/content/lessons';
-import { readinessScore } from '@/lib/readiness';
+import { getOffer, offerEligible } from '@/content/offers';
 import type { LeadStatus } from '@/lib/lead-machine';
 import { generateRefCode } from '@/lib/ref-code';
 import { useAppStore } from '@/lib/store/app-store';
 import { ensureAnonymousSession } from '@/lib/supabase/anonymous';
 
-export type PartnerEvent = 'kyc_started' | 'account_opened' | 'activated';
+export type PartnerEvent = 'handed_off' | 'kyc_started' | 'account_opened' | 'activated';
 
 export interface LeadTimelineEvent {
   to: LeadStatus;
   at: string;
-}
-
-/** The qualification snapshot sent with a lead (MASTER_PROMPT §11.1), computed from real progress. */
-export function qualificationFrom(progress: Record<string, { completed: boolean; bestScore: number }>) {
-  const sipIds = PATH_LESSONS['sip-path'] ?? [];
-  const completedIds = new Set(Object.keys(progress).filter((id) => progress[id]?.completed));
-  const sipDone = sipIds.filter((id) => completedIds.has(id));
-  const scores = sipDone.map((id) => progress[id].bestScore);
-  const quizAccuracy = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length / 100 : 0;
-  const readiness = readinessScore({
-    sipLessonsDone: sipDone.length,
-    sipLessonsTotal: sipIds.length,
-    checklistConfirmed: 0,
-    // The checklist is not tracked yet, so it is excluded from the score rather than assumed done.
-    checklistTotal: 0,
-    quizAccuracy,
-  });
-  return {
-    lessons_done: completedIds.size,
-    path_score: sipIds.length ? Math.round((sipDone.length / sipIds.length) * 100) : 0,
-    readiness,
-    intent: 'first_sip',
-    completedIds,
-  };
 }
 
 export interface LeadView {
@@ -72,29 +46,37 @@ async function readError(res: Response): Promise<string> {
 export async function createHandoff(
   offerId: string,
   shareProfile: boolean,
+  requestId: string,
 ): Promise<{ ref: string; redirectUrl: string }> {
   const offer = getOffer(offerId);
   if (!offer) throw new Error('This offer is no longer available.');
 
-  const fields = shareProfile ? ['name', 'mobile'] : [];
+  // The simulator does not send profile data. Do not record permission for data it cannot share.
+  if (shareProfile) throw new Error('Profile sharing is unavailable in this demonstration.');
+  const fields: string[] = [];
   const progress = useAppStore.getState().progress;
-  const { completedIds, ...qualification } = qualificationFrom(progress);
-  if (!offerUnlocked(offer, completedIds)) {
-    throw new Error('Finish the lessons on this path to unlock this offer.');
+  const completedIds = new Set(Object.keys(progress).filter((id) => progress[id]?.completed));
+  if (!offerEligible(offer, completedIds, useAppStore.getState().isAdult, useAppStore.getState().answers.stage)) {
+    throw new Error('This example requires an adult worker profile and a completed learning path.');
   }
 
   if (isLocalMode()) {
+    const existing = Object.values(useAppStore.getState().leads).find((lead) => lead.requestId === requestId);
+    if (existing) {
+      if (existing.offerId !== offerId) throw new Error('This request belongs to another offer.');
+      return { ref: existing.ref, redirectUrl: `/partner/${existing.partnerId}/${existing.ref}` };
+    }
     const ref = generateRefCode();
     const now = new Date().toISOString();
     useAppStore.getState().addLocalLead({
       ref,
+      requestId,
       offerId,
       partnerId: offer.partnerId,
-      status: 'handed_off',
+      status: 'created',
       consent: { granted: shareProfile, fields, noticeVersion: CONSENT_NOTICE },
       events: [
         { from: null, to: 'created', at: now, source: 'app' },
-        { from: 'created', to: 'handed_off', at: now, source: 'app' },
       ],
       createdAt: now,
     });
@@ -108,6 +90,7 @@ export async function createHandoff(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       purpose: 'partner_share',
+      partnerId: offer.partnerId,
       granted: shareProfile,
       fields,
       noticeVersion: CONSENT_NOTICE,
@@ -122,7 +105,7 @@ export async function createHandoff(
     body: JSON.stringify({
       offerId,
       consentId,
-      qualification,
+      requestId,
     }),
   });
   if (leadRes.status === 403) {
@@ -136,19 +119,22 @@ export async function createHandoff(
 }
 
 /** The simulated partner reports a step. In cloud mode the server signs it. */
+const EVENT_ORDER: Record<string, number> = { created: 0, handed_off: 1, kyc_started: 2, account_opened: 3, activated: 4 };
 export async function reportPartnerEvent(ref: string, event: PartnerEvent): Promise<void> {
+  let status: string;
   if (isLocalMode()) {
-    const status = useAppStore.getState().advanceLocalLead(ref, event, new Date().toISOString());
-    if (status === null) throw new Error('This request is not on this device any more.');
-    return;
+    const result = useAppStore.getState().advanceLocalLead(ref, event, new Date().toISOString());
+    if (result === null) throw new Error('This request is not on this device any more.');
+    status = result;
+  } else {
+    await ensureAnonymousSession();
+    const res = await fetch('/api/simulator/partner-event', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref, event }),
+    });
+    if (!res.ok) throw new Error(`Partner update failed (${await readError(res)}).`);
+    status = ((await res.json()) as { status: string }).status;
   }
-  await ensureAnonymousSession();
-  const res = await fetch('/api/simulator/partner-event', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ref, event }),
-  });
-  if (!res.ok) throw new Error(`Partner update failed (${await readError(res)}).`);
+  if ((EVENT_ORDER[status] ?? -1) < EVENT_ORDER[event]) throw new Error('The previous simulation step has not been confirmed.');
 }
 
 /** Null when the ref is unknown here, so the caller can say so. Errors are thrown, never swallowed. */

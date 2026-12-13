@@ -6,7 +6,7 @@ import { supabaseConfigured } from "@/lib/supabase/config";
 
 /**
  * Daily Vercel Cron. It keeps the free Supabase project active with a real query, then removes
- * anonymous users idle for 30+ days. Vercel sends `Authorization: Bearer $CRON_SECRET`.
+ * abandoned anonymous sign-ups after 90 days when no onboarding or recorded activity exists. Vercel sends `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(request: Request) {
   await connection(); // render per request, never from a static cache

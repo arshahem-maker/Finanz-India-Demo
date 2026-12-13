@@ -10,7 +10,7 @@ export const sipFirstChecklist: Lesson = {
     {
       type: "concept",
       title: "WHAT YOU NEED TO START",
-      body: "To open an investing account in India you usually need a PAN, a mobile number linked to your Aadhaar, a bank account, and a nominee. A UPI AutoPay mandate then handles the monthly amount.",
+      body: "A provider will explain its current identity verification and payment requirements. You may need a PAN and a bank account. Nomination choices and payment methods depend on the applicable rules and provider.",
       glossary: "KYC",
       sourceId: "F-10",
     },
@@ -24,20 +24,20 @@ export const sipFirstChecklist: Lesson = {
     {
       type: "checklist",
       id: "first-sip-checklist",
-      title: "TICK WHAT YOU HAVE",
+      title: "REVIEW BEFORE YOU APPLY",
       items: [
         { id: "pan", label: "PAN card" },
-        { id: "aadhaar-mobile", label: "Mobile number linked to Aadhaar" },
+        { id: "aadhaar-mobile", label: "Check the provider's identity verification options" },
         { id: "bank", label: "Bank account in your name" },
-        { id: "nominee", label: "Nominee decided" },
-        { id: "upi-autopay", label: "UPI AutoPay set up for the monthly amount" },
+        { id: "nominee", label: "Understand nomination and available choices" },
+        { id: "upi-autopay", label: "Review the available payment methods" },
       ],
     },
     {
       type: "summary",
       title: "YOU'RE READY TO LOOK",
       takeaways: [
-        "Gather the five items before you open an account.",
+        "Check the provider's current requirements before applying.",
         "Start small. A small monthly amount is a real start.",
         "Education stays free. The partner does the investing.",
       ],

@@ -5,19 +5,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getStory } from "@/content/stories";
 
-import { LimeButton } from "@/components/brand/lime-button";
 import { SectionTag } from "@/components/brand/section-tag";
 import { Glass } from "@/components/brand/glass";
 import { Spotlight } from "@/components/illustrations";
-import { LESSONS, PATH_LESSONS } from "@/content/lessons";
-import { PATH_TITLES, pathFor } from "@/content/personalization";
+import { learningJourney } from "@/lib/learning-journey";
+import { PATH_TITLES, type PathId } from "@/content/personalization";
 import { daysUntilPayday, greetingForIst } from "@/lib/ist";
-import { readinessScore } from "@/lib/readiness";
-import { MAX_SIP_LESSONS as SIP_TOTAL } from "@/content/lessons";
+import { buildPaydayReviewIcs } from "@/lib/ics";
 import { flushSync } from "@/lib/store/sync";
+import { flushLessonSync } from "@/lib/store/lesson-sync";
 import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
-import { cn } from "@/lib/utils";
 
 /** Story bubbles on Home. Content lives in src/content/stories.ts; only the emoji is set here. */
 const STORY_BUBBLES = [
@@ -35,6 +33,10 @@ export function HomeScreen() {
   const kiwis = useAppStore((s) => s.kiwis);
   const hearts = useAppStore((s) => s.hearts);
   const progress = useAppStore((s) => s.progress);
+  const pendingLessons = useAppStore((s) => s.pendingLessons);
+  const pendingOnboarding = useAppStore((s) => s.pending);
+  const activePath = useAppStore((s) => s.activePath);
+  const setActivePath = useAppStore((s) => s.setActivePath);
 
   // Returning users only. First-time visitors start at onboarding.
   useEffect(() => {
@@ -43,7 +45,7 @@ export function HomeScreen() {
 
   // Retry any writes that were deferred while offline.
   useEffect(() => {
-    if (hydrated) void flushSync();
+    if (hydrated) { void flushSync(); void flushLessonSync(); }
   }, [hydrated]);
 
   if (!hydrated || !onboardedAt) {
@@ -60,27 +62,7 @@ export function HomeScreen() {
   }
 
   const name = answers.name ?? "friend";
-  const path = pathFor(answers);
-
-  // SIP path progress. The spec's path has five lessons, so the meter stays low until Phase 6 adds the rest.
-  const sipIds = PATH_LESSONS["sip-path"];
-  const completedSip = sipIds.filter((id) => progress[id]?.completed);
-  const sipDone = completedSip.length;
-  const nextSipLessonId =
-    sipIds.find((id) => !progress[id]?.completed && LESSONS[id]) ?? "sip-habit-not-hype";
-  const quizAccuracy =
-    completedSip.length === 0
-      ? 0
-      : completedSip.reduce((sum, id) => sum + (progress[id]?.bestScore ?? 0), 0) /
-        completedSip.length /
-        100;
-  const readiness = readinessScore({
-    sipLessonsDone: sipDone,
-    sipLessonsTotal: SIP_TOTAL,
-    checklistConfirmed: 0,
-    checklistTotal: 4,
-    quizAccuracy,
-  });
+  const journey = learningJourney(answers, progress, activePath);
 
   return (
     <div className="space-y-6 px-4 pt-2 pb-6">
@@ -92,6 +74,16 @@ export function HomeScreen() {
           Hearts {hearts}, kiwis {kiwis}
         </p>
       </header>
+
+      {pendingOnboarding.length > 0 && process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE !== "true" && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Your onboarding is saved on this device and awaiting confirmation. <button className="underline" onClick={() => void flushSync()}>Retry</button></p>}
+      {pendingLessons.length > 0 && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{pendingLessons.length} lesson(s) saved on this device and awaiting confirmation. An earlier session may be needed. <button className="underline" onClick={() => void flushLessonSync()}>Retry</button></p>}
+      <JourneyCard {...journey} />
+      <label className="text-forest-700 block text-sm font-semibold">
+        Change learning path
+        <select value={journey.path} onChange={(e) => setActivePath(e.target.value as PathId)} className="mt-1 block w-full rounded-lg border border-forest-700/20 bg-white p-3">
+          {Object.entries(PATH_TITLES).map(([id, title]) => <option key={id} value={id}>{title}</option>)}
+        </select>
+      </label>
 
       <section aria-label="Stories" className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-1">
         {STORY_BUBBLES.map((bubble) => {
@@ -112,45 +104,27 @@ export function HomeScreen() {
         })}
       </section>
 
-      <JourneyCard
-        pathTitle={PATH_TITLES[path]}
-        done={sipDone}
-        total={SIP_TOTAL}
-        nextLessonId={nextSipLessonId}
-      />
-
       <div className="space-y-4">
         <PaydayCard payday={answers.payday} />
-        <ReadinessCard score={readiness} pathDone={sipDone === sipIds.length} />
         <MythCard />
       </div>
     </div>
   );
 }
 
-function JourneyCard({
-  pathTitle,
-  done,
-  total,
-  nextLessonId,
-}: {
-  pathTitle: string;
-  done: number;
-  total: number;
-  nextLessonId: string;
-}) {
+function JourneyCard({ title, done, total, nextHref, complete, path }: ReturnType<typeof learningJourney>) {
   return (
     <Glass className="bg-forest-700 relative overflow-hidden p-6">
       <Spotlight size={96} className="absolute -top-2 -right-2 opacity-90" />
       <p className="text-xs font-semibold tracking-widest text-lime-300 uppercase">
         Your personal journey
       </p>
-      <h2 className="font-display mt-2 max-w-52 text-3xl leading-[0.95] uppercase">{pathTitle}</h2>
+      <h2 className="font-display mt-2 max-w-52 text-3xl leading-[0.95] uppercase">{title}</h2>
       <p className="mt-2 text-sm text-white/75">
         {done} of {total} lessons
       </p>
-      <Link href={`/lesson/${nextLessonId}`} className="mt-5 inline-flex">
-        <LimeButton>Continue · 4 min</LimeButton>
+      <Link href={nextHref} className="rounded-pill bg-lime-500 text-forest-700 font-display mt-5 inline-flex min-h-12 items-center px-6 uppercase">
+        {complete ? (path === "sip-path" ? "Explore a fictional offer" : "Explore more lessons") : "Continue learning"}
       </Link>
     </Glass>
   );
@@ -194,44 +168,26 @@ function PaydayCard({ payday }: { payday?: number }) {
   }
 
   const days = daysUntilPayday(payday);
+  function downloadReminder() {
+    if (!payday) return;
+    const file = buildPaydayReviewIcs(payday, new Date(), crypto.randomUUID());
+    const url = URL.createObjectURL(new Blob([file], { type: "text/calendar" }));
+    const anchor = document.createElement("a");
+    anchor.href = url; anchor.download = "finanz-review.ics"; anchor.click();
+    URL.revokeObjectURL(url);
+  }
   return (
     <SmartCard
       title={days === 0 ? "Payday is today" : `Payday in ${days} day${days === 1 ? "" : "s"}`}
     >
       <p className="text-ink-500 text-sm">Plan it in 60 seconds.</p>
       <Link
-        href="/tools"
+        href="/tools/splitter?review=1"
         className="text-forest-700 mt-2 inline-block font-semibold underline underline-offset-4"
       >
         Open the salary-day splitter →
       </Link>
-    </SmartCard>
-  );
-}
-
-function ReadinessCard({ score, pathDone }: { score: number; pathDone: boolean }) {
-  return (
-    <SmartCard title="First-SIP readiness">
-      <div className="flex items-center gap-4">
-        <div
-          role="meter"
-          aria-label="First-SIP readiness"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={score}
-          className="grid size-16 place-items-center rounded-full bg-[conic-gradient(var(--color-lime-500)_calc(var(--p)*1%),var(--color-lime-100)_0)]"
-          style={{ "--p": score } as React.CSSProperties}
-        >
-          <span className="grid size-12 place-items-center rounded-full bg-white text-sm font-bold tabular-nums">
-            {score}%
-          </span>
-        </div>
-        <p className={cn("text-ink-500 text-sm", score >= 80 && "text-forest-700 font-semibold")}>
-          {pathDone
-            ? "Path complete. Readiness is a guide, not a pass mark."
-            : "Finish the SIP path to build your readiness."}
-        </p>
-      </div>
+      {process.env.NEXT_PUBLIC_PAYDAY_REMINDER_ENABLED === "true" && <div className="mt-3"><button type="button" className="text-forest-700 text-sm font-semibold underline" onClick={downloadReminder}>Download a one-time review reminder</button><p className="text-ink-500 mt-1 text-xs">Your calendar app manages reminders. Days 29–31 use the last day in shorter months.</p></div>}
     </SmartCard>
   );
 }

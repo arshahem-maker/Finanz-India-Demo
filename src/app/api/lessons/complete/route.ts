@@ -1,22 +1,18 @@
 import { connection, NextResponse } from "next/server";
 import { z } from "zod";
 
-import { LESSONS, PATH_LESSONS, pathComplete } from "@/content/lessons";
+import { LESSONS, PATH_LESSONS } from "@/content/lessons";
 import type { LessonCard } from "@/content/schema";
-import {
-  applyWrongAnswer,
-  awardForLessonCompletion,
-  refillHearts,
-  touchStreak,
-  type HeartState,
-} from "@/lib/gamification";
-import { istDayKey } from "@/lib/ist";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 // The client may only send what the learner chose. Correctness, rewards, hearts and streaks are computed here.
 const bodySchema = z.object({
   lessonId: z.string().min(1).max(64),
+  operationId: z.uuid(),
+  expectedUserId: z.uuid(),
+  polls: z.array(z.object({ id: z.string().min(1).max(64), optionId: z.string().min(1).max(64) })).max(10).default([]),
+  checklists: z.array(z.object({ id: z.string().min(1).max(64), version: z.literal(1), items: z.array(z.object({ id: z.string().min(1).max(64), status: z.enum(["reviewed", "skipped", "not_applicable"]) })).max(8) })).max(10).default([]),
   attempts: z
     .array(z.object({ questionId: z.string().min(1).max(64), choiceId: z.string().min(1).max(64) }))
     .max(200),
@@ -36,6 +32,7 @@ export async function POST(request: Request) {
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(400, "invalid_body", { message: "Check the lesson payload." });
+  if (parsed.data.expectedUserId !== auth.user.id) return json(409, "session_changed", { message: "The session changed. Your lesson remains saved on this device." });
 
   const lesson = LESSONS[parsed.data.lessonId];
   if (!lesson) return json(404, "unknown_lesson", { message: "No such lesson." });
@@ -54,6 +51,21 @@ export async function POST(request: Request) {
       return json(400, "invalid_attempt", { message: "An answer does not match this lesson." });
     }
   }
+  if ([...quizzes.keys()].some((id) => !attempts.some((attempt) => attempt.questionId === id))) {
+    return json(400, "incomplete_assessment", { message: "Answer each question before finishing." });
+  }
+  const required = lesson.cards.filter((card): card is Extract<LessonCard, { type: "checklist" }> => card.type === "checklist");
+  const requiredPolls = lesson.cards.filter((card): card is Extract<LessonCard, { type: "poll" }> => card.type === "poll");
+  if (parsed.data.polls.length !== requiredPolls.length || requiredPolls.some((card) => {
+    const matches = parsed.data.polls.filter((entry) => entry.id === card.id);
+    return matches.length !== 1 || !card.options.some((option) => option.id === matches[0].optionId);
+  })) return json(400, "incomplete_poll", { message: "Choose an answer for each question before finishing." });
+  const submitted = parsed.data.checklists;
+  if (submitted.length !== required.length || required.some((card) => {
+    const matches = submitted.filter((entry) => entry.id === card.id);
+    const items = matches[0]?.items ?? [];
+    return matches.length !== 1 || items.length !== card.items.length || new Set(items.map((item) => item.id)).size !== card.items.length || card.items.some((item) => !items.some((entry) => entry.id === item.id));
+  })) return json(400, "incomplete_checklist", { message: "Review or skip each preparation item before finishing." });
 
   // First try per question decides the score. Every wrong attempt costs a heart.
   const firstTry = new Map<string, boolean>();
@@ -67,136 +79,26 @@ export async function POST(request: Request) {
   const totalQuizzes = quizzes.size;
   const correctFirstTry = [...firstTry.values()].filter(Boolean).length;
   const scorePercent =
-    totalQuizzes === 0 ? 100 : Math.round((correctFirstTry / totalQuizzes) * 100);
+    totalQuizzes === 0 ? null : Math.round((correctFirstTry / totalQuizzes) * 100);
 
-  const userId = auth.user.id;
   const admin = createSupabaseAdminClient();
-  const now = Date.now();
-
-  const [{ data: stats }, { data: existing }] = await Promise.all([
-    admin
-      .from("user_stats")
-      .select(
-        "kiwis, xp, hearts, hearts_refill_at, streak_count, streak_best, streak_freezes, last_active_on",
-      )
-      .eq("user_id", userId)
-      .single(),
-    admin
-      .from("lesson_progress")
-      .select("status")
-      .eq("user_id", userId)
-      .eq("lesson_id", lesson.id)
-      .maybeSingle(),
-  ]);
-  if (!stats) return json(503, "db_error", { message: "Could not load your stats. Try again." });
-
-  const isFirstCompletion = existing?.status !== "completed";
-  const reward = awardForLessonCompletion({ correctFirstTry, totalQuizzes, isFirstCompletion });
-
-  // Hearts: apply the refill rule first, then one loss per wrong attempt.
-  let heart: HeartState = refillHearts(
-    {
-      hearts: stats.hearts,
-      heartsRefillAt: stats.hearts_refill_at ? Date.parse(stats.hearts_refill_at) : null,
-    },
-    now,
-  );
-  for (let i = 0; i < wrongs; i += 1) heart = applyWrongAnswer(heart, now);
-
-  // Streak: one IST day with a completed lesson counts as activity.
-  const streak = touchStreak(
-    {
-      count: stats.streak_count,
-      best: stats.streak_best,
-      freezes: stats.streak_freezes,
-      lastActiveDay: stats.last_active_on,
-    },
-    istDayKey(new Date(now)),
-  );
-
-  const { error: statsError } = await admin
-    .from("user_stats")
-    .update({
-      kiwis: stats.kiwis + reward.kiwis,
-      xp: stats.xp + reward.xp,
-      hearts: heart.hearts,
-      hearts_refill_at:
-        heart.heartsRefillAt === null ? null : new Date(heart.heartsRefillAt).toISOString(),
-      streak_count: streak.count,
-      streak_best: streak.best,
-      streak_freezes: streak.freezes,
-      last_active_on: streak.lastActiveDay,
-    })
-    .eq("user_id", userId);
-  if (statsError) {
-    console.error("lessons/complete: stats update failed", statsError.message);
-    return json(503, "db_error", { message: "Could not save. Try again." });
-  }
-
-  const { data: prior } = await admin
-    .from("lesson_progress")
-    .select("best_score, attempts, kiwis_earned, completed_at")
-    .eq("user_id", userId)
-    .eq("lesson_id", lesson.id)
-    .maybeSingle();
-  const bestScore = Math.max(Number(prior?.best_score ?? 0), scorePercent);
-
-  const { error: progressError } = await admin.from("lesson_progress").upsert(
-    {
-      user_id: userId,
-      lesson_id: lesson.id,
-      status: "completed",
-      best_score: bestScore,
-      attempts: (prior?.attempts ?? 0) + 1,
-      kiwis_earned: (prior?.kiwis_earned ?? 0) + reward.kiwis,
-      completed_at: prior?.completed_at ?? new Date(now).toISOString(),
-    },
-    { onConflict: "user_id,lesson_id" },
-  );
-  if (progressError) {
-    console.error("lessons/complete: progress write failed", progressError.message);
-    return json(503, "db_error", { message: "Could not save. Try again." });
-  }
-
-  if (attempts.length > 0) {
-    await admin.from("quiz_answers").insert(
-      attempts.map((a) => ({
-        user_id: userId,
-        lesson_id: lesson.id,
-        question_id: a.questionId,
-        choice_id: a.choiceId,
-        is_correct:
-          quizzes.get(a.questionId)?.options.find((o) => o.id === a.choiceId)?.correct ?? null,
-      })),
-    );
-  }
-
-  // Path completion is written by the server only, because the engine's "qualified" count depends on it.
-  const { data: done } = await admin
-    .from("lesson_progress")
-    .select("lesson_id")
-    .eq("user_id", userId)
-    .eq("status", "completed");
-  const completed = new Set((done ?? []).map((r) => r.lesson_id));
-  if (
-    lesson.pathId in PATH_LESSONS &&
-    pathComplete(lesson.pathId, completed) &&
-    isFirstCompletion
-  ) {
-    await admin
-      .from("events")
-      .insert({ user_id: userId, name: "path_completed", props: { path_id: lesson.pathId } });
-  }
-
-  return NextResponse.json({
-    stats: {
-      kiwis: stats.kiwis + reward.kiwis,
-      hearts: heart.hearts,
-      xp: stats.xp + reward.xp,
-      streak: { count: streak.count, best: streak.best, freezes: streak.freezes, lastActiveDay: streak.lastActiveDay },
-    },
-    progress: { lessonId: lesson.id, bestScore, completed: true },
-    awarded: reward,
-    accuracy: scorePercent,
+  const { data, error } = await admin.rpc("complete_lesson_atomic", {
+    p_user: auth.user.id,
+    p_operation: parsed.data.operationId,
+    p_lesson: lesson.id,
+    p_path: lesson.pathId,
+    p_path_lessons: PATH_LESSONS[lesson.pathId] ?? [],
+    p_score: scorePercent,
+    p_correct: correctFirstTry,
+    p_total: totalQuizzes,
+    p_wrong: wrongs,
+    p_answers: attempts.map((a) => ({ ...a, correct: quizzes.get(a.questionId)?.options.find((o) => o.id === a.choiceId)?.correct === true })),
+    p_checklists: submitted,
+    p_polls: parsed.data.polls,
   });
+  if (error || !data) {
+    console.error("lessons/complete: atomic write failed", error?.message);
+    return json(503, "db_error", { message: "Could not save. Try again." });
+  }
+  return NextResponse.json(data);
 }

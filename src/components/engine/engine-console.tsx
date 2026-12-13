@@ -1,42 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { ForecastPanel } from "@/components/engine/forecast-panel";
 import { DailyChart } from "@/components/engine/daily-chart";
 
-import { PARTNERS } from "@/content/offers";
 import {
   DEFAULT_FX_INR_PER_EUR,
   type EngineOverview,
   type EnginePartner,
   inrToEur,
-  liveFromLeads,
   maskCount,
-  mergeOverview,
 } from "@/lib/engine";
 import { formatINR } from "@/lib/money";
 import { isLocalMode } from "@/lib/lead-client";
-import { useAppStore } from "@/lib/store/app-store";
 import { syntheticCohort } from "@/lib/synthetic";
 
 const POLL_MS = 5000;
-const STATUS_LABEL: Record<string, string> = {
-  created: "Created",
-  handed_off: "Handed off",
-  kyc_started: "KYC started",
-  account_opened: "Account opened",
-  activated: "Activated",
-  abandoned: "Abandoned",
-  rejected: "Rejected",
-};
-const IST = new Intl.DateTimeFormat("en-IN", {
-  timeZone: "Asia/Kolkata",
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: true,
-});
-
 function revenueFor(partners: EnginePartner[], cpa: Record<string, number>): number {
   return partners.reduce((sum, p) => sum + p.payable * (cpa[p.partner_id] ?? p.cpa_inr), 0);
 }
@@ -44,10 +23,9 @@ function revenueFor(partners: EnginePartner[], cpa: Record<string, number>): num
 /** The console. Live numbers poll every five seconds while the tab is visible. The cohort is optional. */
 export function EngineConsole() {
   const local = isLocalMode();
-  const deviceLeads = useAppStore((s) => s.leads);
-  const [live, setLive] = useState<EngineOverview | null>(null);
+  const [live, setLive] = useState<{ window_days: 30; classification: "unclassified_demo"; learners_active: number | null; meaningful_actions: number | null; repeat_learners: number | null; sources: { direct: number; campus: number; community: number; unknown: number } | null; retention: Record<"d1" | "d7" | "d30", { eligible: number; returned: number } | null> } | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
-  const [includeCohort, setIncludeCohort] = useState(true);
+  const [includeCohort, setIncludeCohort] = useState(false);
   const [cpa, setCpa] = useState<Record<string, number>>({});
   const [fx, setFx] = useState(DEFAULT_FX_INR_PER_EUR);
   const [fxSource, setFxSource] = useState<string>("assumed rate, live rate not loaded");
@@ -76,14 +54,14 @@ export function EngineConsole() {
       try {
         const res = await fetch("/api/engine/overview", { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const body = (await res.json()) as EngineOverview;
+        const body = (await res.json()) as { window_days: 30; classification: "unclassified_demo"; learners_active: number | null; meaningful_actions: number | null; repeat_learners: number | null; sources: { direct: number; campus: number; community: number; unknown: number } | null; retention: Record<"d1" | "d7" | "d30", { eligible: number; returned: number } | null> };
         if (!cancelled) {
           setLive(body);
           setLiveError(null);
         }
       } catch {
         if (!cancelled)
-          setLiveError("Live data is unavailable right now. Showing the synthetic cohort only.");
+          { setLive(null); setLiveError("Observed demo data is unavailable while reporting is being updated."); }
       }
     };
     void load();
@@ -95,26 +73,7 @@ export function EngineConsole() {
   }, [local]);
 
   const cohort = useMemo(() => syntheticCohort(), []);
-  // Every partner here is fictional, so the console says so next to the name.
-  const partnerNames = useMemo(
-    () => Object.fromEntries(Object.values(PARTNERS).map((p) => [p.id, `${p.name} (fictional)`])),
-    [],
-  );
-  const deviceOverview = useMemo(() => {
-    const leads = Object.values(deviceLeads).map((l) => ({
-      ref: l.ref,
-      partnerId: l.partnerId,
-      status: l.status,
-      consented: l.consent.granted,
-      readiness: 0,
-      createdAt: l.createdAt,
-      events: l.events.map((e) => ({ to: e.to })),
-    }));
-    return liveFromLeads(leads, partnerNames, new Date(0).toISOString());
-  }, [deviceLeads, partnerNames]);
-
-  const base = local ? deviceOverview : live;
-  const merged = base ? mergeOverview(base, cohort, includeCohort) : null;
+  const merged = includeCohort ? cohort : null;
   const revenueInr = merged ? revenueFor(merged.by_partner, cpa) : 0;
 
   return (
@@ -126,7 +85,7 @@ export function EngineConsole() {
         </div>
         <div className="flex items-center gap-4 text-sm">
           <span className="rounded-full border border-white/20 px-3 py-1">
-            {local ? "Local demo data" : "Cloud data"}
+            {includeCohort ? "Simulated cohort" : local ? "Local demo data" : "Observed demo data"}
           </span>
           <label className="flex items-center gap-2">
             <input
@@ -135,14 +94,14 @@ export function EngineConsole() {
               onChange={(e) => setIncludeCohort(e.target.checked)}
               className="accent-lime-500"
             />
-            Include synthetic cohort (n=2,000)
+            Show simulated cohort (n=2,000)
           </label>
         </div>
       </header>
 
       <p className="mt-3 flex items-center gap-2 text-sm text-white/80" role="status">
         <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-lime-500" />
-        {local ? "Live from this device" : `Live · updates every ${POLL_MS / 1000} s`}
+        {includeCohort ? "Illustrative simulation" : live ? `Updated every ${POLL_MS / 1000} s` : "Observed data unavailable"}
       </p>
       {liveError && (
         <p className="mt-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">{liveError}</p>
@@ -151,8 +110,15 @@ export function EngineConsole() {
         <p className="mt-2 text-xs text-white/60">Synthetic data for illustration.</p>
       )}
 
+      <ForecastPanel />
+
       {!merged ? (
-        <p className="mt-10 text-white/70">Loading…</p>
+        live ? <section className="mt-8 space-y-3" aria-label="Observed demo learning">
+          <h2 className="font-semibold text-lime-300">Unclassified demo activity</h2>
+          <p className="text-sm text-white/70">New learning activity events only, over 30 India calendar dates including today. This includes demo or test activity and is not evidence of consumer adoption. Small counts are withheld.</p>
+          <div className="grid grid-cols-2 gap-3"><Kpi label="Learners active" value={live.learners_active === null ? "Withheld" : live.learners_active.toLocaleString("en-IN")} /><Kpi label="Meaningful actions" value={live.meaningful_actions === null ? "Withheld" : live.meaningful_actions.toLocaleString("en-IN")} /><Kpi label="Active on two days" value={live.repeat_learners === null ? "Withheld" : live.repeat_learners.toLocaleString("en-IN")} />{(["d1", "d7", "d30"] as const).map((day) => { const cohort = live.retention[day]; return <Kpi key={day} label={`${day.toUpperCase()} exact-day retention`} value={cohort ? `${Math.round(100 * cohort.returned / cohort.eligible)}%` : "Withheld"} sub={cohort ? `${cohort.returned} of ${cohort.eligible} mature learners` : "Small or immature cohorts"} />; })}</div>
+          <p className="text-sm text-white/70">Link source is self-reported and unverified. {live.sources ? `Direct ${live.sources.direct}, campus ${live.sources.campus}, community ${live.sources.community}, unknown ${live.sources.unknown}.` : "Source counts withheld for privacy."}</p><p className="text-sm text-white/70">No verified partner receipts are recorded in this demonstration.</p>
+        </section> : <p className="mt-10 text-white/70">Observed demo data is unavailable. Select the simulated cohort to explore illustrative numbers.</p>
       ) : (
         <>
           <section aria-label="Key numbers" className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -172,7 +138,7 @@ export function EngineConsole() {
               value={formatINR(revenueInr)}
               sub={`≈ €${inrToEur(revenueInr, fx).toLocaleString("en-IN")} at ₹${fx.toFixed(2)} to €1 (${fxSource})`}
             />
-            <Kpi label="Ready for investing (≥80%)" value={maskCount(merged.ready_for_investing)} />
+            <Kpi label="Confirmed partner receipts" value="₹0" sub="No real partner payments in this demonstration" />
           </section>
 
           <section aria-labelledby="funnel-h" className="mt-10">
@@ -201,62 +167,7 @@ export function EngineConsole() {
             </div>
           </section>
 
-          <section aria-labelledby="leads-h" className="mt-10">
-            <h2 id="leads-h" className="font-semibold text-lime-300">
-              Leads
-            </h2>
-            <p className="text-xs text-white/60">
-              Reference codes only. No names, phone numbers or user ids.
-            </p>
-            <div
-              className="mt-3 overflow-x-auto"
-              tabIndex={0}
-              role="region"
-              aria-label="Leads table"
-            >
-              <table className="w-full text-left text-sm">
-                <thead className="text-white/60">
-                  <tr>
-                    <th scope="col" className="py-2">
-                      Ref
-                    </th>
-                    <th scope="col">Partner</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Readiness</th>
-                    <th scope="col">Shared</th>
-                    <th scope="col">Created (IST)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {merged.recent_leads.map((lead) => (
-                    <tr key={lead.ref_code} className="border-t border-white/10">
-                      <td className="py-2 font-mono">{lead.ref_code}</td>
-                      <td>{partnerNames[lead.partner_id] ?? lead.partner_id}</td>
-                      <td>
-                        <span className="rounded-full bg-white/10 px-2 py-0.5">
-                          {STATUS_LABEL[lead.status] ?? lead.status}
-                        </span>
-                      </td>
-                      <td>{lead.readiness ? `${lead.readiness}%` : "–"}</td>
-                      <td>{lead.consented ? "Profile" : "Nothing"}</td>
-                      <td>
-                        {lead.created_at && lead.created_at !== new Date(0).toISOString()
-                          ? IST.format(new Date(lead.created_at))
-                          : "–"}
-                      </td>
-                    </tr>
-                  ))}
-                  {merged.recent_leads.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="py-4 text-white/60">
-                        No leads yet. Make one in the journey and it appears here.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
+
 
           <section aria-labelledby="assume-h" className="mt-10">
             <button
@@ -306,9 +217,7 @@ export function EngineConsole() {
                     from the partner contract.
                   </li>
                   <li>
-                    In production Finanz would onboard as an exchange-approved Authorised Person, or
-                    use a compliant partner structure for broker referrals (NSE clarification, Aug
-                    2024).
+                    A partner and Indian counsel must review the applicable referral structure before launch. The August 2024 NSE circular was held in abeyance in January 2025.
                   </li>
                   <li>
                     The euro figure uses the rate above. It is an assumption, not a live rate.
