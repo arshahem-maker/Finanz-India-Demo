@@ -38,7 +38,7 @@ export const sipFirstChecklist: Lesson = {
       title: "YOU'RE READY TO LOOK",
       takeaways: [
         "Check the provider's current requirements before applying.",
-        "Start small. A small monthly amount is a real start.",
+        "A small monthly amount can be a starting point, if it fits your budget.",
         "Education stays free. The partner does the investing.",
       ],
       nextUp: "Look at a partner offer",

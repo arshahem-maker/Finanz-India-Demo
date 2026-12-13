@@ -10,7 +10,7 @@ export const creditFullVsMinimum: Lesson = {
     {
       type: "intro",
       title: "THE SMALL PAYMENT",
-      body: "Your card statement shows a minimum due. Paying only that keeps the account in good standing, but it has a cost. Let's see what.",
+      body: "Your card statement shows a minimum due. Paying only that keeps the account in good standing, but it has a cost. Here is what that costs.",
     },
     {
       type: "concept",

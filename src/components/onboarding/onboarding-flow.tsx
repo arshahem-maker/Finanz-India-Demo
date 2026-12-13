@@ -180,7 +180,7 @@ function Welcome({ isAdult, onStart }: { isAdult: boolean; onStart: () => void }
         </LimeButton>
         <Link href="/preview" className="flex min-h-11 items-center justify-center text-sm font-semibold text-lime-300 underline underline-offset-4">Try the two-minute demo</Link>
         <p className="text-center text-xs text-white/60">
-          Education only · No investment advice · Free forever
+          Education only · No investment advice · No fees for learners
         </p>
       </div>
     </main>
