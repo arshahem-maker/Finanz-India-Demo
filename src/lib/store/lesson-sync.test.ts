@@ -1,4 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+// These tests cover the cloud sync path. CI sets NEXT_PUBLIC_FORCE_LOCAL_MODE, which the queue checks when it flushes.
+vi.hoisted(() => vi.stubEnv("NEXT_PUBLIC_FORCE_LOCAL_MODE", "false"));
+afterAll(() => vi.unstubAllEnvs());
 import { useAppStore } from "./app-store";
 
 const session = vi.hoisted(() => ({ id: "user-a" as string | null }));

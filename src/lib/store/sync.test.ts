@@ -1,4 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+// These tests cover the cloud sync path. CI sets NEXT_PUBLIC_FORCE_LOCAL_MODE, which sync.ts reads at import.
+vi.hoisted(() => vi.stubEnv("NEXT_PUBLIC_FORCE_LOCAL_MODE", "false"));
+afterAll(() => vi.unstubAllEnvs());
 import { useAppStore, type SyncAction } from "./app-store";
 const identities = vi.hoisted(() => ({ cached: "11111111-1111-4111-8111-111111111111", current: "11111111-1111-4111-8111-111111111111" as string | null }));
 vi.mock("@/lib/supabase/anonymous", () => ({ ensureAnonymousSession: async () => ({ id: identities.cached }) }));
