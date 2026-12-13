@@ -55,3 +55,11 @@ Batch 3, one trustworthy record:
 - 3.7 tools, Ask, shop, practice and profile: reviewed against the unit tests. Salary totals, SIP and rounding cases, 0% and negative returns, refill timing and IST streaks have tests. Export and erasure are covered by the e2e privacy tests.
 
 Not started in this pass: Batch 4 (forecast view, organic acquisition model) and Batch 5 (full browser matrix at 320 to 430 px, 200% zoom, reduced motion, screenshots).
+
+## MASTER_PROMPT Batch 4 status (Engine and growth evidence)
+
+- 4.1 exclusive views: largely in place. The observed view and the simulated cohort are separate, the cohort is off by default (ADR-040), and the forecast is a separate panel. Open: a dedicated per-class label for guided preview and test traffic.
+- 4.2 event definitions: done in SQL. Meaningful activity is a lesson, practice or exercise completion in the trailing 30 IST days, deduplicated by operation id. D1, D7 and D30 are exact-day returns among mature cohorts, with suppression (migrations 0014 and 0016; supabase/tests/retention*.test.ts).
+- 4.3 people, applications and money: done for the console. Funnel conversions are computed only within one unit (src/lib/funnel-rates.ts, tested). 26 qualified people and 28 applications show as 1.08 applications per person, never as a percentage. Undefined rates display as unavailable. Illustrative value is shown separately from confirmed receipts, which stay at zero.
+- 4.4 forecast: done. Editable downside, base and upside inputs, 12 monthly columns, earned and cash kept separate, reversals, and a summary with the 12-month result, the funding need, the first positive month or "none", and the cost per paid activation (src/lib/forecast.ts, tested). Each stream can be switched off independently. The panel is inside the presenter Engine, not the learner experience.
+- 4.5 organic acquisition: done as arithmetic. Base 4,932 and stretch about 11,460 are tested. The summary shows the miss against 10,000, zero paid spend, and the assumed ₹112,000 labour per active learner (₹22.71 in the base case).

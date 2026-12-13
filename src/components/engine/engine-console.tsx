@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ForecastPanel } from "@/components/engine/forecast-panel";
 import { DailyChart } from "@/components/engine/daily-chart";
+import { stageRates, type Stage } from "@/lib/funnel-rates";
 
 import {
   DEFAULT_FX_INR_PER_EUR,
@@ -249,20 +250,22 @@ function Kpi({ label, value, sub }: { label: string; value: string; sub?: string
 }
 
 function Funnel({ overview }: { overview: EngineOverview }) {
-  const steps: [string, number][] = [
-    ["Learners", overview.learners_active],
-    ["Qualified", overview.funnel.qualified],
-    ["Handoffs", overview.funnel.handed_off],
-    ["KYC started", overview.funnel.kyc_started],
-    ["Accounts opened", overview.funnel.account_opened],
-    ["Activated", overview.funnel.activated],
+  // Learners are people. Everything after them counts requests (applications), so no percentage crosses units.
+  const stages: Stage[] = [
+    { label: "Learners", unit: "people", count: overview.learners_active < 0 ? null : overview.learners_active },
+    { label: "Qualified requests", unit: "applications", count: overview.funnel.qualified < 0 ? null : overview.funnel.qualified },
+    { label: "Handoffs", unit: "applications", count: overview.funnel.handed_off < 0 ? null : overview.funnel.handed_off },
+    { label: "KYC started", unit: "applications", count: overview.funnel.kyc_started < 0 ? null : overview.funnel.kyc_started },
+    { label: "Accounts opened", unit: "applications", count: overview.funnel.account_opened < 0 ? null : overview.funnel.account_opened },
+    { label: "Activated", unit: "applications", count: overview.funnel.activated < 0 ? null : overview.funnel.activated },
   ];
+  const steps: [string, number][] = stages.map((st) => [st.label, st.count ?? -1]);
+  const rates = stageRates(stages);
   const top = Math.max(1, overview.learners_active);
   return (
     <ol className="mt-3 space-y-2">
       {steps.map(([label, value], i) => {
-        const prev = i === 0 ? null : steps[i - 1][1];
-        const conv = prev && prev > 0 && value >= 0 ? Math.round((value / prev) * 100) : null;
+        const conv = rates[i];
         return (
           <li key={label} className="grid grid-cols-[10rem_1fr_auto] items-center gap-3 text-sm">
             <span className="text-white/80">{label}</span>
@@ -274,7 +277,7 @@ function Funnel({ overview }: { overview: EngineOverview }) {
             </div>
             <span className="text-white/80 tabular-nums">
               {maskCount(value)}
-              {conv !== null && i > 0 ? ` · ${conv}%` : ""}
+              {conv !== null ? ` · ${conv}%` : ""}
             </span>
           </li>
         );

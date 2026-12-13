@@ -4,6 +4,8 @@ export interface ForecastInputs {
   sponsorStart: number; sponsorUnits: number; sponsorPrice: number;
   referralStart: number; payout: number; payableRate: number;
   monthlyCost: number; variableCost: number; reviewCost: number; reversalRate: number;
+  /** Each stream can be switched off independently. Absent means on. */
+  streams?: { sponsor: boolean; referral: boolean };
 }
 export const FORECAST_SCENARIOS: Record<"downside" | "base" | "upside", ForecastInputs> = {
   downside: { initialNew: [100, 400, 1000], growth: 0, retention: .15, sponsorStart: 13, sponsorUnits: 0, sponsorPrice: 50000, referralStart: 13, payout: 800, payableRate: .4, monthlyCost: 250000, variableCost: 5, reviewCost: 75000, reversalRate: 0 },
@@ -18,8 +20,10 @@ export function forecast(input: ForecastInputs) {
     const month = index + 1;
     const newUsers = index < 3 ? input.initialNew[index] : previousNew * (1 + input.growth);
     const active = newUsers + previousActive * input.retention;
-    const sponsor = month >= input.sponsorStart ? input.sponsorUnits * input.sponsorPrice : 0;
-    const payable = month >= input.referralStart ? newUsers * .4 * .25 * .18 * .6 * input.payableRate : 0;
+    const sponsorOn = input.streams?.sponsor !== false;
+    const referralOn = input.streams?.referral !== false;
+    const sponsor = sponsorOn && month >= input.sponsorStart ? input.sponsorUnits * input.sponsorPrice : 0;
+    const payable = referralOn && month >= input.referralStart ? newUsers * .4 * .25 * .18 * .6 * input.payableRate : 0;
     const grossReferral = payable * input.payout;
     const reversal = grossReferral * input.reversalRate;
     const earned = sponsor + grossReferral - reversal;
@@ -35,4 +39,33 @@ export function forecast(input: ForecastInputs) {
 
 export function acquisition(networks: number, reach: number, visit: number, complete: number, partners: number, partnerReach: number, partnerVisit: number, partnerComplete: number, overlap: number) {
   return (networks * reach * visit * complete + partners * partnerReach * partnerVisit * partnerComplete) * (1 - overlap);
+}
+
+/** Planning summary. Never forces a break-even: when no month is positive, the result says so. */
+export function summarizeForecast(rows: ReturnType<typeof forecast>) {
+  const totalCosts = rows.reduce((sum, r) => sum + r.costs, 0);
+  const totalPayable = rows.reduce((sum, r) => sum + r.payable, 0);
+  const deepestCash = Math.min(0, ...rows.map((r) => r.cash));
+  const firstPositive = rows.find((r) => r.net > 0)?.month ?? null;
+  return {
+    m12Net: rows[rows.length - 1].net,
+    cumulativeNet: rows[rows.length - 1].cumulativeNet,
+    fundingNeed: -deepestCash,
+    firstPositiveMonth: firstPositive,
+    breakEven: firstPositive === null ? "none" : `month ${firstPositive}`,
+    costPerPaidActivation: totalPayable > 0 ? Math.round(totalCosts / totalPayable) : null,
+  };
+}
+
+/** Day-90 product metric against a target, with zero paid spend shown beside the assumed labour cost. */
+export function acquisitionSummary(mau: number, targetMau = 10000, labourInr = 112000) {
+  return {
+    mau,
+    targetMau,
+    gap: mau - targetMau,
+    meetsTarget: mau >= targetMau,
+    paidSpendInr: 0,
+    labourInr,
+    costPerActiveInr: mau > 0 ? Math.round((labourInr / mau) * 100) / 100 : null,
+  };
 }
