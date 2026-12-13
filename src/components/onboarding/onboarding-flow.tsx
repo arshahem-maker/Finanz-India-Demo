@@ -160,7 +160,7 @@ function Welcome({ isAdult, onStart }: { isAdult: boolean; onStart: () => void }
             <button
               type="button"
               onClick={() => setWhy((v) => !v)}
-              className="underline underline-offset-4"
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
               Why?
             </button>
@@ -178,7 +178,7 @@ function Welcome({ isAdult, onStart }: { isAdult: boolean; onStart: () => void }
         <LimeButton full disabled={!isAdult} onClick={onStart}>
           Let&apos;s go
         </LimeButton>
-        <Link href="/preview" className="block text-center text-sm font-semibold text-lime-300 underline underline-offset-4">Try the two-minute demo</Link>
+        <Link href="/preview" className="flex min-h-11 items-center justify-center text-sm font-semibold text-lime-300 underline underline-offset-4">Try the two-minute demo</Link>
         <p className="text-center text-xs text-white/60">
           Education only · No investment advice · Free forever
         </p>
