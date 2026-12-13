@@ -1,7 +1,7 @@
 "use client";
 
-import { cancelOnboardingSync } from "@/lib/store/sync";
-import { cancelLessonSync } from "@/lib/store/lesson-sync";
+import { flushSync, sealSync, unsealSync } from "@/lib/store/sync";
+import { flushLessonSync } from "@/lib/store/lesson-sync";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -62,8 +62,8 @@ export function PrivacyScreen() {
   const erase = async () => {
     setBusy(true);
     setMessage(null);
-    cancelOnboardingSync();
-    cancelLessonSync();
+    sealSync();
+    let erased = false;
     try {
       if (!isLocalMode()) {
         const res = await fetch("/api/me/delete", {
@@ -80,8 +80,17 @@ export function PrivacyScreen() {
         await resetAnonymousSession();
       }
       state.resetAll();
+      erased = true;
       router.replace("/start");
+    } catch {
+      setMessage("We could not erase your data. Nothing was deleted on this device. Please try again.");
     } finally {
+      unsealSync();
+      if (!erased) {
+        // The erase did not happen, so the queued work is still ours to send.
+        void flushSync();
+        void flushLessonSync();
+      }
       setBusy(false);
     }
   };
