@@ -219,3 +219,17 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - Why: MASTER_PROMPT Phase 10 requires it to stay out of the app build. Remotion's dependencies are large and need headless Chromium.
 - Content: every on-screen claim comes from the product or the facts register. The end card says the demo partners are fictional and education is the only purpose.
 - Rendering: `npm run render` inside `video/`. Renders need no ffmpeg install, because Remotion ships its own build.
+
+## ADR-038 · Credit offers stay closed until a product-specific policy exists (repair 06)
+
+- Decision: no credit offer is shown as available. The client and the server both fail closed. The server derives qualification from verified path progress, not from anything the device sends.
+- Why: the policy for credit products (who may be offered one, what must be disclosed, what counts as a sound reason to apply) needs a product owner and a compliance review. Neither exists for this demo. Showing an offer without that policy would make an unreviewed financial recommendation.
+- Recommendation taken: keep the credit path disabled with the "Coming soon" stub described in the cut lines. Revisit only with a written policy.
+- Status: closed for this demo. Reopen only with a written policy and a review.
+
+## ADR-039 · Every statistic in lesson copy traces to the facts register (repair 05)
+
+- Decision: each number in the lessons, stories and designer notes must either match an entry in `src/content/facts.ts` or be labelled as an illustration with its assumptions stated.
+- Audit, 13 Dec 2026: every statistic in `src/content/lessons`, `stories.ts` and `designer-notes.ts` was checked. The SIP figures match F-05. The F&O figures match F-01 and F-02. The PF rate is labelled general knowledge (G-02). The remaining amounts are labelled illustrations or quiz values.
+- Not covered: the human editorial read of every screen (Indian English, tone). That remains open and needs a person.
+- Primary checks this round: NSE Market Pulse, July 2026, Table 63 (under 30 share), NSDL's August 2026 workbook and CDSL's August 2026 statistics (demat total). See `src/content/facts.ts`.
