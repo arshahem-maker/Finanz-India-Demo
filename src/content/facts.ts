@@ -47,7 +47,7 @@ export const FACTS = {
   "F-08": {
     id: "F-08",
     text: "Only about 19.3% of India's 23.8 crore demat accounts were active in August 2026.",
-    source: "Business Today, Sep 2026 (citing NSE active clients vs demat accounts data, Aug 2026; primary NSE/CDSL data unchecked)",
+    source: "Business Today, 9 Sep 2026, citing a 360 ONE Capital Research report (not NSE or CDSL; primary NSE and CDSL figures not checked)",
   },
   "F-09": {
     id: "F-09",

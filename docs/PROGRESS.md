@@ -314,7 +314,7 @@ Not done, and why:
 ## Things to do later
 
 - **Gemini key (blocked).** The Gemini layer for Finanz AI needs a `GEMINI_API_KEY` for this project, which we do not have. Retrieval (ADR-035) is the live path until a key is provided. When one is added: set it in the Vercel environment, enable the Gemini branch in `src/lib/ask.ts`, add a test that the refusal and the retrieval fallback still apply, and log the decision in docs/DECISIONS.md.
-- **Demat ratio (19.3%, F-08).** Still sourced to Business Today. Check against NSE or CDSL primary data before the case is submitted.
+- **Demat ratio (19.3%, F-08).** Business Today (9 Sep 2026) attributes the figure to a 360 ONE Capital Research report, not to NSE or CDSL; F-08 now says so. The CDSL August 2026 statistics PDF returns 403 to automated access, so the primary figure could not be checked from here. Check it by hand from the CDSL and NSE publications before the case is submitted.
 - **NSE under-30 share (38.3%, F-04).** From NSE Market Pulse, not yet checked against the primary report.
 - **Editorial proofread.** Every screen in Indian English, by a person. Banned-phrase checks pass; a full read has not been done.
 - **Partner contract (repair 18).** Real partner handoffs stay out until a permitted partner contract exists. Demo partners stay fictional and labelled.
