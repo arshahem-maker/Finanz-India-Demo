@@ -53,3 +53,20 @@ describe("glossary terms named in a question rank first", () => {
     expect(retrieve("Explain compounding")[0].title).toBe("Compounding");
   });
 });
+
+describe("Finanz AI refusals", () => {
+  it("does not answer a question that names a provider, with no sources", () => {
+    const result = answerQuestion("Is Zerodha safe for a beginner?");
+    expect(result.sources).toHaveLength(0);
+    expect(result.answer).toContain("does not name providers");
+    expect(result.answer.endsWith(DISCLAIMER)).toBe(true);
+  });
+  it("does not answer a question that asks for a guaranteed return", () => {
+    const result = answerQuestion("Can you guarantee my SIP will double?");
+    expect(result.sources).toHaveLength(0);
+    expect(result.answer).toContain("does not name providers");
+  });
+  it("still answers an ordinary lesson question about a SIP", () => {
+    expect(answerQuestion("What is a SIP?").sources.length).toBeGreaterThan(0);
+  });
+});
