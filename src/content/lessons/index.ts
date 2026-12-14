@@ -6,6 +6,7 @@ import { creditScoreBasics } from "./credit-score-basics";
 import { creditFullVsMinimum } from "./credit-full-vs-minimum";
 import { creditFirstCard } from "./credit-first-card";
 import { sipWhenMarketsDip } from "./sip-when-markets-dip";
+import { welcomeToFinanz } from "./welcome-to-finanz";
 
 import { safetyEmergencyFund } from "./safety-emergency-fund";
 import { safetyWhereToPark } from "./safety-where-to-park";
@@ -20,6 +21,7 @@ import { salaryLifestyleCreep } from "./salary-lifestyle-creep";
 
 /** Every lesson that exists so far. Other lessons arrive in Phase 6. */
 export const LESSONS: Record<string, Lesson> = {
+  [welcomeToFinanz.id]: lessonSchema.parse(welcomeToFinanz),
   [sipHabitNotHype.id]: lessonSchema.parse(sipHabitNotHype),
   [sipFirstChecklist.id]: lessonSchema.parse(sipFirstChecklist),
   [salaryCtcVsInhand.id]: lessonSchema.parse(salaryCtcVsInhand),
@@ -43,11 +45,12 @@ export const LESSONS: Record<string, Lesson> = {
  * incomplete until Phase 6 writes the three missing lessons. Missing ids are simply not in LESSONS yet.
  */
 export const PATH_LESSONS: Record<string, string[]> = {
-  "credit-path": ["credit-score-basics", "credit-full-vs-minimum", "credit-first-card"],
-  "safety-path": ["safety-emergency-fund", "safety-where-to-park"],
-  "shield-path": ["shield-tip-groups", "shield-upi-kyc-frauds"],
-  "salary-path": ["salary-ctc-vs-inhand", "salary-day-split", "salary-lifestyle-creep"],
+  "credit-path": ["welcome-to-finanz", "credit-score-basics", "credit-full-vs-minimum", "credit-first-card"],
+  "safety-path": ["welcome-to-finanz", "safety-emergency-fund", "safety-where-to-park"],
+  "shield-path": ["welcome-to-finanz", "shield-tip-groups", "shield-upi-kyc-frauds"],
+  "salary-path": ["welcome-to-finanz", "salary-ctc-vs-inhand", "salary-day-split", "salary-lifestyle-creep"],
   "sip-path": [
+    "welcome-to-finanz",
     "sip-what-is-investing",
     "sip-habit-not-hype",
     "sip-direct-vs-regular",

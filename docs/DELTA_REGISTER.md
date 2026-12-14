@@ -22,3 +22,5 @@ Inferred screens with no public reference (I1–I5): Academy path, News, Shop, P
 | D14 | Onboarding steps 3 and 4 | Not in Finanz's flow | Knowledge level and daily time are shown but not saved yet: the store has no fields for them. Planned with Profile's daily goal | Keeps the sync payload unchanged for this phase | — |
 | D15 | Story bubbles | Four bubbles, including Global | Three bubbles. Global is added with the News content | Global has no story yet | hero-mockup |
 | D16 | Home journey art | Flat open-book illustration with spotlight | Emoji open book on the same dark card, until Phase 5 redraws the art | Art redraw is in the build plan | hero-mockup |
+| D17 | Lesson 1 emoji | 🥰 🙂 ☁️ 😱 🪙 glyphs | Closest shipped Fluent 3D emoji: hugging face, thinking face, scream, coin | Only the 62 manifest emoji are self-hosted (D9) | — |
+| D18 | Lesson 1 photo panel | Cat-with-newspaper photo | Not drawn. The welcome card uses its icon only | §7.5 says to log this; the photo is Finanz's own and is not copied | — |

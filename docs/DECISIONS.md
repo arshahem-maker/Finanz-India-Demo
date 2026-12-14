@@ -285,3 +285,12 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - The payday setting moved from Home to Profile, and onboarding step 7 saves an optional payday.
 - Splash claim: the spec's "500,000+ new investors" is Finanz's own count, so this prototype uses a truthful line instead (D13).
 - Story bubbles open the existing story player. The new story content and the StoryViewer wiring follow with News in Phase 6.
+
+## ADR-046: Lesson 1 and the Lesson 1 card types (Phase 5, part)
+
+- Lesson 1 `welcome-to-finanz` is the first lesson of every path, so a fresh learner starts there. Path progress, badges and the offer lock now wait for it. The existing tests were updated for this.
+- The Lesson 1 numbers are derived in `src/lib/lesson1.ts`. The real-value rule is the spec's: each deposit deflated at 5% a year for the time left, which gives ₹3,07,133. The invested figure is ₹11,37,998 at 8% effective annual, compounded monthly. The copy's lakh figures are tested against these.
+- Four new card types: `emojiList`, `stat` (with a source and an optional donut), `chart` (kind-based; series and tiles come from code, and the footnote is required), and `complete`. Intro and concept cards take an optional icon and callout.
+- Emoji names in cards are limited to the manifest, enforced by the schema.
+- The lesson header is the Finanz row (close, progress, hearts). The "Ask Finanz AI" chip is now a floating 52px button with the same accessible name.
+- Not done in this step: re-typing the existing 16 lessons, the restyle of the quiz, results, streak and out-of-hearts screens, the dark "Ready to begin?" intro, and the draggable AI button.

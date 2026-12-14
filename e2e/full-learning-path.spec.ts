@@ -21,12 +21,12 @@ test("a fresh learner completes the five lessons and may decline the offer", asy
         for (const [index, item] of card.items.entries()) await page.getByLabel(item.label).selectOption(index === 0 ? "reviewed" : "skipped");
         await expect(page.getByText(`1 of ${card.items.length} reviewed`)).toBeVisible();
       }
-      await page.getByRole("button", { name: card.type === "summary" ? "Finish" : "Continue", exact: true }).click();
+      await page.getByRole("button", { name: card.type === "summary" || card.type === "complete" ? "Finish" : "Continue", exact: true }).click();
     }
     await expect(page.getByRole("heading", { name: "Your results" })).toBeVisible();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
   }
-  await expect(page.getByText("5 of 5 lessons")).toBeVisible();
+  await expect(page.getByText("6 of 6 lessons")).toBeVisible();
   await page.reload();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("finanz-india-v1")!).state.checklists);
   expect(saved["sip-first-checklist:first-sip-checklist:v1"].pan).toBe("reviewed");

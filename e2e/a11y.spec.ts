@@ -9,7 +9,7 @@ import AxeBuilder from '@axe-core/playwright';
 test.setTimeout(90_000);
 
 const STORE_KEY = 'finanz-india-v1';
-const SIP_PATH = ['sip-what-is-investing', 'sip-habit-not-hype', 'sip-direct-vs-regular', 'sip-fno-is-not-a-shortcut', 'sip-first-checklist'];
+const SIP_PATH = ['welcome-to-finanz', 'sip-what-is-investing', 'sip-habit-not-hype', 'sip-direct-vs-regular', 'sip-fno-is-not-a-shortcut', 'sip-first-checklist'];
 
 async function seed(page: Page) {
   await page.addInitScript(

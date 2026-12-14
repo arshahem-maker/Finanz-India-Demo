@@ -12,15 +12,17 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 
 import { Glass } from "@/components/brand/glass";
 import { LimeButton } from "@/components/brand/lime-button";
 import { SectionTag } from "@/components/brand/section-tag";
-import { StatPill } from "@/components/brand/stat-pill";
 import { ConfettiBurst } from "@/components/motion/confetti-burst";
 import { NumberTicker } from "@/components/motion/number-ticker";
 import { Target } from "@/components/illustrations";
+import { Callout, Emoji, ProgressBar, StatPill as FzStatPill } from "@/components/fz";
+import { StatPill } from "@/components/brand/stat-pill";
+import { V2CardView } from "@/components/lesson/lesson-cards-v2";
 import { AuroraBackground } from "@/components/brand/aurora-background";
 import { getFact } from "@/content/facts";
 import type { Lesson, LessonCard } from "@/content/schema";
@@ -143,56 +145,31 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
 
   return (
     <div className="text-forest-700 relative flex min-h-dvh flex-col overflow-hidden bg-white">
-      <header className="flex items-center gap-3 px-4 pt-4 pb-2">
+      <header className="flex items-center gap-2 px-5 pt-3 pb-2">
         <button
           type="button"
           aria-label="Leave the lesson"
           onClick={() => setConfirmLeave(true)}
-          className="rounded-pill flex size-11 items-center justify-center"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-chip"
         >
-          <X aria-hidden="true" className="size-5" />
+          <X aria-hidden="true" className="size-[18px]" />
         </button>
-        <div
-          className="flex flex-1 gap-1"
-          role="progressbar"
-          aria-label="Lesson progress"
-          aria-valuemin={0}
-          aria-valuemax={total}
-          aria-valuenow={index + (results ? 1 : 0)}
-        >
-          {lesson.cards.map((c, i) => (
-            <span
-              key={`${c.type}-${i}`}
-              className="rounded-pill h-1.5 flex-1 overflow-hidden bg-lime-100"
-            >
-              <motion.span
-                className="block h-full bg-lime-500"
-                initial={false}
-                animate={{ width: i < index || results ? "100%" : i === index ? "50%" : "0%" }}
-                transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              />
-            </span>
-          ))}
+        <div className="flex-1 px-2">
+          <ProgressBar value={(index + (results ? 1 : 0)) / total} label="Lesson progress" />
         </div>
-        <StatPill
-          icon="💚"
-          value={hearts}
-          label="hearts left"
-          className="border-forest-700/15 text-forest-700"
-        />
+        <FzStatPill icon="green-heart" value={hearts} label="hearts left" />
       </header>
 
+      {!story ? (
+        <Link
+          href={`/ai?q=${encodeURIComponent(lesson.title)}`}
+          aria-label="Ask Finanz AI"
+          className="fixed right-4 bottom-24 z-40 grid size-[52px] place-items-center rounded-full bg-grass-dark text-surface shadow-soft"
+        >
+          <Sparkles className="size-6" aria-hidden />
+        </Link>
+      ) : null}
       <main className="flex flex-1 flex-col px-5 pb-6">
-        {!story && (
-          <div className="flex justify-end pb-2">
-            <Link
-              href={`/ask?q=${encodeURIComponent(lesson.title)}`}
-              className="bg-forest-700 rounded-full px-3 py-1 text-xs font-semibold text-lime-300"
-            >
-              Ask Finanz AI
-            </Link>
-          </div>
-        )}
         {results ? (
           <Results
             lesson={lesson}
@@ -306,7 +283,8 @@ function CardView({
           }
         >
           <div className="rounded-card bg-lime-50 p-5 text-lg leading-7">{card.body}</div>
-          <Target size={96} className="mx-auto mt-6" />
+          {card.callout ? <Callout>{card.callout}</Callout> : null}
+          {card.icon ? <Emoji name={card.icon} size={96} className="mx-auto mt-6" /> : <Target size={96} className="mx-auto mt-6" />}
         </Stage>
       );
     case "concept":
@@ -319,6 +297,7 @@ function CardView({
             </LimeButton>
           }
         >
+          {card.icon ? <Emoji name={card.icon} size={64} /> : null}
           <p className="text-lg leading-7">{card.body}</p>
           <ListenButton text={`${card.title}. ${card.body}`} />
           {card.sourceId ? <Source id={card.sourceId} /> : null}
@@ -436,6 +415,11 @@ function CardView({
       return <MythFact card={card} onContinue={onContinue} />;
     case "checklist":
       return <ChecklistItems card={card} lessonId={lessonId} onContinue={onContinue} />;
+    case "emojiList":
+    case "stat":
+    case "chart":
+    case "complete":
+      return <V2CardView card={card} isLast={isLast} onContinue={onContinue} />;
     case "summary":
       return (
         <Stage
