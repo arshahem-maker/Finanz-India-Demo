@@ -8,9 +8,9 @@ const STARS = Array.from({ length: 48 }, (_, i) => ({
 }));
 
 /** Dark star-field behind the laptop presenter panel (MASTER_PROMPT_V2 §14). Decorative, pure CSS. */
-export function StarField({ className }: { className?: string }) {
+export function StarField({ className, base = "bg-forest-900" }: { className?: string; base?: string }) {
   return (
-    <div aria-hidden="true" className={cn("bg-forest-900 pointer-events-none absolute inset-0 overflow-hidden", className)}>
+    <div aria-hidden="true" className={cn(base, "pointer-events-none absolute inset-0 overflow-hidden", className)}>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgb(136_230_73/0.16),transparent_60%)]" />
       {STARS.map((star, i) => (
         <span

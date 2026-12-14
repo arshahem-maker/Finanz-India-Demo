@@ -22,7 +22,7 @@ function Section({
 }) {
   return (
     <section aria-labelledby={id} className="mt-12">
-      <h2 id={id} className="text-forest-900 text-2xl font-bold uppercase">
+      <h2 id={id} className="font-display text-forest-900 text-2xl uppercase">
         {title}
       </h2>
       <div className="text-forest-800 mt-3 space-y-3 text-base leading-7">{children}</div>
@@ -38,7 +38,7 @@ export default function AboutPage() {
         Prototype, not an official Finanz release. Partners are fictional and labelled as such.
       </p>
 
-      <h1 className="text-forest-900 mt-8 text-4xl font-bold uppercase">
+      <h1 className="font-display text-forest-900 mt-8 text-4xl uppercase">
         From first salary to first SIP
       </h1>
       <p className="text-forest-800 mt-3 text-lg leading-7">

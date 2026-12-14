@@ -15,6 +15,7 @@ import {
 import { formatINR } from "@/lib/money";
 import { isLocalMode } from "@/lib/lead-client";
 import { syntheticCohort } from "@/lib/synthetic";
+import { StarField } from "@/components/presenter/star-field";
 
 const POLL_MS = 5000;
 function revenueFor(partners: EnginePartner[], cpa: Record<string, number>): number {
@@ -78,11 +79,12 @@ export function EngineConsole() {
   const revenueInr = merged ? revenueFor(merged.by_partner, cpa) : 0;
 
   return (
-    <main className="bg-forest-900 min-h-dvh px-6 pt-8 pb-16 text-white">
+    <main className="bg-engine isolate relative min-h-dvh px-6 pt-8 pb-16 text-white">
+      <StarField base="bg-engine" className="-z-10" />
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-lime-500 uppercase">Finanz Engine · India</h1>
-          <p className="text-sm text-white/70">Customer Intelligence (demo)</p>
+          <p className="text-lime-500 text-[13px] font-semibold uppercase tracking-wide">Customer intelligence (demo)</p>
+          <h1 className="font-display text-4xl uppercase">Finanz Engine · <span className="text-lime-500">India</span></h1>
         </div>
         <div className="flex items-center gap-4 text-sm">
           <span className="rounded-full border border-white/20 px-3 py-1">
@@ -121,7 +123,7 @@ export function EngineConsole() {
 
       {!merged ? (
         live ? <section className="mt-8 space-y-3" aria-label="Observed demo learning">
-          <h2 className="font-semibold text-lime-300">Unclassified demo activity</h2>
+          <h2 className="text-lime-500 text-[13px] font-semibold uppercase tracking-wide">Unclassified demo activity</h2>
           <p className="text-sm text-white/70">New learning activity events only, over 30 India calendar dates including today. This includes demo or test activity and is not evidence of consumer adoption. Small counts are withheld.</p>
           <div className="grid grid-cols-2 gap-3"><Kpi label="Learners active" value={live.learners_active === null ? "Withheld" : live.learners_active.toLocaleString("en-IN")} /><Kpi label="Meaningful actions" value={live.meaningful_actions === null ? "Withheld" : live.meaningful_actions.toLocaleString("en-IN")} /><Kpi label="Active on two days" value={live.repeat_learners === null ? "Withheld" : live.repeat_learners.toLocaleString("en-IN")} />{(["d1", "d7", "d30"] as const).map((day) => { const cohort = live.retention[day]; return <Kpi key={day} label={`${day.toUpperCase()} exact-day retention`} value={cohort ? `${Math.round(100 * cohort.returned / cohort.eligible)}%` : "Withheld"} sub={cohort ? `${cohort.returned} of ${cohort.eligible} mature learners` : "Small or immature cohorts"} />; })}</div>
           <p className="text-sm text-white/70">Link source is self-reported and unverified. {live.sources ? `Direct ${live.sources.direct}, campus ${live.sources.campus}, community ${live.sources.community}, unknown ${live.sources.unknown}.` : "Source counts withheld for privacy."}</p><p className="text-sm text-white/70">No verified partner receipts are recorded in this demonstration.</p>
@@ -149,14 +151,14 @@ export function EngineConsole() {
           </section>
 
           <section aria-labelledby="funnel-h" className="mt-10">
-            <h2 id="funnel-h" className="font-semibold text-lime-300">
+            <h2 id="funnel-h" className="text-lime-500 text-[13px] font-semibold uppercase tracking-wide">
               Funnel
             </h2>
             <Funnel overview={merged} />
           </section>
 
           <section aria-labelledby="audience-h" className="mt-10">
-            <h2 id="audience-h" className="font-semibold text-lime-300">
+            <h2 id="audience-h" className="text-lime-500 text-[13px] font-semibold uppercase tracking-wide">
               Audience
             </h2>
             <div className="mt-3">
@@ -189,7 +191,7 @@ export function EngineConsole() {
               Assumptions
             </h2>
             {showAssumptions && (
-              <div className="rounded-card mt-4 space-y-4 bg-white/5 p-5 text-sm">
+              <div className="rounded-card mt-4 space-y-4 border border-engine-line bg-engine-card p-5 text-sm">
                 {merged.by_partner.map((p) => (
                   <label key={p.partner_id} className="flex items-center justify-between gap-4">
                     <span>{p.name} CPA (₹)</span>
@@ -241,7 +243,7 @@ export function EngineConsole() {
 
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-card bg-white/5 p-4">
+    <div className="rounded-card border border-engine-line bg-engine-card p-4">
       <div className="text-2xl font-bold text-white">{value}</div>
       <div className="text-xs text-white/70">{label}</div>
       {sub && <div className="text-xs text-white/50">{sub}</div>}
