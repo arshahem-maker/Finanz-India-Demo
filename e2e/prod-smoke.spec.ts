@@ -27,7 +27,8 @@ test('partner journey completes in cloud mode with a real signed postback', asyn
   await page.addInitScript((ids: string[]) => {
     if (localStorage.getItem('finanz-india-v1')) return;
     const progress = Object.fromEntries(ids.map((id) => [id, { completed: true, bestScore: 80, attempts: 1 }]));
-    localStorage.setItem('finanz-india-v1', JSON.stringify({ state: { progress, isAdult: true, answers: { stage: 'first_job', goal: 'first_sip' } }, version: 0 }));
+    const onboardedAt = new Date().toISOString();
+    localStorage.setItem('finanz-india-v1', JSON.stringify({ state: { progress, isAdult: true, onboardedAt, answers: { stage: 'first_job', goal: 'first_sip', isAdult: true, onboardedAt } }, version: 0 }));
   }, SIP_PATH);
 
   // Load the app first so the anonymous session is created before the lead calls.
