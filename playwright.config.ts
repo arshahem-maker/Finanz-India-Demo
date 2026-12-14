@@ -24,6 +24,10 @@ export default defineConfig({
       name: "desktop",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
+    // WebKit on iPhone 14 (MASTER_PROMPT_V2 §15.3). Opt-in with E2E_WEBKIT=1, so the default run stays fast.
+    ...(process.env.E2E_WEBKIT
+      ? [{ name: "webkit-iphone", use: { ...devices["iPhone 14"] } }]
+      : []),
   ],
   webServer: process.env.BASE_URL
     ? undefined
