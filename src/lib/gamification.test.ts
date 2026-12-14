@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import {
+  describe,
+  expect,
+  it } from "vitest";
 
 import {
   applyWrongAnswer,
@@ -7,6 +10,8 @@ import {
   MAX_HEARTS,
   refillHearts,
   touchStreak,
+  pathCompletionBonus,
+  PATH_COMPLETION_KIWIS,
 } from "./gamification";
 
 const T0 = 1_000_000_000_000;
@@ -95,5 +100,26 @@ describe("streak with a clock that moved back", () => {
   it("keeps the streak when the stored day is after today", () => {
     const state = { count: 4, best: 4, freezes: 0, lastActiveDay: "2026-12-10" };
     expect(touchStreak(state, "2026-12-09")).toEqual(state);
+  });
+});
+
+describe("pathCompletionBonus (ADR-055)", () => {
+  const path = ["a", "b", "c"];
+  const done = (...ids: string[]) => (id: string) => ids.includes(id);
+
+  it("pays once, on the completion that finishes the path", () => {
+    expect(pathCompletionBonus({ isFirstCompletion: true, lessonId: "c", pathLessonIds: path, isCompleted: done("a", "b") })).toBe(PATH_COMPLETION_KIWIS);
+  });
+
+  it("pays nothing while other lessons on the path are still open", () => {
+    expect(pathCompletionBonus({ isFirstCompletion: true, lessonId: "b", pathLessonIds: path, isCompleted: done("a") })).toBe(0);
+  });
+
+  it("pays nothing on a repeat completion, even of the last lesson", () => {
+    expect(pathCompletionBonus({ isFirstCompletion: false, lessonId: "c", pathLessonIds: path, isCompleted: done("a", "b", "c") })).toBe(0);
+  });
+
+  it("pays nothing for a lesson that is not on the path", () => {
+    expect(pathCompletionBonus({ isFirstCompletion: true, lessonId: "z", pathLessonIds: path, isCompleted: done("a", "b") })).toBe(0);
   });
 });

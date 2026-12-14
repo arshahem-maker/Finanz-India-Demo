@@ -36,6 +36,29 @@ export interface CompletionInput {
   isFirstCompletion: boolean;
 }
 
+/** Completing a learning path pays this once (ADR-055). complete_lesson_atomic pays the same amount on the server. */
+export const PATH_COMPLETION_KIWIS = 50;
+
+/**
+ * The path bonus, paid only by the completion that finishes a path: it must be the first completion of this
+ * lesson, and every other lesson on the path must already be completed.
+ */
+export function pathCompletionBonus({
+  isFirstCompletion,
+  lessonId,
+  pathLessonIds,
+  isCompleted,
+}: {
+  isFirstCompletion: boolean;
+  lessonId: string;
+  pathLessonIds: readonly string[];
+  isCompleted: (lessonId: string) => boolean;
+}): number {
+  if (!isFirstCompletion || pathLessonIds.length === 0 || !pathLessonIds.includes(lessonId)) return 0;
+  const finishesPath = pathLessonIds.every((id) => id === lessonId || isCompleted(id));
+  return finishesPath ? PATH_COMPLETION_KIWIS : 0;
+}
+
 export interface CompletionReward {
   kiwis: number;
   xp: number;

@@ -23,7 +23,9 @@ import { StatPill } from "@/components/brand/stat-pill";
 import { V2CardView } from "@/components/lesson/lesson-cards-v2";
 import { getFact } from "@/content/facts";
 import type { Lesson, LessonCard } from "@/content/schema";
-import { awardForLessonCompletion, HEART_REFILL_MS } from "@/lib/gamification";
+import { awardForLessonCompletion, HEART_REFILL_MS, pathCompletionBonus } from "@/lib/gamification";
+import { PATH_LESSONS } from "@/content/lessons/paths";
+import { currentPath } from "@/lib/learning-journey";
 import { haptic } from "@/lib/haptics";
 import { playSound } from "@/lib/sound";
 import { shareImage } from "@/lib/share";
@@ -110,19 +112,28 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
       }
     }
     const correctFirst = [...firstTry.values()].filter(Boolean).length;
+    const isFirstCompletion = useAppStore.getState().progress[lesson.id]?.completed !== true;
     const reward = awardForLessonCompletion({
       correctFirstTry: correctFirst,
       totalQuizzes: quizIds.length,
-      isFirstCompletion: useAppStore.getState().progress[lesson.id]?.completed !== true,
+      isFirstCompletion,
     });
+    const storeNow = useAppStore.getState();
+    const pathBonus = pathCompletionBonus({
+      isFirstCompletion,
+      lessonId: lesson.id,
+      pathLessonIds: PATH_LESSONS[currentPath(storeNow.answers, storeNow.activePath)] ?? [],
+      isCompleted: (id) => storeNow.progress[id]?.completed === true,
+    });
+    const kiwisEarned = reward.kiwis + pathBonus;
     const accuracy = quizIds.length === 0 ? null : Math.round((correctFirst / quizIds.length) * 100);
 
     if (story) {
       router.push("/home");
       return;
     }
-    recordLesson(lesson.id, accuracy, reward.kiwis);
-    setResults({ accuracy, kiwis: reward.kiwis });
+    recordLesson(lesson.id, accuracy, kiwisEarned);
+    setResults({ accuracy, kiwis: kiwisEarned });
 
     if (mode === "cloud" && process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE !== "true") {
       const state = useAppStore.getState();
@@ -155,6 +166,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
     return (
       <FullScreenMoment
         headline="Ready to begin?"
+        headlineClassName="text-lime"
         body="Start your journey into money: this first lesson walks you into investing, the Indian way."
         illustration={<Emoji name="rocket" size={120} />}
         action={
