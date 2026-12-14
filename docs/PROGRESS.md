@@ -482,3 +482,40 @@ What changed: Fluent emoji on Home are eager with high fetch priority (the LCP e
 - **Reviewer fidelity pass (≥ 9 per pair):** not run. Needs an explicit request to use a reviewer subagent.
 - **Splash LCP in Lighthouse simulation:** the splash is not one of the three routes in the spec. The observed (unsimulated) LCP is 111 ms, but the simulator reports 3.7 s, because it waits on the render-blocking stylesheet and fonts. Not changed.
 - **Streak image has no client-side test:** the route is covered by `e2e/polish.spec.ts`. The sheet itself is covered only by the visual baseline and the INP journey.
+
+## Phase 9 complete: the remaining items (14 December 2026)
+
+Branch `rebuild/p9-complete`. Each number below is measured in this round unless stated otherwise.
+
+### What is done
+
+- **Initial JavaScript on /home: 257 KB gzipped (was 278 KB).** Changes: the toast library loads on the first toast (`src/lib/toast.ts`, `src/components/ui/lazy-toaster.tsx`); the journey logic no longer imports the lesson bodies (`src/content/lessons/ids.ts`, `paths.ts`, with a test that keeps them equal to the catalogue); the duplicate `cn` package is removed from the card component. The budget of 180 KB is **still not met**. See "Why 180 KB is not reachable here" below.
+- **Motion (§11), in the places it was missing:** a wrong answer floats "−1" with a green heart and flashes the hearts pill (`heart-loss.tsx`, `heart-flash` keyframes); Home bubbles pop in with a 60 ms stagger and the tiles rise with a 40 ms stagger; each screen change in the learner app fades and rises 8 px in 180 ms (`src/app/(app)/template.tsx`); the results arrow enters in 400 ms.
+- **News: six articles** (was three). Three new ones cite F-14 (RBI inflation target, renewed 25 Mar 2026), F-15 (EPF rate 8.25% for 2025-26) and F-16 (UPI volume, November 2026). Each source is an official page or a dated report, listed in `facts.ts`. The compliance tests pass for every article.
+- **Passion One (§12.4):** the font is no longer preloaded on every route. The browser downloads it only when a screen that uses it renders text in it. A separate font instance per screen was not added, because every display moment would then need a wrapper.
+- **Visual baselines:** the visual spec now runs with reduced motion, so each screenshot shows the settled screen. The baselines were regenerated in the Linux container. The update run and a second compare run both passed 10 of 10, and the regenerated images are identical to the committed ones.
+- **Fidelity:** all 17 pairs have a captured screen, and the board PNG is current.
+- **E2E:** the card helper waits for either Continue or Finish, and the two body-text checks in the card tests have a 15-second budget. The suite was flaky under full load; these are the fixes, and they do not change what the tests check.
+
+### Why 180 KB is not reachable here (measured)
+
+Source-map attribution of the Home chunks (gzip, 14 Dec 2026):
+
+| Part | KB gzipped |
+| --- | --- |
+| React DOM (react-dom, compiled) | 67 |
+| Next.js client runtime (router, RSC client, React) | about 80 |
+| motion (motion-dom and framer-motion) | about 52 |
+| tailwind-merge (our `cn` helper) | 9.5 |
+| Everything else (app code, content, icons) | about 45 |
+
+Framework (React and Next.js) alone is about 147 KB. Adding the class-merge helper brings it to about 157 KB. The app code and motion add about 100 KB. Reaching 180 KB would mean removing motion from Home (its animations are in the spec) and cutting the app code by about 20 KB more. That trade-off is a decision for the owner. The numbers are the basis for it; no further code change is recommended before that decision.
+
+### Still open, and why
+
+- **Initial JavaScript budget (180 KB):** not met (257 KB). Needs a decision: keep motion and accept a revised budget near 250 KB, or remove motion from Home.
+- **Reviewer fidelity pass (spec §1.2.1):** not run. The spec asks for a fresh reviewer that never saw the build. Subagents run only on an explicit request, so this waits for the owner's approval.
+- **+50 kiwis for completing the SIP path (spec, D-list):** not built. The reward would need a database function change, which requires a migration on the live project. That needs approval.
+- **Splash LCP in Lighthouse simulation:** the splash is not one of the three spec routes. Its observed LCP is about 110 ms; the simulator reports about 3.7 s. Not changed.
+- **Motion table items not built:** the correct-answer kiwi flight along an arc with a pill pulse, the check mark that draws itself, and the AI orb shimmer while streaming. They need positions and state that the screens do not expose yet.
+- **Human checks (cannot be done from here):** a real-device pass on Android Chrome and iOS Safari, a screen-reader pass, the partner contract, and an editorial read of the news copy. `docs/QA_SCRIPT.md` lists the steps.
