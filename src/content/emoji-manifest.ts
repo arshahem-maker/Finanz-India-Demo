@@ -1,0 +1,77 @@
+// Self-hosted 3D emoji (Microsoft Fluent Emoji, MIT). Each entry maps a slug to its
+// Fluent asset folder and the Unicode glyph it replaces (MASTER_PROMPT_V2 §7).
+// scripts/fetch-emoji.mjs turns these into public/emoji/<slug>.webp.
+export const EMOJI_MANIFEST = {
+  "top-hat": { folder: "Top hat", glyph: "🎩" },
+  "evergreen-tree": { folder: "Evergreen tree", glyph: "🌳" },
+  seedling: { folder: "Seedling", glyph: "🌱" },
+  herb: { folder: "Herb", glyph: "🌿" },
+  rocket: { folder: "Rocket", glyph: "🚀" },
+  "chart-increasing": { folder: "Chart increasing", glyph: "📈" },
+  "chart-decreasing": { folder: "Chart decreasing", glyph: "📉" },
+  "zany-face": { folder: "Zany face", glyph: "🤪" },
+  "open-book": { folder: "Open book", glyph: "📖" },
+  brain: { folder: "Brain", glyph: "🧠" },
+  "wrapped-gift": { folder: "Wrapped gift", glyph: "🎁" },
+  "graduation-cap": { folder: "Graduation cap", glyph: "🎓" },
+  fire: { folder: "Fire", glyph: "🔥" },
+  kiwi: { folder: "Kiwi fruit", glyph: "🥝" },
+  "green-heart": { folder: "Green heart", glyph: "💚" },
+  "red-heart": { folder: "Red heart", glyph: "❤️" },
+  "broken-heart": { folder: "Broken heart", glyph: "💔" },
+  "crystal-ball": { folder: "Crystal ball", glyph: "🔮" },
+  "magnifying-glass": { folder: "Magnifying glass tilted left", glyph: "🔍" },
+  "globe-asia": { folder: "Globe showing asia-australia", glyph: "🌏" },
+  balloon: { folder: "Balloon", glyph: "🎈" },
+  hourglass: { folder: "Hourglass not done", glyph: "⏳" },
+  trophy: { folder: "Trophy", glyph: "🏆" },
+  "money-bag": { folder: "Money bag", glyph: "💰" },
+  "money-with-wings": { folder: "Money with wings", glyph: "💸" },
+  "light-bulb": { folder: "Light bulb", glyph: "💡" },
+  newspaper: { folder: "Newspaper", glyph: "📰" },
+  "cat-face": { folder: "Cat face", glyph: "🐱" },
+  "hot-beverage": { folder: "Hot beverage", glyph: "☕" },
+  "check-mark-button": { folder: "Check mark button", glyph: "✅" },
+  "cross-mark": { folder: "Cross mark", glyph: "❌" },
+  "direct-hit": { folder: "Bullseye", glyph: "🎯" },
+  "party-popper": { folder: "Party popper", glyph: "🎉" },
+  sparkles: { folder: "Sparkles", glyph: "✨" },
+  "glowing-star": { folder: "Glowing star", glyph: "🌟" },
+  "hugging-face": { folder: "Hugging face", glyph: "🤗" },
+  "thinking-face": { folder: "Thinking face", glyph: "🤔" },
+  "pleading-face": { folder: "Pleading face", glyph: "🥺" },
+  "nerd-face": { folder: "Nerd face", glyph: "🤓" },
+  "bank": { folder: "Bank", glyph: "🏦" },
+  "credit-card": { folder: "Credit card", glyph: "💳" },
+  "mobile-phone": { folder: "Mobile phone", glyph: "📱" },
+  "shopping-bags": { folder: "Shopping bags", glyph: "🛍️" },
+  calendar: { folder: "Calendar", glyph: "📅" },
+  bell: { folder: "Bell", glyph: "🔔" },
+  ticket: { folder: "Ticket", glyph: "🎫" },
+  gem: { folder: "Gem stone", glyph: "💎" },
+  warning: { folder: "Warning", glyph: "⚠️" },
+  prohibited: { folder: "Prohibited", glyph: "🚫" },
+  wrench: { folder: "Wrench", glyph: "🔧" },
+  construction: { folder: "Construction", glyph: "🚧" },
+  "ghost": { folder: "Ghost", glyph: "👻" },
+  "dizzy-face": { folder: "Dizzy", glyph: "😵‍💫" },
+  "face-with-tears": { folder: "Face with tears of joy", glyph: "😂" },
+  "scream": { folder: "Face screaming in fear", glyph: "😱" },
+  "crying": { folder: "Crying face", glyph: "😢" },
+  "eye": { folder: "Eye", glyph: "👁️" },
+  "pig-face": { folder: "Pig face", glyph: "🐷" },
+  "coin": { folder: "Coin", glyph: "🪙" },
+  "backpack": { folder: "Backpack", glyph: "🎒" },
+  "briefcase": { folder: "Briefcase", glyph: "💼" },
+  "axe": { folder: "Axe", glyph: "🪓" },
+} as const;
+
+export type EmojiName = keyof typeof EMOJI_MANIFEST;
+
+const GLYPH_TO_NAME = new Map<string, EmojiName>(
+  (Object.keys(EMOJI_MANIFEST) as EmojiName[]).map((name) => [EMOJI_MANIFEST[name].glyph, name]),
+);
+
+export function emojiNameForGlyph(glyph: string): EmojiName | undefined {
+  return GLYPH_TO_NAME.get(glyph);
+}

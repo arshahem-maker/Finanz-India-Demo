@@ -28,12 +28,63 @@
 
   --radius-pill: 9999px;
   --radius-card: 20px; /* finanzapp.io base radius */
-  --radius-sheet: 28px;
+  --radius-sheet: 32px; /* v2 spec */
 
   --shadow-lime-glow: 0 2px 90px rgba(136, 230, 73, 0.5);
   --shadow-button-secondary: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 3px 12px rgba(0, 0, 0, 0.18);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 6px 24px rgba(16, 32, 11, 0.1);
   --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+
+  /* Finanz v2 tokens (MASTER_PROMPT_V2 §5). Added alongside the tokens above; the old names are removed
+     in the phase that rebuilds the components using them. */
+  --color-lime: #88e649;
+  --color-lime-soft: #bff29c;
+  --color-lime-hover: #9fe870;
+  --color-lime-tint: #f0fce8;
+  --color-forest: #17380e;
+  --color-forest-deep: #0d3302;
+  --color-forest-black: #010600;
+  --color-forest-night: #081e03;
+  --color-grass: #0f820d;
+  --color-grass-dark: #005900;
+  --color-chat-user: #186112;
+  --color-check: #0d7e00;
+  --color-ring-from: #a2ec70;
+  --color-ring-to: #41aa12;
+  --color-good: #37b739;
+  --color-bad: #d14848;
+  --color-ink: #0e0f0c;
+  --color-ink-2: #454745;
+  --color-ink-3: #6a6c6a;
+  --color-ink-4: #9aa19c;
+  --color-line: #d9d9d9;
+  --color-line-strong: #c2c2c2;
+  --color-chip: #edefea;
+  --color-selected: #ebeee7;
+  --color-surface-2: #fafafa;
+  --color-tile-border: #9cc195;
+  --color-dot-empty: #eaf6ec;
+  --color-tint-mint: #f0fce8;
+  --color-tint-peach: #ffefe5;
+  --color-tint-lilac: #f5e3f3;
+  --color-tint-sky: #daf4f5;
+  --color-callout: #eaf8e1;
+  --color-callout-border: #d6f5c9;
+  --color-sum-blue: #e4f2fd;
+  --color-sum-blue-line: #d8e4ec;
+  --color-sum-yellow: #fcf9c4;
+  --color-sum-yellow-line: #f1eaa0;
+  --color-sum-green: #e6f4e4;
+  --color-sum-green-line: #cde8c9;
+  --color-sum-lilac: #f2d9f5;
+  --color-sum-lilac-line: #e3bde9;
+  --color-quiz-pill: #fff3c4;
+  --color-ai-top: #c9dfb7;
+  --radius-tile: 22px;
+  --shadow-soft: 0 6px 24px rgba(14, 15, 12, 0.08);
+  --shadow-bubble: 0 2px 10px rgba(14, 15, 12, 0.06);
+  --shadow-tab: 0 -1px 0 #eceeea, 0 -8px 24px rgba(14, 15, 12, 0.05);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* shadcn semantic variables, mapped to the Finanz palette. Light surfaces by default. */
