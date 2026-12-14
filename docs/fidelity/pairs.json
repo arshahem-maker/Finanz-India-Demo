@@ -25,12 +25,12 @@
     "note": "Build a habit"
   },
   {
-    "ours": "lesson-card.png",
+    "ours": "lesson-list.png",
     "ref": "store-05.png",
     "note": "Lesson summary"
   },
   {
-    "ours": "quiz.png",
+    "ours": "lesson-quiz.png",
     "ref": "store-06.png",
     "note": "Quiz"
   },
