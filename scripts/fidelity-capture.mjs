@@ -11,6 +11,8 @@ const SHOTS = [
   { file: 'splash.png', route: '/' },
   { file: 'onboarding-1.png', route: '/start', seeded: false },
   { file: 'home.png', route: '/home', seeded: true },
+  { file: 'academy.png', route: '/academy', seeded: true },
+  { file: 'ai.png', route: '/ai', seeded: true },
   { file: 'lesson-intro.png', route: '/lesson/welcome-to-finanz', seeded: true },
   { file: 'lesson-list.png', route: '/lesson/welcome-to-finanz', seeded: true, advance: { buttons: ["Let's start!", 'Continue'], until: 'How many times' } },
   { file: 'lesson-quiz.png', route: '/lesson/welcome-to-finanz', seeded: true, advance: { buttons: ['Let\'s start!', 'Continue'], until: 'Test yourself' } },
