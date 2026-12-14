@@ -11,6 +11,9 @@ const SHOTS = [
   { file: 'splash.png', route: '/' },
   { file: 'onboarding-1.png', route: '/start', seeded: false },
   { file: 'home.png', route: '/home', seeded: true },
+  { file: 'lesson-intro.png', route: '/lesson/welcome-to-finanz', seeded: true },
+  { file: 'lesson-list.png', route: '/lesson/welcome-to-finanz', seeded: true, advance: { buttons: ["Let's start!", 'Continue'], until: 'How many times' } },
+  { file: 'lesson-quiz.png', route: '/lesson/welcome-to-finanz', seeded: true, advance: { buttons: ['Let\'s start!', 'Continue'], until: 'Test yourself' } },
 ];
 
 await mkdir(OUT, { recursive: true });
@@ -39,6 +42,21 @@ for (const shot of SHOTS) {
   }
   await page.goto(`${BASE}${shot.route}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(600);
+  // Lesson screens: step forward with the button named in `until` (e.g. "Continue") until the given text shows.
+  if (shot.advance) {
+    for (let i = 0; i < 8; i++) {
+      const target = page.getByText(shot.advance.until, { exact: false }).first();
+      if (await target.waitFor({ timeout: 1200 }).then(() => true, () => false)) break;
+      for (const name of shot.advance.buttons) {
+        const button = page.getByRole('button', { name, exact: true }).first();
+        if (await button.isVisible().catch(() => false)) {
+          await button.click({ timeout: 3000 }).catch(() => undefined);
+          break;
+        }
+      }
+      await page.waitForTimeout(350);
+    }
+  }
   await page.screenshot({ path: path.join(OUT, shot.file) });
   await context.close();
   console.log(`captured ${shot.file}`);
