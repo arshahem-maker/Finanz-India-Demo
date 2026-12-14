@@ -13,7 +13,8 @@ export const welcomeToFinanz: Lesson = {
       icon: "hugging-face",
       title: "Welcome!",
       body: "Talking about money and investing can feel scary, confusing or complicated. From today, let go of those frustrating feelings.",
-      callout: "If this is your first time in the world of personal finance, know this: with us there's nothing to fear.",
+      callout:
+        "If this is your first time in the world of personal finance, know this: with us there's nothing to fear.",
     },
     {
       type: "emojiList",
@@ -25,7 +26,8 @@ export const welcomeToFinanz: Lesson = {
         { icon: "crystal-ball", text: "Start thinking about your future" },
         { icon: "coin", text: "Just buy gold, beta" },
       ],
-      callout: "However many times it was, the real problem is something else: nobody ever really helped you…",
+      callout:
+        "However many times it was, the real problem is something else: nobody ever really helped you…",
     },
     {
       type: "concept",
@@ -55,7 +57,8 @@ export const welcomeToFinanz: Lesson = {
       kind: "lesson1-invested",
       title: "What if we'd invested it?",
       body: "Investing the same amount at an assumed 8% a year, after 20 years you'd have about ₹11.4 lakh. See the difference? It's not just important: it's huge.",
-      footnote: "Assumes a constant 8% a year to show how compounding works. Real returns vary and can be negative. Not a prediction.",
+      footnote:
+        "Assumes a constant 8% a year to show how compounding works. Real returns vary and can be negative. Not a prediction.",
     },
     {
       type: "quiz",
@@ -63,10 +66,30 @@ export const welcomeToFinanz: Lesson = {
       title: "Test yourself",
       question: "What quietly shrinks money that sits idle for years?",
       options: [
-        { id: "inflation", label: "Inflation", correct: true, feedback: "Yes. Rising prices cut what each rupee can buy." },
-        { id: "interest", label: "Interest", correct: false, feedback: "Interest usually adds to money, so it is not the shrinking force here." },
-        { id: "upi-fees", label: "UPI fees", correct: false, feedback: "UPI fees are small, and they do not erode idle savings." },
-        { id: "savings-tax", label: "Taxes on savings only", correct: false, feedback: "Tax can matter, but inflation affects every idle rupee." },
+        {
+          id: "inflation",
+          label: "Inflation",
+          correct: true,
+          feedback: "Yes. Rising prices cut what each rupee can buy.",
+        },
+        {
+          id: "interest",
+          label: "Interest",
+          correct: false,
+          feedback: "Interest usually adds to money, so it is not the shrinking force here.",
+        },
+        {
+          id: "upi-fees",
+          label: "UPI fees",
+          correct: false,
+          feedback: "UPI fees are small, and they do not erode idle savings.",
+        },
+        {
+          id: "savings-tax",
+          label: "Taxes on savings only",
+          correct: false,
+          feedback: "Tax can matter, but inflation affects every idle rupee.",
+        },
       ],
     },
     {
@@ -74,7 +97,8 @@ export const welcomeToFinanz: Lesson = {
       icon: "party-popper",
       title: "Congratulations, first lesson done!",
       body: "From here you'll unlock all our paths, each built to help you reach one goal. Every path is split into short lessons like this one: a chai break's worth of something useful.",
-      callout: "Did we convince you to give us 5 minutes a day? This was just the first of many lessons that'll help you grow!",
+      callout:
+        "Did we convince you to give us 5 minutes a day? This was just the first of many lessons that'll help you grow!",
     },
   ],
 };

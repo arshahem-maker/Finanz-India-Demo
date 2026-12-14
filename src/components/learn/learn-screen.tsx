@@ -1,5 +1,6 @@
 "use client";
 
+import { LessonTitle } from "@/components/fz";
 import Link from "next/link";
 import { Check, Circle } from "lucide-react";
 
@@ -53,7 +54,7 @@ export function LearnScreen() {
                       ) : (
                         <Circle aria-hidden="true" className="text-forest-300 size-4" />
                       )}
-                      <span className="flex-1">{lesson.title}</span>
+                      <span className="flex-1"><LessonTitle title={lesson.title} /></span>
                       <span className="sr-only">{isDone ? "completed" : "not started"}</span>
                     </Link>
                   </li>

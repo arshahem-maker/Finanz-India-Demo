@@ -13,6 +13,8 @@ test("a fresh learner completes the five lessons and may decline the offer", asy
     await page.getByRole("link", { name: /Start your journey!|Continue your journey/ }).click();
     await expect(page).toHaveURL(new RegExp(`/lesson/${lessonId}$`));
     const lesson = LESSONS[lessonId];
+    // Lesson 1 opens on a dark "Ready to begin?" moment before its first card (MASTER_PROMPT_V2 §9.3).
+    if (lessonId === "welcome-to-finanz") await page.getByRole("button", { name: "Let's start!", exact: true }).click();
     for (const card of lesson.cards) {
       if (card.type === "quiz") await page.getByRole("button", { name: card.options.find((option) => option.correct)!.label, exact: true }).click();
       if (card.type === "poll") await page.getByRole("button", { name: card.options[0].label, exact: true }).click();

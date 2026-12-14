@@ -358,4 +358,5 @@ Not checked, and not claimed:
 - Phase 3 (shell and routes): in progress on `rebuild/p3-shell`. Routes moved, 308 redirects in place (ADR-044), five-tab bar, Profile behind the avatar, shop at `/shop`. News and Kiwi Party are stubs.
 - Phase 4 (splash, onboarding, Home): in progress on `rebuild/p4-onboarding-home`. Eight-step onboarding, truthful splash, rebuilt Home, payday moved to Profile (ADR-045, D13–D16). Fidelity captures in `docs/fidelity/ours/`. Formal ≥9 scores need the reviewer pass; not claimed here.
 - Phase 5 (lesson engine), part 1: in progress on `rebuild/p5-lessons`. Lesson 1 `welcome-to-finanz` with computed charts (`src/lib/lesson1.ts`, tested to the rupee), four new card types, Finanz lesson header and floating AI button (ADR-046). Still to do: re-type the 16 lessons, restyle quiz, results, streak and out-of-hearts, dark intro.
+- Phase 5 part 2 (16 lessons retyped, quiz, results, out-of-hearts, dark intro): in progress on `rebuild/p5-lessons-retype`. ADR-047. Fidelity scores for lesson screens not yet run.
 - Phases 6–9: not started.

@@ -44,6 +44,7 @@ test("out of hearts offers practice, and practice refills hearts", async ({ page
   await page.goto("/lesson/sip-habit-not-hype");
 
   await page.getByRole("button", { name: "Continue" }).click(); // intro
+  await page.getByRole("button", { name: "Continue" }).click(); // what you'll learn
   await page.getByRole("button", { name: "Continue" }).click(); // concept
   await page.getByRole("button", { name: "Continue" }).click(); // slider
 

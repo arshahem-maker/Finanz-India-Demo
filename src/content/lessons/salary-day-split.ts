@@ -4,30 +4,39 @@ import type { Lesson } from "../schema";
 // uses a checklist of the four buckets until the splitter card exists.
 export const salaryDaySplit: Lesson = {
   id: "salary-day-split",
-  title: "Split it on day one",
+  title: "💸 Split it on day one",
   pathId: "salary-path",
   minutes: 4,
   cards: [
     {
       type: "intro",
-      title: "PAYDAY IS HERE",
+      title: "Payday is here",
       body: "Your salary lands. Before the UPI apps and food delivery start, decide where each rupee goes.",
     },
     {
+      type: "emojiList",
+      title: "What you'll learn",
+      items: [
+        { icon: "money-with-wings", text: "Where your salary goes on payday" },
+        { icon: "calendar", text: "Why the split is decided before the month starts" },
+        { icon: "money-bag", text: "What is left after the essentials, and what to do with it" },
+      ],
+    },
+    {
       type: "concept",
-      title: "A STARTER SPLIT",
+      title: "A starter split",
       body: "A common starter split for a first job has four buckets: needs (rent, food, travel, bills), family support, saving and investing, and wants. The percentages are a starting point, not a rule. Adjust them to your rent and city.",
     },
     {
       type: "splitter",
-      title: "SPLIT YOUR PAY",
+      title: "Split your pay",
       body: "Start from the India starter split, then move the buckets to fit your rent and city. They always add up to 100%.",
       footnote: "Illustration only. The percentages are a starting point, not a rule.",
     },
     {
       type: "poll",
       id: "salary-eats-first",
-      title: "WHAT EATS SALARY FIRST?",
+      title: "What eats salary first?",
       question: "Which bucket usually runs out first for you?",
       options: [
         { id: "rent", label: "Rent" },
@@ -39,13 +48,13 @@ export const salaryDaySplit: Lesson = {
     },
     {
       type: "mythfact",
-      title: "INVEST WHAT'S LEFT?",
+      title: "Invest what's left?",
       myth: "Invest whatever is left at the end of the month.",
       fact: "Some people set money aside on payday, before they spend. A fixed amount builds the habit, even when it starts small.",
     },
     {
       type: "summary",
-      title: "DECIDE BEFORE THE MONTH",
+      title: "Decide before the month",
       takeaways: [
         "Decide the split before the month starts.",
         "Some people invest on payday rather than at month end.",
