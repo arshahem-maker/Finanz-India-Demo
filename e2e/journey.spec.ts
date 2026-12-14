@@ -299,15 +299,19 @@ test.describe('Finanz AI', () => {
 });
 
 test.describe('Interactive lesson cards', () => {
+  // Steps forward one card at a time. A card change animates (the old card leaves while the new one
+  // arrives), so after each tap the helper waits for the card heading to change. That stops a second tap
+  // from landing on the leaving card's Continue button and skipping a card.
   async function advanceTo(page: Page, title: string) {
-    for (let i = 0; i < 8; i++) {
-      // Wait for the card to settle (the card change animates): the title or the next Continue must show.
-      const title_ = page.getByText(title, { exact: true });
-      // A card ends with Continue, or with Finish on the summary and complete cards.
-      const next = page.getByRole('button', { name: /^(Continue|Finish)$/ });
-      await expect(title_.or(next).first()).toBeVisible({ timeout: 15000 });
-      if (await title_.isVisible()) return;
-      await next.first().click();
+    const heading = page.locator('main h1, main h2').first();
+    const titleCard = page.getByText(title, { exact: true }).first();
+    const next = page.getByRole('button', { name: /^(Continue|Finish)$/ }).first();
+    for (let i = 0; i < 10; i++) {
+      await expect(titleCard.or(next).first()).toBeVisible({ timeout: 15000 });
+      if (await titleCard.isVisible()) return;
+      const before = (await heading.textContent()) ?? '';
+      await next.click();
+      await expect(heading).not.toHaveText(before, { timeout: 15000 });
     }
     throw new Error(`card "${title}" not reached`);
   }
