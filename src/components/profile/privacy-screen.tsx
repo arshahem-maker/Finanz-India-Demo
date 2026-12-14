@@ -5,8 +5,7 @@ import { flushLessonSync } from "@/lib/store/lesson-sync";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { FzButton } from "@/components/fz";
 import { isLocalMode } from "@/lib/lead-client";
 import { useAppStore } from "@/lib/store/app-store";
 import { resetAnonymousSession } from "@/lib/supabase/anonymous";
@@ -98,7 +97,7 @@ export function PrivacyScreen() {
   return (
     <div className="space-y-6 px-4 pt-4 pb-8">
       <header>
-        <h1 className="text-forest-900 font-display text-3xl uppercase">Your data</h1>
+        <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-ink">Your data</h1>
         <p className="text-forest-600 mt-1 text-sm">
           {isLocalMode()
             ? "Local demo mode: your data is kept on this device only."
@@ -106,22 +105,18 @@ export function PrivacyScreen() {
         </p>
       </header>
 
-      <Card className="bg-white p-5">
-        <h2 className="text-forest-900 font-semibold">Download a copy</h2>
+      <section className="rounded-card bg-surface p-5 shadow-soft">
+        <h2 className="text-[20px] font-bold text-ink">Download a copy</h2>
         <p className="text-forest-600 mt-1 text-sm">
           A JSON file with your answers, progress, leads and consents.
         </p>
-        <Button
-          onClick={exportData}
-          className="text-forest-900 mt-4 w-full bg-lime-500 hover:bg-lime-400"
-          size="lg"
-        >
+        <FzButton onClick={exportData} className="mt-4 w-full">
           Download my data
-        </Button>
-      </Card>
+        </FzButton>
+      </section>
 
-      <Card className="bg-white p-5">
-        <h2 className="text-forest-900 font-semibold">Erase everything</h2>
+      <section className="rounded-card bg-surface p-5 shadow-soft">
+        <h2 className="text-[20px] font-bold text-ink">Erase everything</h2>
         <p className="text-forest-600 mt-1 text-sm">
           This removes your profile, progress, leads and consent records. It cannot be undone. Type
           DELETE to confirm.
@@ -136,16 +131,15 @@ export function PrivacyScreen() {
           className="border-forest-200 mt-3 w-full rounded-lg border px-3 py-2 text-sm"
           autoComplete="off"
         />
-        <Button
+        <FzButton
+          variant="secondary"
           onClick={erase}
           disabled={confirmText !== "DELETE" || busy}
-          variant="outline"
-          className="mt-3 w-full border-red-300 text-red-700 hover:bg-red-50"
-          size="lg"
+          className="mt-3 w-full text-bad!"
         >
           {busy ? "Erasing..." : "Erase my data"}
-        </Button>
-      </Card>
+        </FzButton>
+      </section>
 
       {message && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">

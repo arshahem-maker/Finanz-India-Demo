@@ -63,5 +63,25 @@
     "ours": "lesson-intro.png",
     "ref": "engine-lesson-02.png",
     "note": "Ready to begin? (dark intro)"
+  },
+  {
+    "ours": "news.png",
+    "ref": null,
+    "note": "News feed (inferred, I2)"
+  },
+  {
+    "ours": "shop.png",
+    "ref": null,
+    "note": "Shop (inferred, I3)"
+  },
+  {
+    "ours": "profile.png",
+    "ref": null,
+    "note": "Profile (inferred, I4)"
+  },
+  {
+    "ours": "kiwi-party.png",
+    "ref": null,
+    "note": "Kiwi Party"
   }
 ]

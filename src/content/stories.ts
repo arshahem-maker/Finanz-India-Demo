@@ -42,14 +42,14 @@ export const STORIES: readonly Story[] = [
     ],
   },
   {
-    id: "story-salary-day",
-    title: "Salary day",
+    id: "story-global",
+    title: "Global",
     cards: [
-      { type: "intro", title: "SALARY DAY", body: "The first salary feels like a win. Let's make it work for the next one too." },
-      { type: "concept", title: "PAYDAY ORDER", body: "Pay the needs, set the savings and investing amount, then spend what is left within a limit you chose." },
-      { type: "mythfact", title: "SAVE WHAT'S LEFT", myth: "Save whatever remains at the end of the month.", fact: "Many people save first on payday, because a fixed amount builds the habit, even when it starts small." },
-      { type: "concept", title: "KNOW YOUR IN-HAND", body: "Plan from the amount that lands in your account, not from the CTC on your offer letter.", glossary: "In-hand salary" },
-      { type: "summary", title: "PLAN PAYDAY", takeaways: ["Pay the needs first.", "Plan an investing amount for payday.", "Plan from in-hand pay."], nextUp: "Split your salary" },
+      { type: "intro", title: "Money around the world", body: "Every country has its own money habits. Here are three ideas that travel well, explained for India." },
+      { type: "concept", title: "Prices rise almost everywhere", body: "In most countries, prices tend to rise over time. The pace changes from place to place and year to year, so compare it with your own salary increase." },
+      { type: "concept", title: "Currencies move too", body: "When the rupee buys less of another currency, things you import can cost more, such as travel or gadgets. It helps to know this even if you never travel." },
+      { type: "mythfact", title: "Foreign markets always do better", myth: "Markets abroad always do better than the market in India.", fact: "No market does best every year. Results differ by place and period, and past results do not show what comes next." },
+      { type: "summary", title: "Think widely, check locally", takeaways: ["Prices change everywhere, at different speeds.", "A weaker rupee can make imports dearer.", "No single place wins every year."], nextUp: "Back to Home" },
     ],
   },
 ];
