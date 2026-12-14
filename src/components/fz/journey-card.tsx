@@ -27,7 +27,7 @@ export function JourneyCard({
       />
       <div className="relative flex flex-col items-center px-6 pt-8">
         <div className="relative grid size-32 place-items-center" aria-hidden>
-          <Emoji name="open-book" size={112} />
+          <Emoji name="open-book" size={112} eager />
         </div>
         <h2 className="mt-4 text-center text-[24px] font-semibold leading-[30px]">{title}</h2>
         {caption ? <p className="mt-1 text-center text-[14px] text-surface/70">{caption}</p> : null}

@@ -14,6 +14,8 @@ const passionOne = Passion_One({
   subsets: ["latin"],
   variable: "--font-passion-one",
   display: "swap",
+  // Not preloaded: only the display moments use it, so other routes do not download it first.
+  preload: false,
 });
 
 // latin-ext carries the rupee sign (U+20B9), which the latin subset lacks.

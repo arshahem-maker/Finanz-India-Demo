@@ -1,6 +1,7 @@
 import type { EmojiName } from "@/content/emoji-manifest";
 
 // Renders a self-hosted 3D emoji (public/emoji/<name>.webp). Decorative unless a label is given.
+// Above-the-fold emoji on Home pass eager: they load at high priority (MASTER_PROMPT_V2 §12.3).
 export function Emoji({
   name,
   size = 32,
@@ -24,6 +25,7 @@ export function Emoji({
       aria-hidden={label ? undefined : true}
       decoding="async"
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : "auto"}
       className={className}
     />
   );
