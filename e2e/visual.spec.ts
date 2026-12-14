@@ -8,6 +8,10 @@ import { LESSONS } from "../src/content/lessons";
 test.skip(({ isMobile, browserName }) => browserName !== "chromium" || !isMobile, "Visual baselines are the Pixel 7 profile only.");
 test.skip(process.platform !== "linux", "Visual baselines are generated on Linux (see docs/QA_SCRIPT.md).");
 
+// Motion (§11) is part of the product, but a screenshot must not catch a transition halfway. Reduced motion
+// makes the entrances instant, so every baseline shows the settled screen.
+test.use({ reducedMotion: "reduce" });
+
 const STORE_KEY = "finanz-india-v1";
 const LESSON_ID = "welcome-to-finanz";
 const COMPARE = { maxDiffPixelRatio: 0.01, animations: "disabled" as const };

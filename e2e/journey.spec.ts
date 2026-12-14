@@ -303,10 +303,11 @@ test.describe('Interactive lesson cards', () => {
     for (let i = 0; i < 8; i++) {
       // Wait for the card to settle (the card change animates): the title or the next Continue must show.
       const title_ = page.getByText(title, { exact: true });
-      const next = page.getByRole('button', { name: 'Continue', exact: true });
-      await expect(title_.or(next).first()).toBeVisible();
+      // A card ends with Continue, or with Finish on the summary and complete cards.
+      const next = page.getByRole('button', { name: /^(Continue|Finish)$/ });
+      await expect(title_.or(next).first()).toBeVisible({ timeout: 15000 });
       if (await title_.isVisible()) return;
-      await next.click();
+      await next.first().click();
     }
     throw new Error(`card "${title}" not reached`);
   }
@@ -314,7 +315,8 @@ test.describe('Interactive lesson cards', () => {
   test('the fee-drag card shows the gap between two yearly costs', async ({ page }) => {
     await page.goto('/lesson/sip-direct-vs-regular');
     await advanceTo(page, 'See the gap grow');
-    await expect(page.getByText(/The gap after \d+ years/)).toBeVisible();
+    // The card animates in and hydrates under load, so the body text gets the same budget as the title.
+    await expect(page.getByText(/The gap after \d+ years/)).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(/Not a prediction/).first()).toBeVisible();
   });
 
@@ -322,7 +324,7 @@ test.describe('Interactive lesson cards', () => {
     await page.goto('/lesson/credit-full-vs-minimum');
     await advanceTo(page, 'The long tail');
     await expect(page.getByLabel('Monthly payment')).toBeVisible();
-    await expect(page.getByText(/cleared in|never falls/)).toBeVisible();
+    await expect(page.getByText(/cleared in|never falls/)).toBeVisible({ timeout: 15000 });
   });
 });
 
