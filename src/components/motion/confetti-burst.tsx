@@ -3,7 +3,9 @@
 import { useEffect } from "react";
 import confetti from "canvas-confetti";
 
-const PALETTE = ["#88E649", "#BFF29C", "#FFFFFF", "#FF9933"];
+import { BRAND } from "@/lib/brand-colors";
+
+const PALETTE = [BRAND.lime, BRAND.limeSoft, BRAND.white, BRAND.saffron];
 
 /** One confetti burst on mount, in the Finanz palette. Skipped under prefers-reduced-motion (§7.5). */
 export function ConfettiBurst() {

@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand-colors";
 import { ThemeSync } from "@/components/shop/theme-sync";
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#17380e",
+  themeColor: BRAND.forest,
   width: "device-width",
   initialScale: 1,
 };
