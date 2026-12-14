@@ -45,6 +45,10 @@ export function ProfileScreen() {
   const progress = useAppStore((s) => s.progress);
   const frame = useAppStore((s) => s.frame);
   const streak = useAppStore((s) => s.streak);
+  const soundOn = useAppStore((s) => s.soundOn) !== false;
+  const hapticsOn = useAppStore((s) => s.hapticsOn) !== false;
+  const setSoundOn = useAppStore((s) => s.setSoundOn);
+  const setHapticsOn = useAppStore((s) => s.setHapticsOn);
   const savedSplit = useAppStore((s) => s.savedSplit);
   const [saved, setSaved] = useState<string | null>(null);
   const [name, setName] = useState(answers.name ?? "");
@@ -96,6 +100,14 @@ export function ProfileScreen() {
         <Stat icon="kiwi" label="Kiwis" value={kiwis} />
         <Stat icon="green-heart" label="Hearts" value={hearts} />
       </div>
+
+      <section aria-labelledby="settings" className="rounded-card bg-surface p-5 shadow-soft">
+        <h2 id="settings" className="text-[20px] font-bold text-ink">Settings</h2>
+        <div className="mt-2 divide-y divide-line">
+          <SettingSwitch label="Sound effects" on={soundOn} onChange={setSoundOn} />
+          <SettingSwitch label="Haptics" on={hapticsOn} onChange={setHapticsOn} />
+        </div>
+      </section>
 
       <PaydayCard payday={answers.payday} />
 
@@ -215,6 +227,25 @@ function Stat({ icon, label, value }: { icon: EmojiName; label: string; value: n
       <Emoji name={icon} size={28} />
       <div className="text-[18px] font-bold tabular-nums text-ink">{value}</div>
       <div className="text-[12px] text-ink-3">{label}</div>
+    </div>
+  );
+}
+
+/** A labelled on/off switch (MASTER_PROMPT_V2 §9.13). Lime when on. */
+function SettingSwitch({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <div className="flex items-center justify-between py-3">
+      <span className="text-[16px] text-ink">{label}</span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label={label}
+        onClick={() => onChange(!on)}
+        className={`relative h-8 w-14 rounded-pill transition-colors ${on ? "bg-lime" : "bg-line"}`}
+      >
+        <span className={`absolute top-1 size-6 rounded-full bg-surface shadow-bubble transition-transform ${on ? "translate-x-7" : "translate-x-1"}`} />
+      </button>
     </div>
   );
 }

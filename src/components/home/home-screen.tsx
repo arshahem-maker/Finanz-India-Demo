@@ -48,7 +48,22 @@ export function HomeScreen() {
 
   if (!hydrated || !onboardedAt) {
     // Shown until the device copy loads. It holds no personal data.
-    return <div aria-busy="true" aria-label="Loading your progress" className="min-h-[60vh] bg-surface" />;
+    // Skeleton in the shape of Home, so the page does not jump when the device copy arrives (MASTER_PROMPT_V2 §12.5).
+    return (
+      <div aria-busy="true" aria-label="Loading your progress" className="flex flex-col gap-6 px-5 pt-2">
+        <div className="flex gap-4">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="size-[84px] shrink-0 animate-pulse rounded-full bg-chip" />
+          ))}
+        </div>
+        <div className="h-[380px] animate-pulse rounded-tile bg-forest-deep/20" />
+        <div className="flex gap-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-[150px] flex-1 animate-pulse rounded-card bg-chip" />
+          ))}
+        </div>
+      </div>
+    );
   }
 
   const journey = learningJourney(answers, progress, activePath);

@@ -83,6 +83,9 @@ export interface AppState {
   leads: Record<string, LocalLead>;
   /** The salary split the learner saved in the splitter tool (whole percentages, sum 100). */
   savedSplit: { needs: number; family: number; invest: number; wants: number } | null;
+  /** Sound effects and haptics, on by default (MASTER_PROMPT_V2 §9.13). Undefined in old saves means on. */
+  soundOn: boolean;
+  hapticsOn: boolean;
   streak: StreakState;
   /** Kiwi shop: owned item ids, and what is equipped. Cosmetic only. */
   owned: string[];
@@ -97,6 +100,8 @@ export interface AppState {
   recordExercise: (operationId: string) => void;
   completeOnboarding: (action: SyncAction) => void;
   setPayday: (payday: number | undefined) => void;
+  setSoundOn: (on: boolean) => void;
+  setHapticsOn: (on: boolean) => void;
   ackSync: (ids: string[]) => void;
   bindSyncOwner: (id: string, ownerId: string) => void;
   queueLesson: (lesson: PendingLesson) => void;
@@ -145,6 +150,8 @@ const INITIAL = {
   pendingLessons: [] as PendingLesson[],
   leads: {} as Record<string, LocalLead>,
   savedSplit: null as { needs: number; family: number; invest: number; wants: number } | null,
+  soundOn: true,
+  hapticsOn: true,
   streak: { count: 0, best: 0, freezes: 1, lastActiveDay: null } as StreakState,
   owned: [] as string[],
   theme: "lime" as ThemeId,
@@ -164,6 +171,8 @@ export const useAppStore = create<AppState>()(
       setChecklistItem: (key, itemId, status) => set((s) => ({ checklists: { ...s.checklists, [key]: { ...s.checklists[key], [itemId]: status } } })),
       recordExercise: (operationId) => set((s) => ({ activities: s.activities.some((activity) => activity.operationId === operationId) ? s.activities : [...s.activities, { operationId, kind: "exercise_completed", at: new Date().toISOString() }] })),
       setPayday: (payday) => set((s) => ({ answers: { ...s.answers, payday } })),
+      setSoundOn: (soundOn) => set({ soundOn }),
+      setHapticsOn: (hapticsOn) => set({ hapticsOn }),
 
       // Local first: the UI moves on at once. The server reply later reconciles kiwis and hearts.
       completeOnboarding: (action) =>
@@ -298,6 +307,8 @@ export const useAppStore = create<AppState>()(
         pendingLessons: s.pendingLessons,
         leads: s.leads,
         savedSplit: s.savedSplit,
+        soundOn: s.soundOn,
+        hapticsOn: s.hapticsOn,
         streak: s.streak,
         owned: s.owned,
         theme: s.theme,
