@@ -20,7 +20,7 @@ Keys in presenter mode: 1 to 7 jump to a step, E opens the engine console, R res
 | 0:15 | Onboarding | "Three questions and a plan. Income is never asked." | Pick a goal, then "Continue". Stop at the plan screen. |
 | 0:35 | Home | "One next step, not a wall of products." | `/home`. Show "Your personal path" and the story bubbles. |
 | 0:50 | First lesson | "Lesson one works out what inflation does to salary cash, with the rupee maths on screen." | Open "Welcome to Finanz". Tap through two cards and answer one quiz. |
-| 1:15 | Results and streak | "Each lesson ends with a result you can share as an image." | Results screen. Mention the share button (the image is 1080 by 1920). |
+| 1:15 | Results and streak | "Each lesson ends with a result you can share as an image." | Results screen, then the streak. Presenter step 4 opens the streak sheet with the share button (the image is 1080 by 1920). |
 | 1:25 | Partner offer | "The offer comes only after the learning path. It is labelled sponsored, the partner is fictional, and 'Not now' has the same weight as 'Continue'." | `/offer/...` from the presenter step 5. Point at "Sponsored" and "Not now". |
 | 1:40 | Consent | "Nothing is shared with the partner in this demo. Consent is explicit and unticked." | Step 6 in the presenter. Read the consent line aloud. |
 | 1:50 | Done | "Every partner step sends a signed postback, the same integration a real partner would use." | Step 7, the done screen. |

@@ -349,3 +349,14 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - **Legacy removed.** The lime button, glass, aurora background, the unused dialog and sheet components, and the old dev kitchen sink. Error and not-found use `FzButton`.
 - **About.** Credits list Fluent Emoji (MIT), the reference-screenshot permission and the font licences, with a link to the fidelity board.
 - **Not done in this phase.** The engine console layout was not re-skinned to §14. The streak share screen is still missing. INP and visual baselines are not measured. The reviewer pass is not run. The full e2e suite runs at the end of the session, and CI runs it on this PR.
+
+## ADR-053: Phase 9 finish — performance measured, visual baselines in the Linux container, budgets reported honestly
+
+- **Measure what the spec names, on the spec's routes.** Lighthouse CI (`lighthouserc.json`) audits `/home`, `/academy` (the target of `/learn`) and `/lesson/welcome-to-finanz`, with a learner seeded on the device. All three meet the performance, LCP, CLS and TBT targets. INP is measured with the web-vitals library in Playwright (`e2e/vitals.spec.ts`).
+- **The 180 KB initial JavaScript budget is not met (277 KB cold).** The framework accounts for most of it (React DOM, the Next.js client runtime, motion). Reaching the budget means replacing React or Next.js, which spec §1.1 rules out. The gap is recorded in PROGRESS.md and needs a decision on the budget.
+- **Visual baselines are Linux images, generated in the official Playwright container** (`mcr.microsoft.com/playwright:v1.66.0-noble`), so they match CI. The spec skips on other platforms rather than comparing against the wrong images. A second run in compare mode passed, so the baselines are stable.
+- **Lesson card change:** the outgoing card leaves in 110 ms and the incoming card arrives in 220 ms (sequential, `mode="wait"`). Reduced motion keeps a 150 ms fade. The spec gives one 220 ms figure without saying how the two halves split; this split keeps the change readable without overlapping cards.
+- **Streak screen:** the Home streak tile opens a sheet instead of linking to Profile. The presenter reaches it with `/home?streak=1`. The earlier link to Profile moved to the sheet's share action.
+- **Passion One allowlist** now also names the engine console and About (spec §14). Both are display moments the spec names.
+- **WebKit iPhone 14 is an opt-in project** (`E2E_WEBKIT=1`), so the default CI run stays fast. The spec's full run includes it.
+- **Reviewer fidelity pass not run.** The spec asks for a subagent that never saw the build. Subagents run only on an explicit request, so the scores remain self-scores.
