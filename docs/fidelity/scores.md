@@ -14,4 +14,9 @@ These are self-review scores from the build author, not the reviewer pass from M
 | Academy (Path) | academy.png | none (inferred, I1) | 7 | Curve, path card, lesson rows and Change path match the Finanz pattern; the curve is simpler than the splash art |
 | Finanz AI | ai.png | store-07 | 7 | Orb, white sheet, chips and input bar match; the orb is a sparkle, not the glass ball; the bubble avatars are the sparkle glyph |
 
-Pairs not yet captured: onboarding feature tiles, habit, plan, news, shop, profile, kiwi party (news, shop, profile and kiwi party are not built yet).
+| News feed | news.png | none (inferred, I2) | 7 | Card layout, date chip and dek match the Finanz pattern; image bands are emoji, not the Finanz photo art |
+| Shop | shop.png | none (inferred, I3) | 7 | Kiwi hero, sections and rows match; the demo gifts are not in the Finanz shop |
+| Profile | profile.png | none (inferred, I4) | 7 | Stat tiles and settings rows match; daily goal and haptics rows are not built yet |
+| Kiwi Party | kiwi-party.png | none (Finanz has the feature, no public screen) | 7 | Header, countdown, challenge and leaderboard match the spec; the leaderboard uses demo data |
+
+Self-scores only. The reviewer pass has not been run, and no pair has a verified score of 9 or above.

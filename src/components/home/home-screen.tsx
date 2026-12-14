@@ -11,11 +11,12 @@ import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
 import type { EmojiName } from "@/content/emoji-manifest";
 
-// Story bubbles (decision D7). "Global" has no story yet and is added with the News content in Phase 6.
+// Story bubbles (decision D7): four stories, as in MASTER_PROMPT_V2 §10.4.
 const STORY_BUBBLES: { id: string; label: string; icon: EmojiName; tint: StoryTint }[] = [
   { id: "story-market-explained", label: "Your news", icon: "newspaper", tint: "mint" },
   { id: "story-scam-shield", label: "Curiosity", icon: "crystal-ball", tint: "peach" },
   { id: "story-myth-of-the-day", label: "Top & Flop", icon: "top-hat", tint: "lilac" },
+  { id: "story-global", label: "Global", icon: "globe-asia", tint: "sky" },
 ];
 
 /** Home (MASTER_PROMPT_V2 §9.4): stories, the journey card, three tiles, then the myth of the day. */
