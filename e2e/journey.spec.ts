@@ -309,14 +309,14 @@ test.describe('Interactive lesson cards', () => {
 
   test('the fee-drag card shows the gap between two yearly costs', async ({ page }) => {
     await page.goto('/lesson/sip-direct-vs-regular');
-    await advanceTo(page, 'SEE THE GAP GROW');
+    await advanceTo(page, 'See the gap grow');
     await expect(page.getByText(/The gap after \d+ years/)).toBeVisible();
     await expect(page.getByText(/Not a prediction/).first()).toBeVisible();
   });
 
   test('the payoff card explains the minimum-due trap with a payment slider', async ({ page }) => {
     await page.goto('/lesson/credit-full-vs-minimum');
-    await advanceTo(page, 'THE LONG TAIL');
+    await advanceTo(page, 'The long tail');
     await expect(page.getByLabel('Monthly payment')).toBeVisible();
     await expect(page.getByText(/cleared in|never falls/)).toBeVisible();
   });

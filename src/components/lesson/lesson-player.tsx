@@ -20,10 +20,9 @@ import { SectionTag } from "@/components/brand/section-tag";
 import { ConfettiBurst } from "@/components/motion/confetti-burst";
 import { NumberTicker } from "@/components/motion/number-ticker";
 import { Target } from "@/components/illustrations";
-import { Callout, Emoji, ProgressBar, StatPill as FzStatPill } from "@/components/fz";
+import { Callout, Emoji, FullScreenMoment, FzButton, LessonTitle, ProgressBar, QuizPill, StatPill as FzStatPill } from "@/components/fz";
 import { StatPill } from "@/components/brand/stat-pill";
 import { V2CardView } from "@/components/lesson/lesson-cards-v2";
-import { AuroraBackground } from "@/components/brand/aurora-background";
 import { getFact } from "@/content/facts";
 import type { Lesson, LessonCard } from "@/content/schema";
 import { awardForLessonCompletion, HEART_REFILL_MS } from "@/lib/gamification";
@@ -43,6 +42,7 @@ interface Attempt {
 
 /** Stories reuse the player but record nothing: no progress, no kiwis, no server call. */
 export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?: boolean }) {
+  const [introDone, setIntroDone] = useState(false);
   const router = useRouter();
   const hydrated = useHydrated();
   const hearts = useAppStore((s) => s.hearts);
@@ -141,6 +141,22 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
     } else {
       loseHeart(Date.now());
     }
+  }
+
+  // Lesson 1 opens on a dark "Ready to begin?" moment (MASTER_PROMPT_V2 §9.3).
+  if (lesson.id === "welcome-to-finanz" && !introDone) {
+    return (
+      <FullScreenMoment
+        headline="Ready to begin?"
+        body="Start your journey into money: this first lesson walks you into investing, the Indian way."
+        illustration={<Emoji name="rocket" size={120} />}
+        action={
+          <FzButton className="w-full" onClick={() => setIntroDone(true)}>
+            Let&apos;s start!
+          </FzButton>
+        }
+      />
+    );
   }
 
   return (
@@ -341,13 +357,17 @@ function CardView({
           title={card.title}
           action={
             answered ? (
-              <LimeButton full onClick={onContinue}>
+              <FzButton className="w-full" onClick={onContinue}>
                 {isLast ? "Finish" : "Continue"}
-              </LimeButton>
+              </FzButton>
             ) : null
           }
         >
-          <p className="text-lg font-semibold">{card.question}</p>
+          <div className="flex flex-col items-center gap-4 text-center">
+            <QuizPill />
+            <Emoji name="open-book" size={96} />
+            <p className="text-[19px] leading-[27px] font-semibold text-ink-3">{card.question}</p>
+          </div>
           <ul className="mt-4 space-y-3">
             {card.options.map((o) => {
               const picked = chosen === o.id;
@@ -360,31 +380,25 @@ function CardView({
                     disabled={Boolean(chosen && isCorrectInCard(card, chosen))}
                     onClick={() => onQuizAnswer(o.id)}
                     className={cn(
-                      "rounded-card flex min-h-14 w-full items-start gap-3 border-2 p-4 text-left transition-colors disabled:cursor-default",
-                      reveal && "border-forest-700 bg-lime-100",
-                      wrong && "border-danger bg-white",
-                      !answered && "border-forest-700/15 hover:bg-lime-50",
-                      answered && !reveal && !wrong && "border-forest-700/10 text-ink-500",
+                      "flex min-h-14 w-full items-center justify-center rounded-[16px] px-[18px] py-3.5 text-center text-[16px] font-semibold text-ink transition-colors disabled:cursor-default",
+                      reveal && "border-2 border-good bg-lime-tint",
+                      wrong && "border-2 border-bad bg-[#fdecec]",
+                      !answered && picked && "border-2 border-forest bg-selected",
+                      !answered && !picked && "border-[1.5px] border-line-strong bg-surface",
+                      answered && !reveal && !wrong && "border-[1.5px] border-line-strong bg-surface text-ink-3",
                     )}
                   >
-                    <span className="font-semibold">{o.label}</span>
+                    {o.label}
                   </button>
                   {answered && picked ? (
-                    <p
-                      className={cn(
-                        "mt-2 px-1 text-sm",
-                        o.correct ? "text-forest-700" : "text-danger",
-                      )}
-                    >
-                      {o.feedback}
-                    </p>
+                    <p className={cn("mt-2 px-1 text-sm", o.correct ? "text-forest" : "text-bad")}>{o.feedback}</p>
                   ) : null}
                 </li>
               );
             })}
           </ul>
           {answered && chosen && !isCorrectInCard(card, chosen) ? (
-            <p className="text-forest-700 mt-3 text-sm">The right answer is highlighted above. You can try again.</p>
+            <p className="mt-3 text-sm text-forest">The right answer is highlighted above. You can try again.</p>
           ) : null}
         </Stage>
       );
@@ -461,7 +475,7 @@ function Stage({
 }) {
   return (
     <section className="flex flex-1 flex-col gap-4 pt-4">
-      <h1 className="font-display text-4xl leading-[0.95] uppercase">{title}</h1>
+      <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-ink">{title}</h1>
       <div className="flex-1 space-y-3">{children}</div>
       <div className="pt-2">{action}</div>
     </section>
@@ -646,24 +660,38 @@ function OutOfHearts({
   const mm = String(Math.floor(remaining / 60000)).padStart(2, "0");
   const ss = String(Math.floor((remaining % 60000) / 1000)).padStart(2, "0");
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-      <h1 className="font-display text-4xl uppercase">Out of hearts 💚</h1>
-      <p className="text-ink-500 max-w-xs">
-        {remaining > 0
-          ? `Hearts come back by themselves. The next one returns in ${mm}:${ss}.`
-          : "Hearts come back by themselves. Your next heart is being added now."}{" "}
-        You can keep learning while they refill.
-      </p>
-      <p className="text-ink-500 max-w-xs text-sm">
-        Or practise three questions from lessons you have finished. Each right answer gives one
-        heart back.
-      </p>
-      {practiceAvailable ? <LimeButton onClick={onPractice}>Practice to refill</LimeButton> : null}
-      <LimeButton variant="secondary" onClick={onContinue}>Continue learning</LimeButton>
-      <LimeButton variant="secondary" onClick={onBack}>
-        Back to Home
-      </LimeButton>
-    </section>
+    <FullScreenMoment
+      headline="Out of hearts"
+      illustration={<Emoji name="broken-heart" size={96} />}
+      body={
+        <div className="flex flex-col gap-3">
+          <p>
+            {remaining > 0
+              ? `Hearts come back by themselves. The next one returns in ${mm}:${ss}.`
+              : "Hearts come back by themselves. Your next heart is being added now."}{" "}
+            You can keep learning while they refill.
+          </p>
+          <p className="text-[14px] text-surface/70">
+            Or practise three questions from lessons you have finished. Each right answer gives one heart back.
+          </p>
+        </div>
+      }
+      action={
+        <div className="flex flex-col gap-3">
+          {practiceAvailable ? (
+            <FzButton className="w-full" onClick={onPractice}>
+              Practice to refill
+            </FzButton>
+          ) : null}
+          <FzButton variant="secondary" className="w-full" onClick={onContinue}>
+            Continue learning
+          </FzButton>
+          <FzButton variant="ghost-on-dark" onClick={onBack}>
+            Back to Home
+          </FzButton>
+        </div>
+      }
+    />
   );
 }
 
@@ -678,26 +706,36 @@ function Results({
   kiwis: number;
   onContinue: () => void;
 }) {
+  // Hinglish celebration on results only (D10), chosen by the score.
+  const cheer = accuracy === null || accuracy >= 80 ? "Shabaash! 🎉" : accuracy >= 50 ? "Ek dum sahi direction!" : "Practice makes paisa. Try Review!";
   return (
-    <div className="rounded-card bg-forest-700 relative flex flex-1 flex-col items-center justify-center gap-6 overflow-hidden p-6 text-center text-white">
-      <AuroraBackground />
-      <ConfettiBurst />
-      <Target size={120} />
-      <h1 className="font-display relative text-5xl text-lime-500 uppercase">Your results</h1>
-      <p className="relative text-white/75">{lesson.title}</p>
-      <div className="relative flex flex-wrap justify-center gap-3">
-        {accuracy !== null ? (
-          <StatPill dark icon="🎯" value={`${accuracy}%`} label="correct answers" />
-        ) : (
-          <StatPill dark icon="✅" value="Done" label="lesson finished" />
-        )}
-        <StatPill dark icon="🥝" value={`+${kiwis}`} label="kiwis earned" />
-      </div>
-      <div className="relative w-full pt-4">
-        <LimeButton full onClick={onContinue}>
+    <FullScreenMoment
+      headline="Your results"
+      illustration={
+        <>
+          <ConfettiBurst />
+          <Emoji name="direct-hit" size={120} />
+        </>
+      }
+      body={
+        <div className="flex flex-col items-center gap-4">
+          <LessonTitle title={lesson.title} className="text-surface/75" />
+          <div className="flex flex-wrap justify-center gap-3">
+            {accuracy !== null ? (
+              <StatPill dark icon="🎯" value={`${accuracy}%`} label="correct answers" />
+            ) : (
+              <StatPill dark icon="✅" value="Done" label="lesson finished" />
+            )}
+            <StatPill dark icon="🥝" value={`+${kiwis}`} label="kiwis earned" />
+          </div>
+          <p className="font-semibold text-lime">{cheer}</p>
+        </div>
+      }
+      action={
+        <FzButton className="w-full" onClick={onContinue}>
           Continue
-        </LimeButton>
-      </div>
-    </div>
+        </FzButton>
+      }
+    />
   );
 }

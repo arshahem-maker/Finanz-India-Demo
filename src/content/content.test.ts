@@ -60,10 +60,11 @@ describe("lesson content", () => {
     expect(cardSchema.safeParse({ type: "unknown" }).success).toBe(false);
   });
 
-  it("the showcase lesson has the eight cards from §9.3, in order", () => {
+  it("the showcase lesson has its cards in order (eight from §9.3, plus the Lesson 1-style emoji list)", () => {
     const types = LESSONS["sip-habit-not-hype"].cards.map((c) => c.type);
     expect(types).toEqual([
       "intro",
+      "emojiList",
       "concept",
       "slider",
       "quiz",

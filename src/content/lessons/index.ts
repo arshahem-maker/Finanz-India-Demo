@@ -45,10 +45,20 @@ export const LESSONS: Record<string, Lesson> = {
  * incomplete until Phase 6 writes the three missing lessons. Missing ids are simply not in LESSONS yet.
  */
 export const PATH_LESSONS: Record<string, string[]> = {
-  "credit-path": ["welcome-to-finanz", "credit-score-basics", "credit-full-vs-minimum", "credit-first-card"],
+  "credit-path": [
+    "welcome-to-finanz",
+    "credit-score-basics",
+    "credit-full-vs-minimum",
+    "credit-first-card",
+  ],
   "safety-path": ["welcome-to-finanz", "safety-emergency-fund", "safety-where-to-park"],
   "shield-path": ["welcome-to-finanz", "shield-tip-groups", "shield-upi-kyc-frauds"],
-  "salary-path": ["welcome-to-finanz", "salary-ctc-vs-inhand", "salary-day-split", "salary-lifestyle-creep"],
+  "salary-path": [
+    "welcome-to-finanz",
+    "salary-ctc-vs-inhand",
+    "salary-day-split",
+    "salary-lifestyle-creep",
+  ],
   "sip-path": [
     "welcome-to-finanz",
     "sip-what-is-investing",

@@ -294,3 +294,13 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - Emoji names in cards are limited to the manifest, enforced by the schema.
 - The lesson header is the Finanz row (close, progress, hearts). The "Ask Finanz AI" chip is now a floating 52px button with the same accessible name.
 - Not done in this step: re-typing the existing 16 lessons, the restyle of the quiz, results, streak and out-of-hearts screens, the dark "Ready to begin?" intro, and the draggable AI button.
+
+## ADR-047: Phase 5, part 2 — the 16 lessons, the quiz, results and out-of-hearts
+
+- Each lesson has one "What you'll learn" emoji list after its intro (three items, written from the lesson's own topics). `sip-first-checklist` gained an intro. The showcase lesson's order test was updated.
+- Lesson titles are sentence case with a leading manifest emoji, rendered as a 3D image by `LessonTitle`. Card titles are sentence case. Card titles are not given emoji, to keep the sentence-case rule simple; intro, concept and end cards take an icon instead.
+- The player's card heading is Inter bold, sentence case. Quiz cards use the Finanz pill, the centred question and the Finanz option styles. Answer logic is unchanged.
+- The results and out-of-hearts screens use the full-screen moment. Results shows a Hinglish line by score (D10). The aurora import is gone from learner routes.
+- Lesson 1 opens on a dark "Ready to begin?" moment (§9.3).
+- Kept labels that the e2e suite relies on: "Practice to refill", "Your results", "Continue learning". The spec's "Review now" wording was not used.
+- Not done: the draggable AI button, the photo panel (D18), and the fidelity review for the lesson screens.
