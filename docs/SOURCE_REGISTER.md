@@ -13,7 +13,7 @@ Generated from src/content/facts.ts. Only facts listed here may appear in lesson
 | F-05 | In the year to March 2026, about 7.2 crore new SIPs were registered and about 6.8 crore SIPs were discontinued or completed (a ratio of about 95%). | AMFI, mutual fund statistics for Apr 2025 to Mar 2026 (amfiindia.com) |
 | F-06 | Under the SEBI/AMFI small-ticket ("Chhoti") SIP framework, some fund houses accept small monthly SIPs from first-time investors. Minimum amounts and conditions vary by fund house. | SEBI/AMFI small-ticket SIP framework |
 | F-07 | 10.02 crore SIP accounts contributed in August 2026; monthly SIP inflows were ₹32,297 crore. | AMFI (Aug 2026) |
-| F-08 | Only about 19.3% of India's 23.8 crore demat accounts were active in August 2026. | Business Today, 9 Sep 2026, citing 360 ONE Capital Research for the active count; the 23.8 crore total checked against NSDL (August 2026 workbook) and CDSL (August 2026 statistics); NSE active-client count not checked against NSE's own publication |
+| F-08 | India had about 23.8 crore demat accounts in August 2026. | NSDL, August 2026 statistics workbook (4.67 crore) and CDSL, August 2026 statistics (19.10 crore). Primary sources. The earlier 19.3% active share (secondary report) was removed. |
 | F-09 | SEBI bars regulated entities from working with unregistered people who give advice or make return claims. | SEBI circulars Oct 2024 and Jan 2025 |
 | F-10 | RBI Financial Literacy Week 2026 theme: "KYC – Your First Step to Safe Banking". | RBI press release, Feb 2026 |
 | F-11 | India's DPDP Rules were notified in Nov 2025; core obligations apply from 13 May 2027. | MeitY / PIB |
