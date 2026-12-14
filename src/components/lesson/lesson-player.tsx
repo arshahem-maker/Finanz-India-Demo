@@ -187,7 +187,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
           onClick={() => setConfirmLeave(true)}
           className="grid size-9 shrink-0 place-items-center rounded-full bg-chip"
         >
-          <X aria-hidden="true" className="size-[18px]" />
+          <X aria-hidden="true" className="size-4.5" />
         </button>
         <div className="flex-1 px-2">
           <ProgressBar value={(index + (results ? 1 : 0)) / total} label="Lesson progress" />
@@ -212,7 +212,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
           <Link
             href={`/ai?q=${encodeURIComponent(lesson.title)}`}
             aria-label="Ask Finanz AI"
-            className="grid size-[52px] place-items-center rounded-full bg-grass-dark text-surface shadow-soft"
+            className="grid size-13 place-items-center rounded-full bg-grass-dark text-surface shadow-soft"
           >
             <Sparkles className="size-6" aria-hidden />
           </Link>
@@ -401,7 +401,7 @@ function CardView({
           <div className="flex flex-col items-center gap-4 text-center">
             <QuizPill />
             <Emoji name="open-book" size={96} />
-            <h2 className="text-[19px] leading-[27px] font-semibold text-ink-3">{card.question}</h2>
+            <h2 className="text-[19px] leading-6.75 font-semibold text-ink-3">{card.question}</h2>
           </div>
           <ul className="mt-4 space-y-3">
             {card.options.map((o) => {
@@ -415,7 +415,7 @@ function CardView({
                     disabled={Boolean(chosen && isCorrectInCard(card, chosen))}
                     onClick={() => onQuizAnswer(o.id)}
                     className={cn(
-                      "flex min-h-14 w-full items-center justify-center rounded-[16px] px-[18px] py-3.5 text-center text-[16px] font-semibold text-ink transition-colors disabled:cursor-default",
+                      "flex min-h-14 w-full items-center justify-center rounded-[16px] px-4.5 py-3.5 text-center text-[16px] font-semibold text-ink transition-colors disabled:cursor-default",
                       reveal && "border-2 border-good bg-lime-tint",
                       wrong && "border-2 border-bad bg-bad-tint",
                       !answered && picked && "border-2 border-forest bg-selected",
@@ -510,7 +510,7 @@ function Stage({
 }) {
   return (
     <section className="flex flex-1 flex-col gap-4 pt-4">
-      {title ? <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-ink">{title}</h1> : null}
+      {title ? <h1 className="text-[28px] font-bold leading-8.5 tracking-[-0.01em] text-ink">{title}</h1> : null}
       <div className="flex-1 space-y-3">{children}</div>
       <div className="pt-2">{action}</div>
     </section>

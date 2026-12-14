@@ -97,7 +97,7 @@ export function PrivacyScreen() {
   return (
     <div className="space-y-6 px-4 pt-4 pb-8">
       <header>
-        <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-ink">Your data</h1>
+        <h1 className="text-[28px] font-bold leading-8.5 tracking-[-0.01em] text-ink">Your data</h1>
         <p className="text-forest-600 mt-1 text-sm">
           {isLocalMode()
             ? "Local demo mode: your data is kept on this device only."
