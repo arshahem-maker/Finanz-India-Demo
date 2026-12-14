@@ -50,7 +50,7 @@ test("out of hearts offers practice, and practice refills hearts", async ({ page
   await expect(page.getByText(/The next one returns in/)).toBeVisible();
   await page.getByRole("button", { name: "Practice to refill" }).click();
 
-  await expect(page).toHaveURL(/\/practice\?from=sip-habit-not-hype/);
+  await expect(page).toHaveURL(/\/review\?from=sip-habit-not-hype/);
   await expect(page.getByText(/Question 1 of 3/)).toBeVisible();
 
   // Answer all three questions with the first option, then read the score.
@@ -70,7 +70,7 @@ test("out of hearts offers practice, and practice refills hearts", async ({ page
 
 test("practice with nothing completed says so", async ({ page }) => {
   await seedNoHearts(page, []);
-  await page.goto("/practice");
+  await page.goto("/review");
   await expect(page.getByRole("heading", { name: /Nothing to practise yet/ })).toBeVisible();
 });
 
@@ -94,7 +94,7 @@ test("the kiwi shop buys a streak freeze for 100 kiwis", async ({ page }) => {
     },
     { key: STORE_KEY },
   );
-  await page.goto("/profile");
+  await page.goto("/shop");
   await page.getByRole("button", { name: "Streak freeze · 100 kiwis" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Streak freeze added." })).toBeVisible();
   const kiwis = await page.evaluate(

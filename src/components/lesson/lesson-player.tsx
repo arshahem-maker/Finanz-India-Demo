@@ -204,7 +204,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
           <OutOfHearts
             heartsRefillAt={heartsRefillAt}
             practiceAvailable={Object.values(progress).some((p) => p.completed)}
-            onPractice={() => router.push(`/practice?from=${lesson.id}`)}
+            onPractice={() => router.push(`/review?from=${lesson.id}`)}
             onContinue={() => setContinueWithoutHearts(true)}
             onBack={() => router.push("/home")}
           />

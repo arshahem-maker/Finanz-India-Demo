@@ -32,6 +32,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Route renames from MASTER_PROMPT_V2 §9.0. Permanent (308) so old links and bookmarks keep working.
+  // Query strings pass through (for example /practice?from=... keeps its return link).
+  async redirects() {
+    return [
+      { source: "/learn", destination: "/academy", permanent: true },
+      { source: "/tools", destination: "/academy?tab=practice", permanent: true },
+      { source: "/tools/:tool", destination: "/academy/practice/:tool", permanent: true },
+      { source: "/ask", destination: "/ai", permanent: true },
+      { source: "/practice", destination: "/review", permanent: true },
+    ];
+  },
   partialPrefetching: true,
   turbopack: {
     // Pin the root to this project so a stray lockfile higher up cannot change the build.

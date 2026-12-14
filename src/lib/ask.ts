@@ -61,7 +61,7 @@ function buildDocuments(): Snippet[] {
       id: `glossary-${term.term}`,
       title: term.term,
       text: term.definition,
-      href: "/learn",
+      href: "/academy",
     });
   }
   for (const lesson of Object.values(LESSONS)) {

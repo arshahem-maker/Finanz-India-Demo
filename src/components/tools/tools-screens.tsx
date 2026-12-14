@@ -72,7 +72,7 @@ export function ToolsIndex() {
         <p className="text-forest-600 mt-1 text-sm">Small calculators to plan your money. Illustrative only.</p>
       </header>
       {TOOL_LIST.map((tool) => (
-        <Link key={tool.slug} href={`/tools/${tool.slug}`} className="block">
+        <Link key={tool.slug} href={`/academy/practice/${tool.slug}`} className="block">
           <Card className="bg-white p-5">
             <div className="text-forest-900 font-semibold">{tool.title}</div>
             <div className="text-forest-600 mt-1 text-sm">{tool.blurb}</div>
@@ -409,7 +409,7 @@ export function CreditTool() {
 function ToolHeader({ title }: { title: string }) {
   return (
     <header>
-      <Link href="/tools" className="text-forest-600 text-sm underline">
+      <Link href="/academy?tab=practice" className="text-forest-600 text-sm underline">
         All tools
       </Link>
       <h1 className="text-forest-900 font-display mt-1 text-3xl uppercase">{title}</h1>

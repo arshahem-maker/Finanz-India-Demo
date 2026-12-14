@@ -8,7 +8,7 @@ export function learningJourney(answers: PersonalAnswers, progress: Record<strin
   const done = ids.filter((id) => progress[id]?.completed).length;
   const nextId = ids.find((id) => !progress[id]?.completed && LESSONS[id]);
   const complete = ids.length > 0 && done === ids.length && ids.every((id) => Boolean(LESSONS[id]));
-  const nextHref = nextId ? `/lesson/${nextId}` : complete && path === "sip-path" ? "/offer/peepal-first-sip" : "/learn";
+  const nextHref = nextId ? `/lesson/${nextId}` : complete && path === "sip-path" ? "/offer/peepal-first-sip" : "/academy";
   return { path, title: PATH_TITLES[path], done, total: ids.length, nextId, complete, nextHref };
 }
 

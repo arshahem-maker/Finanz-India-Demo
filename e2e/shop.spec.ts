@@ -32,7 +32,7 @@ async function seedDevice(page: Page, kiwis: number) {
 
 test("the shop buys a theme, spends the kiwis, and equips it", async ({ page }) => {
   await seedDevice(page, 100);
-  await page.goto("/profile");
+  await page.goto("/shop");
 
   await page.getByRole("button", { name: "Buy · 60 kiwis" }).first().click();
   await expect(page.getByRole("status").filter({ hasText: "Diwali saffron added." })).toBeVisible();
@@ -50,7 +50,7 @@ test("the shop buys a theme, spends the kiwis, and equips it", async ({ page }) 
 
 test("the shop refuses a purchase the balance cannot cover", async ({ page }) => {
   await seedDevice(page, 30);
-  await page.goto("/profile");
+  await page.goto("/shop");
   await expect(page.getByRole("button", { name: "Buy · 60 kiwis" }).first()).toBeDisabled();
 });
 
