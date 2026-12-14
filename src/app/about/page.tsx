@@ -22,7 +22,7 @@ function Section({
 }) {
   return (
     <section aria-labelledby={id} className="mt-12">
-      <h2 id={id} className="font-display text-forest-900 text-2xl uppercase">
+      <h2 id={id} className="text-forest-900 text-2xl font-bold uppercase">
         {title}
       </h2>
       <div className="text-forest-800 mt-3 space-y-3 text-base leading-7">{children}</div>
@@ -38,7 +38,7 @@ export default function AboutPage() {
         Prototype, not an official Finanz release. Partners are fictional and labelled as such.
       </p>
 
-      <h1 className="font-display text-forest-900 mt-8 text-4xl uppercase">
+      <h1 className="text-forest-900 mt-8 text-4xl font-bold uppercase">
         From first salary to first SIP
       </h1>
       <p className="text-forest-800 mt-3 text-lg leading-7">
@@ -128,11 +128,28 @@ export default function AboutPage() {
       </Section>
 
       <Section id="credits" title="Credits">
-        <p>Built as a case-study prototype by Arsh for Finanz. Not an official Finanz product.</p>
+        <p>Prototype for the Finanz India case. Not an official Finanz release.</p>
+        <ul className="list-disc space-y-2 pl-5 text-sm">
+          <li>
+            Emoji are Microsoft Fluent Emoji (3D), used under the MIT licence. Files are self-hosted
+            in <code>public/emoji/</code>.
+          </li>
+          <li>
+            Finanz reference screenshots and logos are used with Finanz&apos;s permission, only to
+            compare fidelity. They are not part of the product.
+          </li>
+          <li>
+            Fonts: Inter and Passion One, via Google Fonts (SIL Open Font License).
+          </li>
+        </ul>
         <p className="text-forest-600 text-sm">
-          Want to see it again?{" "}
+          See the{" "}
+          <Link href="/fidelity/board.html" className="underline">
+            fidelity board
+          </Link>{" "}
+          for the side-by-side comparison, or{" "}
           <Link href="/start" className="underline">
-            Start the journey
+            start the journey
           </Link>
           .
         </p>
