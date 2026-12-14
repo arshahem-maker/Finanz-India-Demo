@@ -26,8 +26,13 @@
         "disableStorageReset": true,
         "onlyCategories": [
           "performance"
-        ],
-        "chromeFlags": "--no-sandbox --headless=new"
+        ]
+      },
+      "puppeteerLaunchOptions": {
+        "args": [
+          "--no-sandbox",
+          "--headless=new"
+        ]
       }
     },
     "assert": {
