@@ -349,3 +349,8 @@ Not checked, and not claimed:
 - Accessibility tree check on start, preview, offer, handoff and splitter: no unnamed controls, sensible heading order, and the presenter notes are hidden from screen readers on phones.
 - Gemini workaround: reviewed answers for the five suggestion questions (ADR-041).
 - Partner readiness checklist written (docs/PARTNER_READINESS.md).
+
+## v2 fidelity rebuild
+
+- Phase 0 (reference pack, Delta Register, fidelity board tool): in progress on `rebuild/p0-reference`. Reference images captured, including the live Finanz Engine lesson (8 steps). The "before" shots of our build need a running app and are the next step. See ADR-042.
+- Phases 1–9: not started.

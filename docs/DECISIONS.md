@@ -254,3 +254,11 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
   - An in-browser open model (WebLLM or transformers.js): free and keyless, but a download of hundreds of megabytes, slow on phones, and harder to keep within the compliance rules.
   - Free hosted tiers (Groq, OpenRouter, Hugging Face, Cloudflare Workers AI): each still needs an account token.
 - Result: generation is not needed for the demo. `FINANZ_AI_GENERATION_ENABLED` stays off. If it is turned on later, it never overrides a reviewed answer.
+
+## ADR-042: India edition rebuilt for fidelity to the Finanz app (v2)
+
+- Context: the Finanz team reviewed the build and said it reads as a different app. They asked for the India edition to look like their own product, with changes only where India requires them. The spec is `MASTER_PROMPT_V2`.
+- Decision: rebuild the learner UI to Finanz's own patterns (tokens, Inter and Passion One use, tab bar, Home, lesson and quiz components, 3D emoji). Keep the backend, consent, partner, compliance and facts machinery. Each intended difference is logged in `docs/DELTA_REGISTER.md`.
+- Permission: the reference screenshots and mockups are shared with the Finanz team's permission and committed under `docs/reference/finanz/` for this case prototype only.
+- Facts: the spec's "verify before use" step was skipped at the product owner's instruction. Facts still need a `facts.ts` entry with a source, and lesson statistics still come only from `facts.ts`.
+- Phases: nine PRs, one per phase, each merged only after CI is green. Phase 0 (reference pack, Delta Register, fidelity board tool) is this PR.
