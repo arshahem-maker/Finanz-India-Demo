@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { StreakSheet } from "@/components/home/streak-sheet";
 import { useRouter } from "next/navigation";
 
@@ -24,6 +25,7 @@ const STORY_BUBBLES: { id: string; label: string; icon: EmojiName; tint: StoryTi
 export function HomeScreen() {
   const router = useRouter();
   const hydrated = useHydrated();
+  const reduced = useReducedMotion();
   const onboardedAt = useAppStore((s) => s.onboardedAt);
   const kiwis = useAppStore((s) => s.kiwis);
   const hearts = useAppStore((s) => s.hearts);
@@ -94,15 +96,21 @@ export function HomeScreen() {
       ) : null}
 
       <section aria-label="Stories" className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-1">
-        {STORY_BUBBLES.map((bubble) => (
-          <StoryBubble
+        {STORY_BUBBLES.map((bubble, index) => (
+          <motion.div
             key={bubble.id}
-            label={bubble.label}
-            icon={bubble.icon}
-            tint={bubble.tint}
-            badge={bubble.id === "story-market-explained"}
-            onOpen={() => router.push(`/story/${bubble.id}`)}
-          />
+            initial={reduced ? false : { scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: reduced ? 0 : 0.1 + index * 0.06, duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            <StoryBubble
+              label={bubble.label}
+              icon={bubble.icon}
+              tint={bubble.tint}
+              badge={bubble.id === "story-market-explained"}
+              onOpen={() => router.push(`/story/${bubble.id}`)}
+            />
+          </motion.div>
         ))}
       </section>
 
@@ -114,14 +122,20 @@ export function HomeScreen() {
       />
 
       <div className="flex gap-3">
+        <motion.div className="flex flex-1" initial={reduced ? false : { y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: reduced ? 0 : 0.3, duration: 0.25 }}>
         <HomeTile
           onOpen={() => setStreakOpen(true)}
           icon="fire"
           label="Streak"
           badge={<span className="inline-flex items-center gap-1 rounded-pill bg-chip px-2 py-0.5 text-[14px] font-bold text-ink">{streak.count}<Emoji name="fire" size={16} /></span>}
         />
-        <HomeTile href="/review" icon="brain" label="Review" />
-        <HomeTile href="/kiwi-party" icon="balloon" label="Kiwi party" />
+        </motion.div>
+        <motion.div className="flex flex-1" initial={reduced ? false : { y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: reduced ? 0 : 0.34, duration: 0.25 }}>
+          <HomeTile href="/review" icon="brain" label="Review" />
+        </motion.div>
+        <motion.div className="flex flex-1" initial={reduced ? false : { y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: reduced ? 0 : 0.38, duration: 0.25 }}>
+          <HomeTile href="/kiwi-party" icon="balloon" label="Kiwi party" />
+        </motion.div>
       </div>
 
       <StreakSheet open={streakOpen} onClose={() => setStreakOpen(false)} count={streak.count} best={streak.best} />

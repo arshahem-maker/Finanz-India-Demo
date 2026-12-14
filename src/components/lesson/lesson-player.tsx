@@ -35,6 +35,7 @@ import { ensureAnonymousSession } from "@/lib/supabase/anonymous";
 import { useHydrated } from "@/lib/store/use-hydrated";
 import { cn } from "@/lib/utils";
 import { CardTransition } from "@/components/lesson/card-transition";
+import { HeartLossBadge } from "@/components/lesson/heart-loss";
 
 interface Attempt {
   questionId: string;
@@ -47,6 +48,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
   const router = useRouter();
   const hydrated = useHydrated();
   const hearts = useAppStore((s) => s.hearts);
+  const [heartLoss, setHeartLoss] = useState(0);
   const heartsRefillAt = useAppStore((s) => s.heartsRefillAt);
   const name = useAppStore((s) => s.answers.name);
   const loseHeart = useAppStore((s) => s.loseHeart);
@@ -144,6 +146,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
       haptic([30, 40, 30]);
       playSound("bonk");
       loseHeart(Date.now());
+      setHeartLoss((n) => n + 1);
     }
   }
 
@@ -177,7 +180,13 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
         <div className="flex-1 px-2">
           <ProgressBar value={(index + (results ? 1 : 0)) / total} label="Lesson progress" />
         </div>
-        <FzStatPill icon="green-heart" value={hearts} label="hearts left" />
+        <div className="relative">
+          {/* Re-mounted on every lost heart, so the flash and the floating badge play again. */}
+          <div key={heartLoss} className={heartLoss > 0 ? "animate-heart-flash rounded-pill" : undefined}>
+            <FzStatPill icon="green-heart" value={hearts} label="hearts left" />
+          </div>
+          {heartLoss > 0 ? <HeartLossBadge key={heartLoss} /> : null}
+        </div>
       </header>
 
       {!story ? (
@@ -743,7 +752,9 @@ function Results({
       illustration={
         <>
           <ConfettiBurst />
-          <Emoji name="direct-hit" size={120} />
+          <motion.div initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}>
+            <Emoji name="direct-hit" size={120} />
+          </motion.div>
         </>
       }
       body={
