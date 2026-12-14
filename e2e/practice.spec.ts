@@ -97,7 +97,7 @@ test("the kiwi shop buys a streak freeze for 100 kiwis", async ({ page }) => {
     { key: STORE_KEY },
   );
   await page.goto("/shop");
-  await page.getByRole("button", { name: "Streak freeze · 100 kiwis" }).click();
+  await page.getByRole("button", { name: "Buy · 100 kiwis" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Streak freeze added." })).toBeVisible();
   const kiwis = await page.evaluate(
     (key) => JSON.parse(localStorage.getItem(key) ?? "{}").state.kiwis,

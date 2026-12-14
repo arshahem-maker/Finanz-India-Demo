@@ -30,28 +30,29 @@ async function seedDevice(page: Page, kiwis: number) {
   );
 }
 
-test("the shop buys a theme, spends the kiwis, and equips it", async ({ page }) => {
+test("the shop buys a profile frame, spends the kiwis, and equips it", async ({ page }) => {
   await seedDevice(page, 100);
   await page.goto("/shop");
 
-  await page.getByRole("button", { name: "Buy · 60 kiwis" }).first().click();
-  await expect(page.getByRole("status").filter({ hasText: "Diwali saffron added." })).toBeVisible();
+  await page.getByRole("button", { name: "Buy · 40 kiwis" }).first().click();
+  await expect(page.getByRole("status").filter({ hasText: "Gold frame added." })).toBeVisible();
 
   const after = await page.evaluate(
     (key) => JSON.parse(localStorage.getItem(key) ?? "{}").state,
     STORE_KEY,
   );
-  expect(after.kiwis).toBe(40);
-  expect(after.owned).toContain("theme-saffron");
+  expect(after.kiwis).toBe(60);
+  expect(after.owned).toContain("frame-gold");
 
   await page.getByRole("button", { name: "Use" }).first().click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "saffron");
+  await expect(page.getByText("Equipped").first()).toBeVisible();
 });
 
 test("the shop refuses a purchase the balance cannot cover", async ({ page }) => {
   await seedDevice(page, 30);
   await page.goto("/shop");
-  await expect(page.getByRole("button", { name: "Buy · 60 kiwis" }).first()).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Buy · 40 kiwis" }).first()).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Buy · 100 kiwis" })).toBeDisabled();
 });
 
 test("/engine shows the leads-per-day chart with a table for screen readers", async ({ page }, testInfo) => {

@@ -24,3 +24,7 @@ Inferred screens with no public reference (I1–I5): Academy path, News, Shop, P
 | D16 | Home journey art | Flat open-book illustration with spotlight | Emoji open book on the same dark card, until Phase 5 redraws the art | Art redraw is in the build plan | hero-mockup |
 | D17 | Lesson 1 emoji | 🥰 🙂 ☁️ 😱 🪙 glyphs | Closest shipped Fluent 3D emoji: hugging face, thinking face, scream, coin | Only the 62 manifest emoji are self-hosted (D9) | — |
 | D18 | Lesson 1 photo panel | Cat-with-newspaper photo | Not drawn. The welcome card uses its icon only | §7.5 says to log this; the photo is Finanz's own and is not copied | — |
+| D19 | News articles | Dated Finanz news, six or more explainers | Three explainers, each built only from facts already in the register, with no new numbers. The other three need sourced facts first | Each article's numbers must be sourced; the sources for the rest are not yet verified | — |
+| D20 | Kiwi Party challenge | A 10-question challenge quiz | "Join the party" opens Review (practice), with the same kiwi reward. The 10-question run is not built yet | Keeps this phase to existing practice code | — |
+| D21 | Profile income | Not asked in the Finanz app | The income band field is removed from Profile, because the spec says income is never asked. Existing stored values are not deleted | MASTER_PROMPT_V2 §9.2 and §13 | — |
+| D22 | Shop themes | Finanz has no themes | The Diwali saffron and Monsoon teal theme options are removed, because they change the app's look | MASTER_PROMPT_V2 §9.12 | — |

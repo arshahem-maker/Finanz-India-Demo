@@ -312,3 +312,11 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - Path titles are sentence case with acronyms (for example "First salary → first SIP").
 - Finanz AI keeps the retrieval pipeline and the hydration gating. The screen has a breathing orb, a white chat sheet, Finanz-style bubbles and an input bar. The source chip keeps the "Read:" wording, because the e2e suite relies on it.
 - The greeting keeps this app's truthful wording rather than the Finanz store copy.
+
+## ADR-049: Phase 6b — News, Kiwi Party, Shop and Profile
+
+- News has three explainers, not six. Each is built only from facts already in `facts.ts`, with the source date as "as of". No new numbers are added, because new facts need sourcing first (D19).
+- Kiwi Party has a live countdown to Sunday 23:59 IST, a demo leaderboard with fictional first names, and the learner always on the list. "Join the party" opens Review (D20).
+- The shop is restyled to the Finanz pattern. The theme options are removed (D22). Power-ups, profile frames and demo gifts remain, and the heart refill is free through Review.
+- Profile drops the income band field (D21). The spec says income is never asked, and this field asked for it.
+- Profile stats are tiles with their emoji.
