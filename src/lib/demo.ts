@@ -167,27 +167,6 @@ export async function seedTo(
 /**
  * Quick reference for demo partners
  */
-export const DEMO_PARTNERS = [
-  {
-    id: 'peepal-invest',
-    name: 'Peepal Invest',
-    color: '#4F7C00',
-    productName: 'First Sip',
-  },
-  {
-    id: 'nilgiri-markets',
-    name: 'Nilgiri Markets',
-    color: '#1D3557',
-    productName: 'First Sip',
-  },
-  {
-    id: 'tulsi-bank',
-    name: 'Tulsi Bank',
-    color: '#8B4513',
-    productName: 'FirstCard',
-  },
-];
-
 /**
  * Demo offer IDs available in the system
  */

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { LimeButton } from "@/components/brand/lime-button";
+import { FzButton } from "@/components/fz/button";
 
 export default function ErrorPage({
   error,
@@ -21,9 +21,9 @@ export default function ErrorPage({
         Something tripped on the way.
       </h1>
       <p className="max-w-xs text-white/80">Your progress is saved on this device. Try again.</p>
-      <LimeButton type="button" onClick={() => reset()}>
+      <FzButton type="button" onClick={() => reset()}>
         Try again
-      </LimeButton>
+      </FzButton>
     </main>
   );
 }

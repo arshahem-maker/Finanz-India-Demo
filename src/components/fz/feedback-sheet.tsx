@@ -16,7 +16,7 @@ export function FeedbackSheet({
   onContinue: () => void;
 }) {
   return (
-    <BottomSheet open={open} onClose={onContinue} title={correct ? "Shabaash! 🎉" : "Not quite"}>
+    <BottomSheet open={open} onClose={onContinue} title={correct ? "Shabaash!" : "Not quite"}>
       <p className="mb-5 text-[16px] leading-6 text-ink-2">{explanation}</p>
       <FzButton variant={correct ? "primary" : "dark"} onClick={onContinue} className="w-full">
         {correct ? "Continue" : "Got it"}

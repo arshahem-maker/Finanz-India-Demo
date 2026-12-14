@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Emoji } from "./emoji";
 import type { EmojiName } from "@/content/emoji-manifest";
 
-// Outline tile on Home (§8.8). Streak tile can show a badge (for example "7" with 🔥).
+// Outline tile on Home (§8.8). Streak tile can show a badge (for example "7" with a fire emoji).
 export function HomeTile({
   href,
   icon,

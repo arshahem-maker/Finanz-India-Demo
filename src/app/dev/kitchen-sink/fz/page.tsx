@@ -71,7 +71,7 @@ export default function FzKitchenSink() {
       <Section title="Home">
         <JourneyCard title="Your personal path" caption="Lesson 3 of 16 · 5 min" buttonLabel="Start your journey!" href="/lesson/welcome-to-finanz" />
         <div className="flex gap-3">
-          <HomeTile href="/home" icon="fire" label="Streak" badge={<span className="rounded-pill bg-chip px-2 py-0.5 text-[14px] font-bold">7 🔥</span>} />
+          <HomeTile href="/home" icon="fire" label="Streak" badge={<span className="rounded-pill bg-chip px-2 py-0.5 text-[14px] font-bold">7 <Emoji name="fire" size={16} /></span>} />
           <HomeTile href="/review" icon="brain" label="Review" />
           <HomeTile href="/kiwi-party" icon="balloon" label="Kiwi party" />
         </div>

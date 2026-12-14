@@ -114,7 +114,7 @@ export default function PartnerKYCPage({
         {/* Header */}
         <div className="mb-6 text-center">
           <div className="text-forest-700 mb-2 text-sm">Setting up account with</div>
-          <h1 className="text-2xl font-bold" style={{ color: partner?.brandColor ?? "#17380E" }}>
+          <h1 className="text-forest-900 text-2xl font-bold">
             {partnerName}
           </h1>
           <p className="text-forest-700 mt-1 text-xs">

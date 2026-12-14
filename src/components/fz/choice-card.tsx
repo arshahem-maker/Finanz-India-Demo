@@ -33,7 +33,7 @@ export function ChoiceCard({
         "flex flex-col items-center justify-center gap-3 rounded-[16px] p-4 text-center text-[16px] font-semibold text-ink",
         wide ? "h-[72px] flex-row justify-start gap-4 px-5" : "h-[168px]",
         selected
-          ? "border-2 border-ink bg-[linear-gradient(180deg,#f4f4f2,#e6e6e3)]"
+          ? "border-2 border-ink bg-selected"
           : "border-[1.5px] border-line bg-surface",
       ].join(" ")}
     >

@@ -359,7 +359,7 @@ export function EmergencyTool() {
             <circle cx="50" cy="50" r="44" className="fill-none stroke-lime-500" strokeWidth="10" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={circumference * (1 - fill)} />
           </svg>
           <div>
-            <div className="text-forest-900 font-display text-2xl">{months} months</div>
+            <div className="text-forest-900 text-2xl font-bold">{months} months</div>
             <div className="text-forest-600 text-xs">covered by your savings</div>
           </div>
         </div>
@@ -402,7 +402,7 @@ export function CreditTool() {
         </>
       ) : (
         <Card className="space-y-3 bg-white p-5" aria-live="polite">
-          <div className="text-forest-900 font-display text-2xl">{levelText[result.level]}</div>
+          <div className="text-forest-900 text-2xl font-bold">{levelText[result.level]}</div>
           <p className="text-forest-700 text-sm">
             {result.points} of {result.max} points. This checks habits, not your credit score.
           </p>
@@ -425,7 +425,7 @@ function ToolHeader({ title }: { title: string }) {
       <Link href="/academy?tab=practice" className="text-forest-600 text-sm underline">
         All tools
       </Link>
-      <h1 className="text-forest-900 font-display mt-1 text-3xl uppercase">{title}</h1>
+      <h1 className="text-forest-900 mt-1 text-3xl font-bold uppercase">{title}</h1>
     </header>
   );
 }

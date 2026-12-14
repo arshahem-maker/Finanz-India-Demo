@@ -97,7 +97,7 @@ export function ShopCard() {
     <div className="flex flex-col gap-6">
       <section className="rounded-tile bg-[linear-gradient(180deg,var(--color-forest-deep),var(--color-forest-black))] p-6 text-center text-surface">
         <Emoji name="kiwi" size={56} />
-        <p className="mt-2 font-display text-[40px] leading-[44px] text-lime tabular-nums">{kiwis.toLocaleString("en-IN")}</p>
+        <p className="mt-2 text-[40px] font-bold leading-[44px] text-lime tabular-nums">{kiwis.toLocaleString("en-IN")}</p>
         <p className="mt-1 text-[15px] text-surface/80">Earn kiwis with every lesson, quiz and streak.</p>
       </section>
 

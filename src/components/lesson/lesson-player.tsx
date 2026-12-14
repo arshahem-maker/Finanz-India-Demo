@@ -14,7 +14,6 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Sparkles, X } from "lucide-react";
 
-import { Glass } from "@/components/brand/glass";
 import { SectionTag } from "@/components/brand/section-tag";
 import { ConfettiBurst } from "@/components/motion/confetti-burst";
 import { NumberTicker } from "@/components/motion/number-ticker";
@@ -242,7 +241,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
           className="bg-forest-900/70 fixed inset-0 z-60 grid place-items-center p-6"
         >
           <div className="rounded-card w-full max-w-sm bg-white p-6">
-            <h2 id="leave-title" className="font-display text-2xl uppercase">
+            <h2 id="leave-title" className="text-2xl font-bold uppercase">
               Leave the lesson?
             </h2>
             <p className="text-ink-500 mt-2 text-sm">Your progress in this lesson will be lost.</p>
@@ -395,7 +394,7 @@ function CardView({
                     className={cn(
                       "flex min-h-14 w-full items-center justify-center rounded-[16px] px-[18px] py-3.5 text-center text-[16px] font-semibold text-ink transition-colors disabled:cursor-default",
                       reveal && "border-2 border-good bg-lime-tint",
-                      wrong && "border-2 border-bad bg-[#fdecec]",
+                      wrong && "border-2 border-bad bg-bad-tint",
                       !answered && picked && "border-2 border-forest bg-selected",
                       !answered && !picked && "border-[1.5px] border-line-strong bg-surface",
                       answered && !reveal && !wrong && "border-[1.5px] border-line-strong bg-surface text-ink-3",
@@ -560,7 +559,7 @@ function SipSlider({ footnote }: { footnote: string }) {
   const max = Math.max(result.value, result.invested, 1);
 
   return (
-    <Glass className="bg-forest-700 space-y-4 text-white">
+    <div className="rounded-card space-y-4 border border-white/10 bg-forest-700 p-5 text-white">
       <label className="block text-sm">
         <span className="flex justify-between">
           <span>Each month</span>
@@ -618,7 +617,7 @@ function SipSlider({ footnote }: { footnote: string }) {
         </p>
       </div>
       <p className="text-xs text-white/70">{footnote}</p>
-    </Glass>
+    </div>
   );
 }
 
@@ -734,7 +733,8 @@ function Results({
     }
   }
   // Hinglish celebration on results only (D10), chosen by the score.
-  const cheer = accuracy === null || accuracy >= 80 ? "Shabaash! 🎉" : accuracy >= 50 ? "Ek dum sahi direction!" : "Practice makes paisa. Try Review!";
+  const celebrating = accuracy === null || accuracy >= 80;
+  const cheer = celebrating ? "Shabaash!" : accuracy >= 50 ? "Ek dum sahi direction!" : "Practice makes paisa. Try Review!";
   return (
     <FullScreenMoment
       headline="Your results"
@@ -749,13 +749,13 @@ function Results({
           <LessonTitle title={lesson.title} className="text-surface/75" />
           <div className="flex flex-wrap justify-center gap-3">
             {accuracy !== null ? (
-              <StatPill dark icon="🎯" value={`${accuracy}%`} label="correct answers" />
+              <StatPill dark icon={<Emoji name="direct-hit" size={22} />} value={`${accuracy}%`} label="correct answers" />
             ) : (
-              <StatPill dark icon="✅" value="Done" label="lesson finished" />
+              <StatPill dark icon={<Emoji name="check-mark-button" size={22} />} value="Done" label="lesson finished" />
             )}
-            <StatPill dark icon="🥝" value={`+${kiwis}`} label="kiwis earned" />
+            <StatPill dark icon={<Emoji name="kiwi" size={22} />} value={`+${kiwis}`} label="kiwis earned" />
           </div>
-          <p className="font-semibold text-lime">{cheer}</p>
+          <p className="flex items-center gap-2 font-semibold text-lime">{cheer}{celebrating ? <Emoji name="party-popper" size={22} /> : null}</p>
         </div>
       }
       action={

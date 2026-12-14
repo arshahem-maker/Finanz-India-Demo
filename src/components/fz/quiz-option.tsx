@@ -8,7 +8,7 @@ const STATE: Record<QuizState, string> = {
   idle: "border-[1.5px] border-line-strong bg-surface",
   selected: "border-2 border-forest bg-selected",
   correct: "border-2 border-good bg-lime-tint",
-  wrong: "border-2 border-bad bg-[#fdecec] animate-[quiz-shake_240ms_ease-in-out]",
+  wrong: "border-2 border-bad bg-bad-tint animate-[quiz-shake_240ms_ease-in-out]",
 };
 
 // One answer (§8.16). Renders as a radio inside a QuizGroup.

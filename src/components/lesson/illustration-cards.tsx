@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { Glass } from "@/components/brand/glass";
 import { ctcToMonthlyInHand, expenseComparison, payoffPlan } from "@/lib/illustrations";
 import { formatINR, inrWords } from "@/lib/money";
 import { monthsCovered } from "@/lib/tools";
@@ -85,7 +84,7 @@ export function ExpenseCard({ footnote }: { footnote: string }) {
   });
   const max = Math.max(r.lowCostValue, r.highCostValue, 1);
   return (
-    <Glass className="bg-forest-700 space-y-4 text-white">
+    <div className="rounded-card space-y-4 border border-white/10 bg-forest-700 p-5 text-white">
       <Range
         label="Years"
         value={years}
@@ -104,7 +103,7 @@ export function ExpenseCard({ footnote }: { footnote: string }) {
         {footnote} Assumes ₹2,000 a month and 8% growth before costs. Illustration, not a
         prediction.
       </p>
-    </Glass>
+    </div>
   );
 }
 
@@ -112,7 +111,7 @@ export function PayoffCard({ footnote }: { footnote: string }) {
   const [payment, setPayment] = useState(1000);
   const plan = payoffPlan({ balance: 10_000, annualRate: 0.36, monthlyPayment: payment });
   return (
-    <Glass className="bg-forest-700 space-y-4 text-white">
+    <div className="rounded-card space-y-4 border border-white/10 bg-forest-700 p-5 text-white">
       <Range
         label="Monthly payment"
         value={payment}
@@ -137,7 +136,7 @@ export function PayoffCard({ footnote }: { footnote: string }) {
         {footnote} Assumes 36% a year interest, a common rate on card balances. Check your
         statement.
       </p>
-    </Glass>
+    </div>
   );
 }
 
@@ -145,7 +144,7 @@ export function CtcCard({ footnote }: { footnote: string }) {
   const [ctc, setCtc] = useState(600_000);
   const r = ctcToMonthlyInHand(ctc);
   return (
-    <Glass className="bg-forest-700 space-y-4 text-white">
+    <div className="rounded-card space-y-4 border border-white/10 bg-forest-700 p-5 text-white">
       <Range
         label="Yearly CTC"
         value={ctc}
@@ -166,7 +165,7 @@ export function CtcCard({ footnote }: { footnote: string }) {
         {footnote} Assumes basic pay is 40% of CTC and PF is 12% of basic on both sides. Tax and
         other deductions are not modelled.
       </p>
-    </Glass>
+    </div>
   );
 }
 
@@ -175,7 +174,7 @@ export function EmergencyCard({ footnote }: { footnote: string }) {
   const [savings, setSavings] = useState(60_000);
   const months = monthsCovered(savings, expenses);
   return (
-    <Glass className="bg-forest-700 space-y-4 text-white">
+    <div className="rounded-card space-y-4 border border-white/10 bg-forest-700 p-5 text-white">
       <Range
         label="Essentials per month"
         value={expenses}
@@ -199,7 +198,7 @@ export function EmergencyCard({ footnote }: { footnote: string }) {
         to 6 months.
       </p>
       <p className="text-xs text-white/70">{footnote}</p>
-    </Glass>
+    </div>
   );
 }
 
@@ -214,7 +213,7 @@ export function SplitterCard({ footnote }: { footnote: string }) {
     wants: "Wants",
   };
   return (
-    <Glass className="bg-forest-700 space-y-4 text-white">
+    <div className="rounded-card space-y-4 border border-white/10 bg-forest-700 p-5 text-white">
       <div className="flex gap-2">
         {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((key) => (
           <button
@@ -256,6 +255,6 @@ export function SplitterCard({ footnote }: { footnote: string }) {
         format={formatINR}
       />
       <p className="text-xs text-white/70">{footnote}</p>
-    </Glass>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { LimeButton } from "@/components/brand/lime-button";
+import { FzButton } from "@/components/fz/button";
 import { Wordmark } from "@/components/brand/wordmark";
 
 export default function NotFound() {
@@ -12,7 +12,7 @@ export default function NotFound() {
       </h1>
       <p className="max-w-xs text-white/80">Let&apos;s head home.</p>
       <Link href="/home" className="inline-flex">
-        <LimeButton type="button">Go home</LimeButton>
+        <FzButton type="button">Go home</FzButton>
       </Link>
     </main>
   );

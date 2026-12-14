@@ -86,7 +86,7 @@ function Donut({ share, label }: { share: number; label: string }) {
   return (
     <figure className="flex items-center gap-5">
       <svg viewBox="0 0 140 140" className="size-36 shrink-0 -rotate-90" role="img" aria-label={`${share}% ${label}`}>
-        <circle cx="70" cy="70" r={r} fill="none" stroke="#B9D9CF" strokeWidth="18" />
+        <circle cx="70" cy="70" r={r} fill="none" strokeWidth="18" className="stroke-track" />
         <circle cx="70" cy="70" r={r} fill="none" stroke="var(--color-forest)" strokeWidth="18" strokeDasharray={`${filled} ${c}`} />
       </svg>
       <figcaption className="text-[16px] leading-6 text-ink-2">
