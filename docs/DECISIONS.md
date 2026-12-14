@@ -304,3 +304,11 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - Lesson 1 opens on a dark "Ready to begin?" moment (§9.3).
 - Kept labels that the e2e suite relies on: "Practice to refill", "Your results", "Continue learning". The spec's "Review now" wording was not used.
 - Not done: the draggable AI button, the photo panel (D18), and the fidelity review for the lesson screens.
+
+## ADR-048: Phase 6a — Academy and Finanz AI
+
+- Academy has one header and a Path | Practice control. Path shows "Your personal path" as a light curve with a dot at the learner's position, the active path's lessons with state icons, the other paths, and a Change path sheet. Practice tiles are full-width 96 px tiles with an emoji.
+- One emoji per path: sip-path top hat, salary-path money bag, safety-path evergreen tree, credit-path credit card, shield-path warning. These come from the shipped manifest.
+- Path titles are sentence case with acronyms (for example "First salary → first SIP").
+- Finanz AI keeps the retrieval pipeline and the hydration gating. The screen has a breathing orb, a white chat sheet, Finanz-style bubbles and an input bar. The source chip keeps the "Read:" wording, because the e2e suite relies on it.
+- The greeting keeps this app's truthful wording rather than the Finanz store copy.

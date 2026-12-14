@@ -11,4 +11,7 @@ These are self-review scores from the build author, not the reviewer pass from M
 | Quiz | lesson-quiz.png | store-06 | 8 | Layout, pill, emoji and option states match; selected and correct states not captured |
 | Lesson 1 intro | lesson-intro.png | engine-lesson-02 | 6 | Rocket and star trail are not drawn; the emoji rocket is a stand-in |
 
-Pairs not yet captured: onboarding feature tiles, habit, plan, Finanz AI, academy, news, shop, profile, kiwi party (these screens are not yet on the Finanz design).
+| Academy (Path) | academy.png | none (inferred, I1) | 7 | Curve, path card, lesson rows and Change path match the Finanz pattern; the curve is simpler than the splash art |
+| Finanz AI | ai.png | store-07 | 7 | Orb, white sheet, chips and input bar match; the orb is a sparkle, not the glass ball; the bubble avatars are the sparkle glyph |
+
+Pairs not yet captured: onboarding feature tiles, habit, plan, news, shop, profile, kiwi party (news, shop, profile and kiwi party are not built yet).

@@ -186,8 +186,8 @@ test.describe('Partner journey', () => {
 test.describe('Learn, stories and the path map', () => {
   test('the path map shows the seeded SIP progress', async ({ page }) => {
     await page.goto('/academy');
-    await expect(page.getByRole('heading', { name: 'Learn' })).toBeVisible();
-    await expect(page.getByText('FIRST SALARY → FIRST SIP')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Academy' })).toBeVisible();
+    await expect(page.getByText('First salary → first SIP')).toBeVisible();
     await expect(page.getByText('6 of 6')).toBeVisible();
     await expect(page.getByText('SCAM SHIELD')).toBeVisible();
   });

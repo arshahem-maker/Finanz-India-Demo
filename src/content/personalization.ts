@@ -21,11 +21,11 @@ const PATH_FOR_GOAL: Record<Goal, PathId> = {
 };
 
 export const PATH_TITLES: Record<PathId, string> = {
-  "sip-path": "FIRST SALARY → FIRST SIP",
-  "safety-path": "YOUR SAFETY NET",
-  "credit-path": "CREDIT SCORE FROM DAY ONE",
-  "salary-path": "SALARY DAY, SORTED",
-  "shield-path": "SCAM SHIELD",
+  "sip-path": "First salary → first SIP",
+  "safety-path": "Your safety net",
+  "credit-path": "Credit score from day one",
+  "salary-path": "Salary day, sorted",
+  "shield-path": "Scam shield",
 };
 
 /** The three preview steps shown on the plan reveal, per path (§8.1). */

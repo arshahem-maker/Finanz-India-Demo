@@ -1,5 +1,8 @@
 "use client";
 
+import { Emoji } from "@/components/fz";
+import type { EmojiName } from "@/content/emoji-manifest";
+
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -64,19 +67,29 @@ function NumberField({
   );
 }
 
+// Practice tiles (MASTER_PROMPT_V2 §9.5): full width, 96 px, emoji on the left. The Academy page carries the title.
+const TOOL_ICON: Record<string, EmojiName> = {
+  sip: "chart-increasing",
+  splitter: "money-bag",
+  emergency: "bank",
+  credit: "check-mark-button",
+};
+
 export function ToolsIndex() {
   return (
-    <div className="space-y-4 px-4 pb-8 pt-4">
-      <header>
-        <h1 className="text-forest-900 font-display text-3xl uppercase">Tools</h1>
-        <p className="text-forest-600 mt-1 text-sm">Small calculators to plan your money. Illustrative only.</p>
-      </header>
+    <div className="flex flex-col gap-3">
+      <p className="text-[14px] text-ink-3">Small calculators to plan your money. Illustrative only.</p>
       {TOOL_LIST.map((tool) => (
-        <Link key={tool.slug} href={`/academy/practice/${tool.slug}`} className="block">
-          <Card className="bg-white p-5">
-            <div className="text-forest-900 font-semibold">{tool.title}</div>
-            <div className="text-forest-600 mt-1 text-sm">{tool.blurb}</div>
-          </Card>
+        <Link
+          key={tool.slug}
+          href={`/academy/practice/${tool.slug}`}
+          className="flex h-24 items-center gap-4 rounded-card border-[1.5px] border-line bg-surface px-4 transition-transform active:scale-[0.98]"
+        >
+          <Emoji name={TOOL_ICON[tool.slug]} size={40} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[17px] font-bold text-ink">{tool.title}</span>
+            <span className="mt-0.5 block text-[14px] leading-5 text-ink-3">{tool.blurb}</span>
+          </span>
         </Link>
       ))}
     </div>
