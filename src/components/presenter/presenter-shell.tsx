@@ -1,13 +1,14 @@
 "use client";
 
+import { BRAND } from "@/lib/brand-colors";
 import { cancelOnboardingSync } from "@/lib/store/sync";
 import { cancelLessonSync } from "@/lib/store/lesson-sync";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { AuroraBackground } from "@/components/brand/aurora-background";
-import { Glass } from "@/components/brand/glass";
+import { StarField } from "@/components/presenter/star-field";
+import { ArrowUpRight } from "lucide-react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { currentStepIndex, JOURNEY_STEPS } from "@/lib/journey";
 import { notesForStep } from "@/content/designer-notes";
@@ -42,7 +43,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
       QRCode.toDataURL(new URL("/preview", window.location.origin).toString(), {
         margin: 1,
         width: 180,
-        color: { dark: "#17380E", light: "#FFFFFF" },
+        color: { dark: BRAND.forest, light: BRAND.white },
       }),
     ).then(setQr);
   }, [showPanel]);
@@ -96,7 +97,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={cn("relative min-h-dvh", capture && "bg-forest-900")}>
-      {!capture ? <AuroraBackground className="hidden lg:block" /> : null}
+      {!capture ? <StarField className="hidden lg:block" /> : null}
       <div
         className={cn(
           "min-h-dvh lg:grid lg:items-center lg:gap-12 lg:px-10 lg:py-10",
@@ -121,8 +122,8 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {!capture ? (
-          <aside className="hidden lg:block" aria-label="Presenter panel">
-            <Glass className="space-y-5">
+          <aside className="relative hidden lg:block" aria-label="Presenter panel">
+            <div className="space-y-5 rounded-card border border-white/10 bg-white/[0.06] p-5 text-white">
               <Wordmark />
               <p className="text-xs font-semibold tracking-widest text-lime-300 uppercase">
                 India · case prototype
@@ -186,7 +187,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
                   target="_blank"
                   className="rounded-pill border border-white/20 px-3 py-1 hover:bg-white/10"
                 >
-                  Open Engine console ↗
+                  Open Engine console <ArrowUpRight aria-hidden className="inline size-3.5" />
                 </Link>
                 <button
                   type="button"
@@ -209,10 +210,14 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
                 </div>
               ) : null}
 
+              <Link href="/fidelity/board.html" target="_blank" prefetch={false} className="inline-block rounded-pill border border-white/20 px-3 py-1 text-sm hover:bg-white/10">
+                Fidelity board <ArrowUpRight aria-hidden className="inline size-3.5" />
+              </Link>
+
               <p className="text-xs text-white/50">
                 Prototype, not an official Finanz release. Keys: 1–7 jump, E engine, R reset.
               </p>
-            </Glass>
+            </div>
           </aside>
         ) : null}
       </div>
@@ -225,7 +230,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
           className="bg-forest-900/70 fixed inset-0 z-60 grid place-items-center p-6"
         >
           <div className="rounded-card text-forest-700 w-full max-w-sm bg-white p-6">
-            <h2 id="reset-title" className="font-display text-2xl uppercase">
+            <h2 id="reset-title" className="text-2xl font-bold uppercase">
               Reset the demo?
             </h2>
             <p className="text-ink-500 mt-2 text-sm">

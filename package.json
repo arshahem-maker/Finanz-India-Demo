@@ -18,7 +18,8 @@
     "format:check": "prettier --check .",
     "contrast:check": "node scripts/contrast-check.mjs",
     "export:deck": "node scripts/export-deck.mjs",
-    "fidelity": "node scripts/fidelity-board.mjs"
+    "fidelity": "node scripts/fidelity-board.mjs",
+    "fidelity:publish": "node scripts/fidelity-board.mjs --public"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
