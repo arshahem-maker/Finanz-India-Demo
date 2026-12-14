@@ -349,7 +349,7 @@ test.describe('Phase 8 public pieces', () => {
     await page.goto('/about');
     await expect(page.getByRole('heading', { level: 1, name: 'From first salary to first SIP' })).toBeVisible();
     await expect(page.getByText('Prototype, not an official Finanz release.').first()).toBeVisible();
-    await expect(page.getByText(/Only about 19.3% of India/)).toBeVisible();
+    await expect(page.getByText(/about 23.8 crore demat accounts/)).toBeVisible();
   });
 
   test('the PWA manifest and the social card are served', async ({ request }) => {
