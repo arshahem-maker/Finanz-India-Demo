@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { StreakSheet } from "@/components/home/streak-sheet";
 import { useRouter } from "next/navigation";
 
 import { BottomSheet, Callout, DisclosureLine, Emoji, HomeTile, JourneyCard, StoryBubble, type StoryTint } from "@/components/fz";
@@ -29,6 +30,11 @@ export function HomeScreen() {
   const progress = useAppStore((s) => s.progress);
   const answers = useAppStore((s) => s.answers);
   const streak = useAppStore((s) => s.streak);
+  // The presenter’s step 4 opens Home with ?streak=1, which shows the streak sheet. The sheet is only
+  // rendered after hydration, so reading the query once on mount cannot cause a markup mismatch.
+  const [streakOpen, setStreakOpen] = useState(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("streak") === "1",
+  );
   const pendingLessons = useAppStore((s) => s.pendingLessons);
   const pendingOnboarding = useAppStore((s) => s.pending);
   const activePath = useAppStore((s) => s.activePath);
@@ -109,7 +115,7 @@ export function HomeScreen() {
 
       <div className="flex gap-3">
         <HomeTile
-          href="/profile"
+          onOpen={() => setStreakOpen(true)}
           icon="fire"
           label="Streak"
           badge={<span className="inline-flex items-center gap-1 rounded-pill bg-chip px-2 py-0.5 text-[14px] font-bold text-ink">{streak.count}<Emoji name="fire" size={16} /></span>}
@@ -117,6 +123,8 @@ export function HomeScreen() {
         <HomeTile href="/review" icon="brain" label="Review" />
         <HomeTile href="/kiwi-party" icon="balloon" label="Kiwi party" />
       </div>
+
+      <StreakSheet open={streakOpen} onClose={() => setStreakOpen(false)} count={streak.count} best={streak.best} />
 
       <MythCard />
 
