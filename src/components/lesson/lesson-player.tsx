@@ -15,7 +15,6 @@ import { motion } from "motion/react";
 import { Sparkles, X } from "lucide-react";
 
 import { Glass } from "@/components/brand/glass";
-import { LimeButton } from "@/components/brand/lime-button";
 import { SectionTag } from "@/components/brand/section-tag";
 import { ConfettiBurst } from "@/components/motion/confetti-burst";
 import { NumberTicker } from "@/components/motion/number-ticker";
@@ -177,13 +176,21 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
       </header>
 
       {!story ? (
-        <Link
-          href={`/ai?q=${encodeURIComponent(lesson.title)}`}
-          aria-label="Ask Finanz AI"
-          className="fixed right-4 bottom-24 z-40 grid size-[52px] place-items-center rounded-full bg-grass-dark text-surface shadow-soft"
+        // Movable, so it never covers the card in use (MASTER_PROMPT_V2 §9.6). A drag does not open the link.
+        <motion.div
+          drag
+          dragMomentum={false}
+          dragConstraints={{ left: -260, right: 0, top: -520, bottom: 0 }}
+          className="fixed right-4 bottom-24 z-40 touch-none"
         >
-          <Sparkles className="size-6" aria-hidden />
-        </Link>
+          <Link
+            href={`/ai?q=${encodeURIComponent(lesson.title)}`}
+            aria-label="Ask Finanz AI"
+            className="grid size-[52px] place-items-center rounded-full bg-grass-dark text-surface shadow-soft"
+          >
+            <Sparkles className="size-6" aria-hidden />
+          </Link>
+        </motion.div>
       ) : null}
       <main className="flex flex-1 flex-col px-5 pb-6">
         {results ? (
@@ -293,9 +300,9 @@ function CardView({
         <Stage
           title={greet(card.title)}
           action={
-            <LimeButton full onClick={onContinue} >
+            <FzButton className="w-full" onClick={onContinue} >
               Continue
-            </LimeButton>
+            </FzButton>
           }
         >
           <div className="rounded-card bg-lime-50 p-5 text-lg leading-7">{card.body}</div>
@@ -308,9 +315,9 @@ function CardView({
         <Stage
           title={card.title}
           action={
-            <LimeButton full onClick={onContinue}>
+            <FzButton className="w-full" onClick={onContinue}>
               {isLast ? "Finish" : "Continue"}
-            </LimeButton>
+            </FzButton>
           }
         >
           {card.icon ? <Emoji name={card.icon} size={64} /> : null}
@@ -324,9 +331,9 @@ function CardView({
         <Stage
           title={card.title}
           action={
-            <LimeButton full onClick={onContinue}>
+            <FzButton className="w-full" onClick={onContinue}>
               Continue
-            </LimeButton>
+            </FzButton>
           }
         >
           <p className="text-ink-500">{card.body}</p>
@@ -342,9 +349,9 @@ function CardView({
         <Stage
           title={card.title}
           action={
-            <LimeButton full onClick={onContinue}>
+            <FzButton className="w-full" onClick={onContinue}>
               Continue
-            </LimeButton>
+            </FzButton>
           }
         >
           <p className="text-ink-500">{card.body}</p>
@@ -354,7 +361,8 @@ function CardView({
     case "quiz":
       return (
         <Stage
-          title={card.title}
+          // The pill above the question carries the quiz label, so the card has no separate title (Finanz quiz, §9.7).
+          title=""
           action={
             answered ? (
               <FzButton className="w-full" onClick={onContinue}>
@@ -366,7 +374,7 @@ function CardView({
           <div className="flex flex-col items-center gap-4 text-center">
             <QuizPill />
             <Emoji name="open-book" size={96} />
-            <p className="text-[19px] leading-[27px] font-semibold text-ink-3">{card.question}</p>
+            <h2 className="text-[19px] leading-[27px] font-semibold text-ink-3">{card.question}</h2>
           </div>
           <ul className="mt-4 space-y-3">
             {card.options.map((o) => {
@@ -407,9 +415,9 @@ function CardView({
         <Stage
           title={card.title}
           action={
-            <LimeButton full onClick={onContinue} disabled={!pollChoice}>
+            <FzButton className="w-full" onClick={onContinue} disabled={!pollChoice}>
               Continue
-            </LimeButton>
+            </FzButton>
           }
         >
           <p className="text-lg font-semibold">{card.question}</p>
@@ -439,9 +447,9 @@ function CardView({
         <Stage
           title={card.title}
           action={
-            <LimeButton full onClick={onContinue}>
+            <FzButton className="w-full" onClick={onContinue}>
               Finish
-            </LimeButton>
+            </FzButton>
           }
         >
           <ol className="space-y-3">
@@ -475,7 +483,7 @@ function Stage({
 }) {
   return (
     <section className="flex flex-1 flex-col gap-4 pt-4">
-      <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-ink">{title}</h1>
+      {title ? <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-ink">{title}</h1> : null}
       <div className="flex-1 space-y-3">{children}</div>
       <div className="pt-2">{action}</div>
     </section>
@@ -500,9 +508,9 @@ function MythFact({
     <Stage
       title={card.title}
       action={
-        <LimeButton full onClick={flipped ? onContinue : () => setFlipped(true)}>
+        <FzButton className="w-full" onClick={flipped ? onContinue : () => setFlipped(true)}>
           {flipped ? "Continue" : "Reveal the fact"}
-        </LimeButton>
+        </FzButton>
       }
     >
       <div className="rounded-card shadow-card bg-white p-5">
@@ -521,7 +529,7 @@ function ChecklistItems({ card, lessonId, onContinue }: { card: Extract<LessonCa
   const reviewed = card.items.filter((item) => choices?.[item.id] === "reviewed").length;
   const considered = card.items.filter((item) => choices?.[item.id]).length;
   return (
-    <Stage title={card.title} action={<LimeButton full onClick={onContinue} disabled={considered < card.items.length}>Continue</LimeButton>}>
+    <Stage title={card.title} action={<FzButton className="w-full" onClick={onContinue} disabled={considered < card.items.length}>Continue</FzButton>}>
       <p className="text-ink-500 mb-3 text-sm">{reviewed} of {card.items.length} reviewed. You may skip any item or mark it not applicable. This is not a suitability check.</p>
       <ul className="space-y-3">
         {card.items.map((item) => <li key={item.id}>

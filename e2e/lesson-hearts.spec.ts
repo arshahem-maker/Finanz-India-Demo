@@ -10,7 +10,6 @@ test("a wrong quiz answer costs one heart and reveals the right one", async ({ p
   await page.getByRole("button", { name: "Continue" }).click(); // concept: what's a SIP
   await page.getByRole("button", { name: "Continue" }).click(); // slider
 
-  await expect(page.getByRole("heading", { name: /markets fall/i })).toBeVisible();
   await expect(page.getByLabel("5 hearts left")).toBeVisible();
 
   await page.getByRole("button", { name: /They are automatically sold/ }).click();

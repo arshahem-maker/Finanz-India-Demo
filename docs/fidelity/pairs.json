@@ -48,5 +48,20 @@
     "ours": "academy.png",
     "ref": null,
     "note": "Academy (inferred)"
+  },
+  {
+    "ours": "lesson-list.png",
+    "ref": "store-05.png",
+    "note": "Lesson card with emoji list"
+  },
+  {
+    "ours": "lesson-quiz.png",
+    "ref": "store-06.png",
+    "note": "Quiz"
+  },
+  {
+    "ours": "lesson-intro.png",
+    "ref": "engine-lesson-02.png",
+    "note": "Ready to begin? (dark intro)"
   }
 ]
