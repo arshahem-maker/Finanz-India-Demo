@@ -7,15 +7,17 @@ import { PresenterShell } from "@/components/presenter/presenter-shell";
 import { AnonSessionBoot } from "@/components/session/anon-session-boot";
 import "./globals.css";
 
+// Passion One has no U+20B9 (₹) glyph in any subset: never put ₹ in Passion One text (MASTER_PROMPT_V2 §6.1).
 const passionOne = Passion_One({
-  weight: ["400", "700", "900"],
+  weight: ["400", "700"],
   subsets: ["latin"],
   variable: "--font-passion-one",
   display: "swap",
 });
 
+// latin-ext carries the rupee sign (U+20B9), which the latin subset lacks.
 const inter = Inter({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-inter",
   display: "swap",
 });
