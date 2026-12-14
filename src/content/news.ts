@@ -72,6 +72,63 @@ export const NEWS: readonly NewsArticle[] = [
       { icon: "hourglass", text: "A small habit is still a habit" },
     ],
   },
+  {
+    id: "news-inflation-target",
+    title: "What the 4% inflation target means for you",
+    dek: "The RBI aims to keep inflation near 4%, within a band from 2% to 6%.",
+    icon: "chart-increasing",
+    tint: "peach",
+    asOf: "RBI, Monetary Policy overview; Government notification, Mar 2026",
+    paragraphs: [
+      "Inflation is how fast prices rise. The RBI aims to keep it near 4%, with a tolerance band from 2% to 6%.",
+      "In March 2026 the Government renewed that target for five more years, to March 2031.",
+      "If your savings grow more slowly than prices, they buy less each year. That is why the first lesson starts with inflation.",
+    ],
+    factId: "F-14",
+    meaning: [
+      { icon: "money-bag", text: "Ask whether your money grows faster than prices" },
+      { icon: "open-book", text: "Read the first lesson for the rupee maths" },
+      { icon: "hourglass", text: "Inflation works slowly, so the sooner you start, the better" },
+    ],
+  },
+  {
+    id: "news-upi-ten-years",
+    title: "UPI turns ten: the habit worth keeping",
+    dek: "Payments on UPI now run to over 2,400 crore a month. Checking who you pay is the habit that matters.",
+    icon: "mobile-phone",
+    tint: "sky",
+    asOf: "NPCI, UPI product statistics, Nov 2026",
+    paragraphs: [
+      "UPI processed about 2,472 crore transactions in November 2026, according to NPCI's published statistics.",
+      "Speed is the point, and scams are the risk. The RBI's Financial Literacy Week 2026 theme was 'KYC: your first step to safe banking'.",
+      "Before you pay or approve a request, check the name and the reason on the screen.",
+    ],
+    factId: "F-16",
+    meaning: [
+      { icon: "check-mark-button", text: "Check the name on the screen before you pay" },
+      { icon: "prohibited", text: "Never share an OTP or PIN with anyone" },
+      { icon: "bank", text: "Know your bank's official helpline" },
+    ],
+  },
+  {
+    id: "news-provident-fund-rate",
+    title: "A steady 8.25% for 2025-26",
+    dek: "The rate on employees' provident fund accounts stayed at 8.25% for the year, after a recommendation and a ratification.",
+    icon: "seedling",
+    tint: "lilac",
+    asOf: "PIB, 2 Mar 2026; The Hindu, 18 Jun 2026",
+    paragraphs: [
+      "The interest rate on employees' provident fund (EPF) accounts is 8.25% for 2025-26.",
+      "The Central Board of Trustees recommended it in March 2026, and the Finance Ministry ratified it in June 2026.",
+      "The rate is set each year and can change. Your own balance and interest are shown in the official EPFO portal.",
+    ],
+    factId: "F-15",
+    meaning: [
+      { icon: "calendar", text: "The rate is set each year, so check it each year" },
+      { icon: "magnifying-glass", text: "Look up your own balance on the official portal" },
+      { icon: "seedling", text: "Retirement saving starts with knowing your balance" },
+    ],
+  },
 ];
 
 export function getNews(id: string): NewsArticle | undefined {

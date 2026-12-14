@@ -74,6 +74,21 @@ export const FACTS = {
     text: "India had about 958 million active internet users in 2025.",
     source: "IAMAI–Kantar Internet in India 2025",
   },
+  "F-14": {
+    id: "F-14",
+    text: "The RBI inflation target is 4%, with a tolerance band from 2% to 6%. The Government renewed the target on 25 Mar 2026 for five years, to 31 Mar 2031.",
+    source: "RBI, Monetary Policy overview (rbi.org.in); Government of India Gazette notification, 25 Mar 2026",
+  },
+  "F-15": {
+    id: "F-15",
+    text: "The employees' provident fund (EPF) interest rate for 2025-26 is 8.25%. The Central Board of Trustees recommended it on 2 Mar 2026; the Finance Ministry ratified it in June 2026.",
+    source: "PIB press release, 2 Mar 2026 (239th CBT meeting); The Hindu, 18 Jun 2026",
+  },
+  "F-16": {
+    id: "F-16",
+    text: "UPI processed about 2,472 crore transactions in November 2026.",
+    source: "NPCI, UPI product statistics (November 2026: 24,715 million volume)",
+  },
   "G-01": {
     id: "G-01",
     text: "Credit scores in India typically range from 300 to 900.",

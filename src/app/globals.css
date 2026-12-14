@@ -240,6 +240,19 @@
   }
 }
 
+@keyframes heart-flash {
+  0% {
+    background-color: var(--color-bad-tint);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.animate-heart-flash {
+  animation: heart-flash 300ms ease-out;
+}
+
 @keyframes quiz-shake {
   0%,
   100% {

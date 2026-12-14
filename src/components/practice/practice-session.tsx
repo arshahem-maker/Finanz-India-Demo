@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { showToast } from "@/lib/toast";
 
 import { FzButton } from "@/components/fz/button";
 import { practiceSet, isPracticeCorrect, type PracticeItem } from "@/lib/practice";
@@ -88,13 +88,13 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
           const body = (await res.json()) as { stats: { kiwis: number; hearts: number } };
           reconcile(body.stats);
         } else {
-          toast("Could not save your practice. Try again.");
+          showToast("Could not save your practice. Try again.");
           setSaveError(true);
           setSaving(false);
           return;
         }
       } catch {
-        toast("Could not save your practice. Try again.");
+        showToast("Could not save your practice. Try again.");
         setSaveError(true);
         setSaving(false);
         return;

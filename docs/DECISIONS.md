@@ -360,3 +360,13 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - **Passion One allowlist** now also names the engine console and About (spec §14). Both are display moments the spec names.
 - **WebKit iPhone 14 is an opt-in project** (`E2E_WEBKIT=1`), so the default CI run stays fast. The spec's full run includes it.
 - **Reviewer fidelity pass not run.** The spec asks for a subagent that never saw the build. Subagents run only on an explicit request, so the scores remain self-scores.
+
+## ADR-054: Completion round — the bundle budget, motion gaps, news and the open decisions
+
+- **Toasts load on demand.** `showToast` raises an event; the lazy toaster loads sonner on the first toast and flushes queued messages after the viewport mounts. This keeps the library out of the first page load without changing how toasts look.
+- **The lesson catalogue has an id list.** `ids.ts` lets the journey logic (on Home) check lesson existence without loading any lesson body. A test keeps the list equal to `LESSONS`.
+- **Motion budget.** The spec's motion table stays. The budget is not met, and the measured composition is in PROGRESS.md. Removing motion from Home is the only lever large enough to approach 180 KB, and it conflicts with §11, so it is left to the owner.
+- **News are sourced, not written from memory.** Each new fact has an official URL or a dated report in `facts.ts`, and the article repeats only that number.
+- **Passion One is not split into per-screen font instances.** Preloading is off, so the browser downloads the face only where text uses it. A per-screen instance would add wrappers to every display moment for no measured gain.
+- **Visual tests use reduced motion.** A screenshot must show the settled screen; the motion itself is tested by the e2e suite.
+- **Decisions needed from the owner:** the bundle budget (keep motion with a revised budget, or drop motion from Home); whether a reviewer subagent may run for the fidelity pass; and approval for the database migration that the +50 kiwis reward needs.

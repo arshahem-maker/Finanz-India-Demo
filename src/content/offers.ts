@@ -4,7 +4,7 @@
  * No fund, stock or scheme names here: copy describes the product type only.
  */
 
-import { pathComplete } from '@/content/lessons';
+import { pathComplete } from '@/content/lessons/paths';
 import type { Stage } from '@/content/personalization';
 
 export type OfferCategory = 'investing' | 'credit_card';
