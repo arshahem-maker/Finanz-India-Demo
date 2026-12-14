@@ -1,0 +1,33 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "npm run start -- -p 3100",
+      "startServerReadyPattern": "Ready in|started server|Local:",
+      "url": [
+        "http://localhost:3100/home",
+        "http://localhost:3100/academy",
+        "http://localhost:3100/lesson/welcome-to-finanz"
+      ],
+      "numberOfRuns": 1,
+      "puppeteerScript": "./scripts/lhci-seed.cjs",
+      "settings": {
+        "formFactor": "mobile",
+        "screenEmulation": { "mobile": true, "width": 390, "height": 844, "deviceScaleFactor": 2, "disabled": false },
+        "throttlingMethod": "simulate",
+        "throttling": { "cpuSlowdownMultiplier": 4 },
+        "disableStorageReset": true,
+        "onlyCategories": ["performance"]
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.9 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }],
+        "total-blocking-time": ["error", { "maxNumericValue": 200 }],
+        "resource-summary:script:size": ["warn", { "maxNumericValue": 184320 }]
+      }
+    },
+    "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }
+  }
+}
