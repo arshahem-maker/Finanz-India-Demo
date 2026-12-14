@@ -1,19 +1,16 @@
 import { expect, test } from "@playwright/test";
+
+import { walkOnboarding } from "./onboarding-helpers";
 import { LESSONS, PATH_LESSONS } from "../src/content/lessons";
 
 test("a fresh learner completes the five lessons and may decline the offer", async ({ page }) => {
   // Walks five full lessons in one test, so it needs more than the default budget on slower engines such as WebKit.
   test.slow();
-  await page.goto("/start");
-  await page.getByRole("checkbox", { name: /18 or older/i }).check();
-  await page.getByRole("button", { name: /let.?s go/i }).click();
-  await page.getByLabel("What would you like help with?").selectOption("first_sip");
-  await page.getByLabel("Where are you in your journey?").selectOption("first_job");
-  await page.getByRole("button", { name: "See my plan" }).click();
+  await walkOnboarding(page);
   await page.getByRole("button", { name: /Go to my learning home/i }).click();
   for (const lessonId of PATH_LESSONS["sip-path"]) {
     await expect(page).toHaveURL(/\/home$/);
-    await page.getByRole("link", { name: "Continue learning" }).click();
+    await page.getByRole("link", { name: /Start your journey!|Continue your journey/ }).click();
     await expect(page).toHaveURL(new RegExp(`/lesson/${lessonId}$`));
     const lesson = LESSONS[lessonId];
     for (const card of lesson.cards) {
@@ -34,7 +31,7 @@ test("a fresh learner completes the five lessons and may decline the offer", asy
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("finanz-india-v1")!).state.checklists);
   expect(saved["sip-first-checklist:first-sip-checklist:v1"].pan).toBe("reviewed");
   expect(saved["sip-first-checklist:first-sip-checklist:v1"].bank).toBe("skipped");
-  await page.getByRole("link", { name: "Explore a fictional offer" }).click();
+  await page.getByRole("link", { name: "See what's next" }).click();
   await page.getByRole("button", { name: "Not now" }).click();
   const leads = await page.evaluate(() => JSON.parse(localStorage.getItem("finanz-india-v1")!).state.leads);
   expect(Object.keys(leads)).toHaveLength(0);

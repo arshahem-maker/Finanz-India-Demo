@@ -1,11 +1,52 @@
 [
-  { "ours": "home.png", "ref": "hero-mockup.png", "note": "Home" },
-  { "ours": "onboarding-1.png", "ref": "store-02.png", "note": "Onboarding goals" },
-  { "ours": "feature-tiles.png", "ref": "store-03.png", "note": "Feature tiles" },
-  { "ours": "habit.png", "ref": "store-04.png", "note": "Build a habit" },
-  { "ours": "lesson-card.png", "ref": "store-05.png", "note": "Lesson summary" },
-  { "ours": "quiz.png", "ref": "store-06.png", "note": "Quiz" },
-  { "ours": "ai.png", "ref": "store-07.png", "note": "Finanz AI" },
-  { "ours": "lesson-chart.png", "ref": "store-08.png", "note": "Savings vs inflation" },
-  { "ours": "academy.png", "ref": null, "note": "Academy (inferred)" }
+  {
+    "ours": "splash.png",
+    "ref": "store-01.png",
+    "note": "Splash"
+  },
+  {
+    "ours": "home.png",
+    "ref": "hero-mockup.png",
+    "note": "Home"
+  },
+  {
+    "ours": "onboarding-1.png",
+    "ref": "store-02.png",
+    "note": "Onboarding goals"
+  },
+  {
+    "ours": "feature-tiles.png",
+    "ref": "store-03.png",
+    "note": "Feature tiles"
+  },
+  {
+    "ours": "habit.png",
+    "ref": "store-04.png",
+    "note": "Build a habit"
+  },
+  {
+    "ours": "lesson-card.png",
+    "ref": "store-05.png",
+    "note": "Lesson summary"
+  },
+  {
+    "ours": "quiz.png",
+    "ref": "store-06.png",
+    "note": "Quiz"
+  },
+  {
+    "ours": "ai.png",
+    "ref": "store-07.png",
+    "note": "Finanz AI"
+  },
+  {
+    "ours": "lesson-chart.png",
+    "ref": "store-08.png",
+    "note": "Savings vs inflation"
+  },
+  {
+    "ours": "academy.png",
+    "ref": null,
+    "note": "Academy (inferred)"
+  }
 ]

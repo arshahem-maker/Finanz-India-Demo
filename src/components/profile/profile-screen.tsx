@@ -10,6 +10,7 @@ import { PATH_ORDER } from "@/lib/learning-journey";
 import { badgesFor } from "@/lib/badges";
 import { isLocalMode } from "@/lib/lead-client";
 import { useAppStore } from "@/lib/store/app-store";
+import { PaydayCard } from "@/components/home/payday-card";
 
 const STAGES: [Stage, string][] = [
   ["student", "Student"],
@@ -100,6 +101,8 @@ export function ProfileScreen() {
         <Stat label="Kiwis" value={kiwis} />
         <Stat label="Hearts" value={hearts} />
       </div>
+
+      <PaydayCard payday={answers.payday} />
 
       <Link href="/shop" className="flex items-center justify-between rounded-[16px] bg-white p-4 font-semibold text-forest-900">
         Kiwi shop

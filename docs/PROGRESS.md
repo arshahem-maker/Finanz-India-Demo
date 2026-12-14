@@ -356,4 +356,5 @@ Not checked, and not claimed:
 - Phase 1 (tokens, fonts, emoji): merged in PR #91.
 - Phase 2 (component library): in progress on `rebuild/p2-components`. 24 `fz` components, gallery at `/dev/kitchen-sink/fz` (ADR-043), axe spec passes on both device projects. Visual review against references 02, 05, 06 and 07 is still to do.
 - Phase 3 (shell and routes): in progress on `rebuild/p3-shell`. Routes moved, 308 redirects in place (ADR-044), five-tab bar, Profile behind the avatar, shop at `/shop`. News and Kiwi Party are stubs.
-- Phases 4–9: not started.
+- Phase 4 (splash, onboarding, Home): in progress on `rebuild/p4-onboarding-home`. Eight-step onboarding, truthful splash, rebuilt Home, payday moved to Profile (ADR-045, D13–D16). Fidelity captures in `docs/fidelity/ours/`. Formal ≥9 scores need the reviewer pass; not claimed here.
+- Phases 5–9: not started.

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { Emoji } from "./emoji";
-import { FzButton } from "./button";
 
 // Dark-green "Your personal path" card (§8.7). The spotlight breathes; reduced motion keeps it still.
 export function JourneyCard({
@@ -34,8 +33,11 @@ export function JourneyCard({
         {caption ? <p className="mt-1 text-center text-[14px] text-surface/70">{caption}</p> : null}
       </div>
       <div className="relative p-5 pt-8">
-        <Link href={href} className="block">
-          <FzButton className="w-full bg-lime text-forest">{buttonLabel}</FzButton>
+        <Link
+          href={href}
+          className="inline-flex h-14 w-full items-center justify-center rounded-pill bg-lime text-[17px] font-semibold text-forest transition-transform duration-150 active:scale-[0.97]"
+        >
+          {buttonLabel}
         </Link>
       </div>
     </section>

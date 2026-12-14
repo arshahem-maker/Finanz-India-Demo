@@ -276,3 +276,12 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - The kiwi shop moved from Profile to `/shop`. Profile keeps a link to it.
 - `/news` and `/kiwi-party` are stubs until Phase 6.
 - Shareable tool links (`/tools/splitter`, used in the calendar export) still work through the redirect and are not rewritten.
+
+## ADR-045: Phase 4 onboarding, splash and Home
+
+- The onboarding has eight screens (goal, stage, knowledge, time, adult, feature tiles, habit with optional payday, plan), with the progress bar on the seven questions.
+- Goal cards map to the existing goals. Three cards share the first-SIP goal, so the ring follows the tapped card.
+- The adult checkbox became its own step. Income is not asked during onboarding (§9.2).
+- The payday setting moved from Home to Profile, and onboarding step 7 saves an optional payday.
+- Splash claim: the spec's "500,000+ new investors" is Finanz's own count, so this prototype uses a truthful line instead (D13).
+- Story bubbles open the existing story player. The new story content and the StoryViewer wiring follow with News in Phase 6.

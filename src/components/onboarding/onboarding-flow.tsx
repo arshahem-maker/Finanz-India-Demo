@@ -2,68 +2,45 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 
-import { LimeButton } from "@/components/brand/lime-button";
-import { SectionTag } from "@/components/brand/section-tag";
-import { Wordmark } from "@/components/brand/wordmark";
-import { Rocket } from "@/components/illustrations";
-import { PATH_PREVIEW, pathFor, PATH_TITLES } from "@/content/personalization";
-import type { Goal, Stage } from "@/content/personalization";
+import { CardGrid, ChoiceCard, Emoji, FzButton, FullScreenMoment, ProgressBar, BottomSheet, DisclosureLine } from "@/components/fz";
+import { PATH_PREVIEW, pathFor, PATH_TITLES, type Goal, type Stage } from "@/content/personalization";
 import { submitOnboarding } from "@/lib/store/sync";
 import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
+import type { EmojiName } from "@/content/emoji-manifest";
 
-type Screen = "welcome" | "questions" | "plan";
+// Seven questions and moments, then the plan (MASTER_PROMPT_V2 §9.2). Steps 1–7 show the progress bar.
+const TOTAL_QUESTIONS = 7;
 
-const Q1: { value: Stage; emoji: string; title: string; sub: string }[] = [
-  {
-    value: "student",
-    emoji: "🎓",
-    title: "Final-year student",
-    sub: "Placement season, first offer",
-  },
-  { value: "first_job", emoji: "💼", title: "First job", sub: "Under 2 years of salary" },
-  {
-    value: "experienced",
-    emoji: "🚀",
-    title: "Working 2+ years",
-    sub: "Salary's in, savings aren't",
-  },
-  {
-    value: "self_employed",
-    emoji: "🧑‍💻",
-    title: "Freelancer or self-employed",
-    sub: "Income comes in waves",
-  },
+// Six goal cards (decision D3). Each maps to one of the existing goals, which drive the learning path.
+const GOALS: { value: Goal; icon: EmojiName; label: string }[] = [
+  { value: "first_sip", icon: "top-hat", label: "Investing (my first SIP)" },
+  { value: "emergency_fund", icon: "evergreen-tree", label: "Saving" },
+  { value: "payday_gap", icon: "money-bag", label: "Managing my first salary" },
+  { value: "credit_score", icon: "credit-card", label: "Building my credit score" },
+  { value: "first_sip", icon: "chart-increasing", label: "Understanding the share market" },
+  { value: "first_sip", icon: "zany-face", label: "Just curious" },
 ];
 
-const Q2: { value: Goal; emoji: string; title: string; sub: string }[] = [
-  { value: "first_sip", emoji: "🌱", title: "Start my first SIP", sub: "Turn salary into a habit" },
-  {
-    value: "emergency_fund",
-    emoji: "🛟",
-    title: "Build an emergency fund",
-    sub: "Sleep better at month-end",
-  },
-  {
-    value: "credit_score",
-    emoji: "💳",
-    title: "Build my credit score",
-    sub: "For loans that come later",
-  },
-  {
-    value: "payday_gap",
-    emoji: "📅",
-    title: "Stop running out before payday",
-    sub: "Where does it all go?",
-  },
-  {
-    value: "salary_slip",
-    emoji: "🧾",
-    title: "Understand my salary slip",
-    sub: "CTC vs in-hand, finally",
-  },
+const STAGES: { value: Stage; icon: EmojiName; label: string }[] = [
+  { value: "student", icon: "graduation-cap", label: "Final-year student" },
+  { value: "first_job", icon: "briefcase", label: "First job" },
+  { value: "experienced", icon: "rocket", label: "Working 2+ years" },
+  { value: "self_employed", icon: "mobile-phone", label: "Freelancer or self-employed" },
+];
+
+const KNOWLEDGE: { id: string; icon: EmojiName; label: string }[] = [
+  { id: "zero", icon: "seedling", label: "I'm starting from zero" },
+  { id: "basics", icon: "herb", label: "I know the basics" },
+  { id: "invests", icon: "evergreen-tree", label: "I already invest a bit" },
+];
+
+const MINUTES: { id: string; label: string; note?: string }[] = [
+  { id: "5", label: "5 minutes · Casual", note: "Most popular" },
+  { id: "10", label: "10 minutes · Regular" },
+  { id: "15", label: "15 minutes · Serious" },
 ];
 
 export function OnboardingFlow() {
@@ -71,11 +48,19 @@ export function OnboardingFlow() {
   const hydrated = useHydrated();
   const answers = useAppStore((s) => s.answers);
   const setAnswer = useAppStore((s) => s.setAnswer);
+  const setPayday = useAppStore((s) => s.setPayday);
   const onboardedAt = useAppStore((s) => s.onboardedAt);
   const isAdult = useAppStore((s) => s.isAdult);
-  const [screen, setScreen] = useState<Screen>("welcome");
+  const setAdult = useAppStore((s) => s.setAdult);
+  const [step, setStep] = useState(1);
+  // Steps 3 and 4 are shown but not saved yet: the store has no field for them (see the report and PROGRESS).
+  const [knowledge, setKnowledge] = useState<string | null>(null);
+  const [minutes, setMinutes] = useState("5");
+  const [why, setWhy] = useState(false);
+  // Several cards share a goal (first SIP), so the ring follows the card the person tapped.
+  const [goalLabel, setGoalLabel] = useState<string | null>(null);
 
-  // Returning visitors skip onboarding. Mid-onboarding visitors resume at the plan reveal.
+  // Returning visitors skip onboarding.
   useEffect(() => {
     if (hydrated && onboardedAt) router.replace("/home");
   }, [hydrated, onboardedAt, router]);
@@ -86,156 +71,242 @@ export function OnboardingFlow() {
     if (source === "campus" || source === "community") setAnswer({ acquisitionSource: source });
   }, [hydrated, onboardedAt, answers.acquisitionSource, setAnswer]);
 
-  if (!hydrated) return <FullscreenSkeleton />;
+  if (!hydrated) return <div aria-hidden="true" className="min-h-dvh bg-surface" />;
 
-  if (screen === "welcome") {
-    return <Welcome isAdult={isAdult} onStart={() => setScreen("questions")} />;
-  }
+  const back = () => (step === 1 ? router.push("/") : setStep(step - 1));
+  const next = () => setStep(step + 1);
+  const finish = () => {
+    submitOnboarding(answers);
+    router.push("/home");
+  };
 
-  if (screen === "plan") {
+  if (step === 6) {
     return (
-      <PlanReveal
-        answers={answers}
-        onContinue={() => {
-          submitOnboarding(answers);
-          router.push("/home");
-        }}
-        onLookAround={() => {
-          submitOnboarding(answers);
-          router.push("/home");
-        }}
+      <FullScreenMoment
+        headline="From zero to your first investment"
+        body={
+          <div className="grid grid-cols-2 gap-3 text-left">
+            {[
+              { icon: "open-book" as const, title: "LESSONS", text: "Five minutes, one idea at a time" },
+              { icon: "brain" as const, title: "QUIZ", text: "To lock in what you learn" },
+              { icon: "wrapped-gift" as const, title: "REWARDS", text: "The kiwis you collect unlock perks" },
+              { icon: "sparkles" as const, title: "FINANZ AI", text: "Ask about anything you didn't get" },
+            ].map((tile) => (
+              <div key={tile.title} className="rounded-card bg-surface p-4 text-ink">
+                <Emoji name={tile.icon} size={36} />
+                <p className="mt-2 text-[15px] font-extrabold uppercase">{tile.title}</p>
+                <p className="mt-1 text-[14px] leading-5 text-ink-2">{tile.text}</p>
+              </div>
+            ))}
+          </div>
+        }
+        action={<FzButton className="w-full" onClick={next}>Continue</FzButton>}
       />
     );
   }
 
+  if (step === 7) {
+    return <HabitScreen payday={answers.payday} onPayday={setPayday} onContinue={next} />;
+  }
+
+  if (step === 8) {
+    return <PlanScreen path={pathFor(answers)} onStart={finish} onLookAround={finish} />;
+  }
+
+  const canContinue =
+    (step === 1 && goalLabel !== null) ||
+    (step === 2 && Boolean(answers.stage)) ||
+    (step === 3 && Boolean(knowledge)) ||
+    (step === 4 && Boolean(minutes)) ||
+    (step === 5 && isAdult);
+
   return (
-    <main className="text-forest-700 min-h-dvh bg-white px-6 py-8">
-      <button type="button" className="underline" onClick={() => setScreen("welcome")}>Back</button>
-      <h1 className="font-display mt-6 text-4xl uppercase">Make your plan</h1>
-      <p className="mt-2 text-sm">Choose a goal and tell us where you are in your journey.</p>
-      <label className="mt-6 block font-semibold">What would you like help with?
-        <select value={answers.goal ?? ""} onChange={(e) => setAnswer({ goal: e.target.value as Goal })} className="mt-2 block w-full rounded-lg border p-3">
-          <option value="" disabled>Choose your goal</option>
-          {Q2.map((option) => <option key={option.value} value={option.value}>{option.title}</option>)}
-        </select>
-      </label>
-      <label className="mt-6 block font-semibold">Where are you in your journey?
-        <select value={answers.stage ?? ""} onChange={(e) => setAnswer({ stage: e.target.value as Stage })} className="mt-2 block w-full rounded-lg border p-3">
-          <option value="" disabled>Choose your stage</option>
-          {Q1.map((option) => <option key={option.value} value={option.value}>{option.title}</option>)}
-        </select>
-      </label>
-      <LimeButton full className="mt-8" disabled={!answers.goal || !answers.stage} onClick={() => setScreen("plan")}>See my plan</LimeButton>
+    <main className="flex min-h-dvh flex-col bg-surface px-5 pb-6 pt-4 text-ink">
+      <div className="flex items-center gap-3">
+        <button type="button" aria-label="Back" onClick={back} className="grid size-9 place-items-center rounded-full bg-chip">
+          <ChevronLeft className="size-5" aria-hidden />
+        </button>
+        <div className="flex-1">
+          <ProgressBar value={(step - 1) / TOTAL_QUESTIONS} label="Onboarding progress" />
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-1 flex-col gap-6">
+        {step === 1 ? (
+          <Question title="Let's get started!" sub="What's your financial goal?">
+            <CardGrid label="Goal">
+              {GOALS.map((g) => (
+                <ChoiceCard
+                  key={g.label}
+                  icon={g.icon}
+                  label={g.label}
+                  selected={goalLabel === g.label}
+                  onSelect={() => {
+                    setGoalLabel(g.label);
+                    setAnswer({ goal: g.value });
+                  }}
+                />
+              ))}
+            </CardGrid>
+          </Question>
+        ) : null}
+
+        {step === 2 ? (
+          <Question title="Where are you right now?" sub="This sets the examples you'll see.">
+            <CardGrid label="Stage">
+              {STAGES.map((s) => (
+                <ChoiceCard key={s.value} icon={s.icon} label={s.label} selected={answers.stage === s.value} onSelect={() => setAnswer({ stage: s.value })} />
+              ))}
+            </CardGrid>
+          </Question>
+        ) : null}
+
+        {step === 3 ? (
+          <Question title="How much do you know about money?" sub="Everyone starts with Lesson 1.">
+            <div className="flex flex-col gap-3">
+              {KNOWLEDGE.map((k) => (
+                <ChoiceCard key={k.id} wide icon={k.icon} label={k.label} selected={knowledge === k.id} onSelect={() => setKnowledge(k.id)} />
+              ))}
+            </div>
+          </Question>
+        ) : null}
+
+        {step === 4 ? (
+          <Question title="How much time a day?" sub="You can change this later in Profile.">
+            <div className="flex flex-col gap-3">
+              {MINUTES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={minutes === m.id}
+                  onClick={() => setMinutes(m.id)}
+                  className={`flex items-center justify-between rounded-[16px] px-5 py-4 text-left text-[16px] font-semibold text-ink ${
+                    minutes === m.id ? "border-2 border-ink bg-[linear-gradient(180deg,#f4f4f2,#e6e6e3)]" : "border-[1.5px] border-line bg-surface"
+                  }`}
+                >
+                  <span>{m.label}</span>
+                  {m.note ? <span className="text-[13px] text-grass">{m.note}</span> : null}
+                </button>
+              ))}
+            </div>
+          </Question>
+        ) : null}
+
+        {step === 5 ? (
+          <Question title="One quick check" sub="Partners can only work with adults.">
+            <ChoiceCard wide icon="ghost" label="I'm 18 or older" selected={isAdult} onSelect={() => setAdult(!isAdult)} />
+            <p className="text-[14px] leading-5 text-ink-2">
+              Your answers stay on this device until you choose to share.{" "}
+              <button type="button" className="font-semibold underline" onClick={() => setWhy(true)}>
+                Why?
+              </button>
+            </p>
+            <BottomSheet open={why} onClose={() => setWhy(false)} title="Why 18 or older?">
+              <p className="mb-5 text-[16px] leading-6 text-ink-2">
+                Finanz India is for adults. It keeps you and your data safe under India&apos;s privacy law.
+              </p>
+              <FzButton className="w-full" onClick={() => setWhy(false)}>
+                Got it
+              </FzButton>
+            </BottomSheet>
+          </Question>
+        ) : null}
+      </div>
+
+      <div className="mt-8 flex flex-col gap-3">
+        <FzButton className="w-full" disabled={!canContinue} onClick={next}>
+          Continue
+        </FzButton>
+        <DisclosureLine />
+      </div>
     </main>
   );
 }
 
-function FullscreenSkeleton() {
-  return <div aria-hidden="true" className="bg-forest-700 min-h-dvh animate-pulse" />;
+function Question({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-ink">{title}</h1>
+      <p className="-mt-2 text-[16px] text-ink-2">{sub}</p>
+      {children}
+    </section>
+  );
 }
 
-function Welcome({ isAdult, onStart }: { isAdult: boolean; onStart: () => void }) {
-  const setAdult = useAppStore((s) => s.setAdult);
-  const [why, setWhy] = useState(false);
+function HabitScreen({ payday, onPayday, onContinue }: { payday?: number; onPayday: (n: number) => void; onContinue: () => void }) {
+  const [draft, setDraft] = useState(payday ? String(payday) : "");
   return (
-    <main className="bg-forest-700 relative flex min-h-dvh flex-col justify-between overflow-hidden px-6 pt-8 pb-8 text-white">
-      <div className="space-y-6">
-        <Wordmark />
-        <h1 className="font-display text-5xl leading-[0.95] uppercase">
-          Know your money, choose your life
-        </h1>
-        <p className="text-lg text-white/85">
-          5-minute lessons for your first salary. Made for India.
-        </p>
-
-        <label className="rounded-card flex items-start gap-3 bg-white/10 p-4">
-          <input
-            type="checkbox"
-            checked={isAdult}
-            onChange={(e) => setAdult(e.target.checked)}
-            className="mt-1 size-5 accent-lime-500"
-          />
-          <span className="text-sm">
-            I&apos;m 18 or older.{" "}
-            <button
-              type="button"
-              onClick={() => setWhy((v) => !v)}
-              className="inline-flex min-h-11 items-center underline underline-offset-4"
-            >
-              Why?
-            </button>
-            {why ? (
-              <span className="mt-2 block text-white/75">
-                Finanz India is for adults. It keeps you and your data safe under India&apos;s
-                privacy law.
+    <FullScreenMoment
+      variant="light"
+      headline="Build a habit!"
+      body={
+        <div className="flex flex-col items-center gap-5">
+          <div className="grid grid-cols-7 gap-2 rounded-card bg-surface p-4 shadow-soft" aria-hidden>
+            {Array.from({ length: 28 }, (_, i) => (
+              <span
+                key={i}
+                className={`grid size-7 place-items-center rounded-full text-[12px] font-bold text-surface ${i < 13 ? "bg-check" : "bg-dot-empty"}`}
+              >
+                {i < 13 ? "✓" : ""}
               </span>
-            ) : null}
-          </span>
-        </label>
-      </div>
-
-      <div className="space-y-4">
-        <LimeButton full disabled={!isAdult} onClick={onStart}>
-          Let&apos;s go
-        </LimeButton>
-        <Link href="/preview" className="flex min-h-11 items-center justify-center text-sm font-semibold text-lime-300 underline underline-offset-4">Try the two-minute demo</Link>
-        <p className="text-center text-xs text-white/60">
-          Education only · No investment advice · No fees for learners
-        </p>
-      </div>
-    </main>
+            ))}
+          </div>
+          <Emoji name="trophy" size={56} />
+          <p>In 14 days, a simple gesture can become a pleasant routine that improves your life.</p>
+          <label className="flex w-full max-w-xs flex-col gap-2 text-left text-[15px] font-semibold text-ink">
+            Remind me on payday (day of the month, optional)
+            <input
+              inputMode="numeric"
+              value={draft}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, "").slice(0, 2);
+                setDraft(digits);
+                const n = Number(digits);
+                if (Number.isInteger(n) && n >= 1 && n <= 31) onPayday(n);
+              }}
+              placeholder="Day 1–31"
+              className="h-12 rounded-pill border border-line px-4 font-normal"
+            />
+          </label>
+        </div>
+      }
+      action={<FzButton className="w-full" onClick={onContinue}>Continue</FzButton>}
+    />
   );
 }
 
-function PlanReveal({
-  answers,
-  onContinue,
-  onLookAround,
-}: {
-  answers: { goal?: Goal; name?: string };
-  onContinue: () => void;
-  onLookAround: () => void;
-}) {
-  const path = pathFor(answers);
+function PlanScreen({ path, onStart, onLookAround }: { path: ReturnType<typeof pathFor>; onStart: () => void; onLookAround: () => void }) {
   const steps = PATH_PREVIEW[path];
   return (
-    <main className="bg-forest-700 flex min-h-dvh flex-col px-6 pt-8 pb-8 text-white">
-      <div className="flex flex-1 flex-col items-center gap-5 text-center">
-        <Rocket size={120} className="mt-4 animate-none" />
-        <SectionTag>Your plan</SectionTag>
-        <h1 className="font-display text-4xl leading-[0.95] uppercase">
-          Your plan is ready{answers.name ? `, ${answers.name}` : ""}!
-        </h1>
-        <div className="rounded-card w-full max-w-xs bg-white/10 p-4 text-left">
-          <p className="text-xs font-semibold tracking-wider text-lime-300 uppercase">
-            {PATH_TITLES[path]}
-          </p>
-          <ol className="mt-3 space-y-2">
-            {steps.map((s, i) => (
-              <li key={s} className="flex items-center gap-3 text-sm">
-                <span className="text-forest-700 flex size-6 items-center justify-center rounded-full bg-lime-500 font-semibold">
-                  {i + 1}
-                </span>
-                {s}
-              </li>
-            ))}
-          </ol>
+    <FullScreenMoment
+      headline="A path made for you"
+      illustration={<Emoji name="direct-hit" size={96} />}
+      body={
+        <div className="flex flex-col gap-4">
+          <div className="rounded-card bg-surface/10 p-4 text-left">
+            <p className="text-[13px] font-bold uppercase tracking-wide text-lime">{PATH_TITLES[path]}</p>
+            <ol className="mt-3 space-y-2">
+              {steps.map((s, i) => (
+                <li key={s} className="flex items-center gap-3 text-[15px] text-surface">
+                  <span className="grid size-6 place-items-center rounded-full bg-lime font-bold text-forest">{i + 1}</span>
+                  {s}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <p className="text-[15px] font-semibold text-lime">+20 kiwis to start</p>
         </div>
-        <p className="text-sm text-lime-300">+20 🥝 welcome kiwis</p>
-      </div>
-
-      <div className="mt-6 space-y-3">
-        <LimeButton full onClick={onContinue}>
-          Go to my learning home
-        </LimeButton>
-        <button
-          type="button"
-          onClick={onLookAround}
-          className="h-11 w-full text-sm text-white/80 underline underline-offset-4"
-        >
-          Look around first
-        </button>
-      </div>
-    </main>
+      }
+      action={
+        <div className="flex flex-col gap-3">
+          <FzButton className="w-full" onClick={onStart}>
+            Go to my learning home
+          </FzButton>
+          <FzButton variant="ghost-on-dark" onClick={onLookAround}>
+            Look around first
+          </FzButton>
+        </div>
+      }
+    />
   );
 }
