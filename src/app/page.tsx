@@ -17,6 +17,9 @@ export default function RootPage() {
     if (hydrated && onboardedAt) router.replace("/home");
   }, [hydrated, onboardedAt, router]);
 
-  if (!hydrated || onboardedAt) return <div aria-hidden="true" className="min-h-dvh bg-forest-night" />;
+  // The splash is static and holds no personal data, so it renders before hydration too. That keeps
+  // the headline (the LCP element) on screen without waiting for the JavaScript. Returning users are
+  // redirected to Home as soon as the device copy loads.
+  if (hydrated && onboardedAt) return <div aria-hidden="true" className="min-h-dvh bg-forest-night" />;
   return <Splash />;
 }
