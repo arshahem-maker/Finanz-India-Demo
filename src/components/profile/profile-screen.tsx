@@ -97,7 +97,7 @@ export function ProfileScreen() {
       <div className="grid grid-cols-4 gap-2">
         <Stat icon="fire" label="Streak" value={streak.count} />
         <Stat icon="trophy" label="Best" value={streak.best} />
-        <Stat icon="kiwi" label="Kiwis" value={kiwis} />
+        <Stat icon="kiwi" label="Kiwis" value={kiwis.toLocaleString("en-IN")} />
         <Stat icon="green-heart" label="Hearts" value={hearts} />
       </div>
 
@@ -221,7 +221,7 @@ function Select({
 }
 
 /** A profile stat tile (MASTER_PROMPT_V2 §9.13): a 3D emoji, the number and its label. */
-function Stat({ icon, label, value }: { icon: EmojiName; label: string; value: number }) {
+function Stat({ icon, label, value }: { icon: EmojiName; label: string; value: string | number }) {
   return (
     <div className="flex flex-col items-center gap-1 rounded-[16px] border-[1.5px] border-line bg-surface p-3 text-center">
       <Emoji name={icon} size={28} />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { BottomSheet, Emoji, FzButton, Callout } from "@/components/fz";
+import { Wordmark } from "@/components/brand/wordmark";
 
 // Splash (MASTER_PROMPT_V2 §9.1). The claim is India-specific and truthful: this prototype has no user count yet.
 export function Splash() {
@@ -13,6 +14,7 @@ export function Splash() {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(136,230,73,0.14),transparent_70%)]" />
 
       <div className="relative flex flex-1 flex-col items-center gap-7 text-center">
+        <Wordmark />
         <p className="text-[15px] font-bold uppercase tracking-[0.12em] text-lime">Finanz India · case prototype</p>
 
         <h1 className="font-display text-[40px] leading-[42px] uppercase">
