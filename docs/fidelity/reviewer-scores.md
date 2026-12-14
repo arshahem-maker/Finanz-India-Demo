@@ -42,7 +42,27 @@ Scale: 1 to 10, how much the LEFT app screen reads as the same app as the RIGHT 
 
 ## Run 1, before any fixes
 
-(run 1 scores file not found in scratchpad)
+| Pair | Name | Score (run 1) |
+|---|---|---|
+| 01 | splash | 5 |
+| 02 | home | 6 |
+| 03 | onboarding goals | 8 |
+| 04 | feature tiles | 5 |
+| 05 | build a habit | 6 |
+| 06 | lesson summary | 4 |
+| 07 | quiz | 5 |
+| 08 | finanz AI | 6 |
+| 09 | savings vs inflation | 4 |
+| 10 | academy (rules only) | 6 |
+| 11 | lesson card with emoji list | 4 |
+| 12 | quiz (copy) | 5 |
+| 13 | ready to begin (dark intro) | 5 |
+| 14 | news feed (rules only) | 6 |
+| 15 | shop (rules only) | 5 |
+| 16 | profile (rules only) | 3 |
+| 17 | kiwi party (rules only) | 6 |
+
+The run 1 file itself was not kept; these scores and its top mismatches are from the reviewer report. The scores are as reported.
 
 ## Reading the scores
 
