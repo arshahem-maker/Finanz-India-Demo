@@ -26,6 +26,8 @@ import { getFact } from "@/content/facts";
 import type { Lesson, LessonCard } from "@/content/schema";
 import { awardForLessonCompletion, HEART_REFILL_MS } from "@/lib/gamification";
 import { haptic } from "@/lib/haptics";
+import { playSound } from "@/lib/sound";
+import { shareImage } from "@/lib/share";
 import { inrWords, formatINR } from "@/lib/money";
 import { sipFutureValue, SIP_RATE_CHIPS } from "@/lib/sip";
 import { useAppStore } from "@/lib/store/app-store";
@@ -136,8 +138,11 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
   function answerQuiz(questionId: string, choiceId: string) {
     setAttempts((prev) => [...prev, { questionId, choiceId }]);
     if (isCorrect(lesson, questionId, choiceId)) {
-      haptic();
+      haptic(12);
+      playSound("ding");
     } else {
+      haptic([30, 40, 30]);
+      playSound("bonk");
       loseHeart(Date.now());
     }
   }
@@ -714,6 +719,20 @@ function Results({
   kiwis: number;
   onContinue: () => void;
 }) {
+  useEffect(() => {
+    playSound("fanfare");
+  }, []);
+
+  const [shareState, setShareState] = useState<"idle" | "busy" | "error">("idle");
+  async function shareResult() {
+    setShareState("busy");
+    try {
+      await shareImage("results", lesson.id, { accuracy: accuracy ?? undefined, kiwis }, `Finanz: ${lesson.title}`);
+      setShareState("idle");
+    } catch {
+      setShareState("error");
+    }
+  }
   // Hinglish celebration on results only (D10), chosen by the score.
   const cheer = accuracy === null || accuracy >= 80 ? "Shabaash! 🎉" : accuracy >= 50 ? "Ek dum sahi direction!" : "Practice makes paisa. Try Review!";
   return (
@@ -740,9 +759,14 @@ function Results({
         </div>
       }
       action={
-        <FzButton className="w-full" onClick={onContinue}>
-          Continue
-        </FzButton>
+        <div className="flex flex-col gap-3">
+          <FzButton className="w-full" onClick={onContinue}>
+            Continue
+          </FzButton>
+          <FzButton variant="ghost-on-dark" onClick={() => void shareResult()}>
+            {shareState === "busy" ? "Making the image…" : shareState === "error" ? "Could not share. Try again." : "Share your result"}
+          </FzButton>
+        </div>
       }
     />
   );

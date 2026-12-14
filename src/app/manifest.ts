@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Learn to invest in India, one short lesson at a time. Education only.",
     start_url: "/home",
     display: "standalone",
-    background_color: "#0b2106",
+    background_color: "#ffffff",
     theme_color: "#17380e",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

@@ -327,3 +327,14 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - The consent screen does not offer toggles. The simulator refuses profile sharing (`createHandoff` throws), so a toggle would promise a choice that the backend cannot honour. The screen says that nothing is shared (D23). A field-level consent design needs a backend decision first.
 - The partner simulator uses a neutral grey skin (D24). The done page uses the Finanz cards, buttons and emoji. The sharing receipt stays, because it is the transparency the spec asks for.
 - The "+50 kiwis for completing the path" reward is not added here. It needs a server rule, and the done page keeps its current kiwi behaviour.
+
+## ADR-051: Phase 8 — motion, haptics, sound, share images, install
+
+- Sound and haptics are on by default. Each has a switch in Profile, stored in the device copy. Sound plays only when the page is visible and the setting is on. Haptics stop under reduced motion, as before (D25 for the WAV format).
+- Results has a "Share your result" button. It makes a 1080×1920 PNG with `next/og` at `/api/share/results/<lesson>?accuracy=&kiwis=`, and shares it through the Web Share API with the file, or downloads it.
+- The image renderer does not fetch localhost or private addresses, and it does not accept `runtime` under Cache Components. The two emoji the image uses are embedded as data URLs (`scripts/make-share-emoji.mjs`), so the route needs no network. The renderer also needs a flex container for any `div` with several children, and it does not handle React fragments.
+- Streak share is served at `/api/share/streak/<days>`, but no streak screen links to it yet.
+- The install prompt waits for the browser's install event and the first completed lesson, shows once, and is remembered after "Add" or "Later". It is not shown on iOS, which has no install event.
+- Home has a skeleton in the shape of its layout while the device copy loads.
+- The manifest background is white (§12.6).
+- Not met: the initial JavaScript on `/home` is about 390 KB gzipped, against a 180 KB budget. The largest parts are React DOM (70 KB), the Supabase browser client (68 KB), motion (44 KB) and zod with the lesson content (42 KB). Supabase is imported by about thirty client modules, including the store's sync code, so removing it from the first load is a refactor to schedule on its own. Lighthouse CI and an INP measurement are also not set up.

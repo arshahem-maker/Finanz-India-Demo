@@ -1,4 +1,5 @@
 import { AppTopBar } from "@/components/app/app-chrome";
+import { InstallPrompt } from "@/components/app/install-prompt";
 import { OfflineBanner } from "@/components/app/offline-banner";
 import { TabBar } from "@/components/fz";
 
@@ -10,6 +11,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
       <AppTopBar />
       <main className="flex-1">{children}</main>
       <TabBar />
+      <InstallPrompt />
     </div>
   );
 }

@@ -363,4 +363,5 @@ Not checked, and not claimed:
 - Phase 6b (News, Kiwi Party, Shop, Profile): in progress on `rebuild/p6b-news-shop-profile-party`. ADR-049 (D19–D22). Three news explainers, not six, from registered facts only.
 - Phase 6 complete except the reviewer pass (self-scores only; see docs/fidelity/scores.md).
 - Phase 7 (partner journey): in progress on `rebuild/p7-partner`. Offer, consent, partner simulator and done page restyled (ADR-050, D23–D24). Cloud-mode and prod-smoke runs still to do against a preview URL.
-- Phases 8–9: not started.
+- Phase 8 (polish) partial, in `rebuild/p8-polish`. Done: haptics and sound with Profile switches (ADR-051, D25), results share image, install prompt, Home skeleton, white manifest background. Not met: the initial JS budget (about 390 KB gz on Home against 180 KB), Lighthouse CI and INP measurement. Streak share has no screen yet.
+- Phase 9: not started.
