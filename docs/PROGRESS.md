@@ -360,4 +360,5 @@ Not checked, and not claimed:
 - Phase 5 (lesson engine), part 1: in progress on `rebuild/p5-lessons`. Lesson 1 `welcome-to-finanz` with computed charts (`src/lib/lesson1.ts`, tested to the rupee), four new card types, Finanz lesson header and floating AI button (ADR-046). Still to do: re-type the 16 lessons, restyle quiz, results, streak and out-of-hearts, dark intro.
 - Phase 5 part 2 (16 lessons retyped, quiz, results, out-of-hearts, dark intro): in progress on `rebuild/p5-lessons-retype`. ADR-047. Fidelity scores for lesson screens not yet run.
 - Phase 6a (Academy and Finanz AI): in progress on `rebuild/p6a-academy-ai`. ADR-048. News, shop, profile and Kiwi Party are next (6b).
-- Phases 6b–9: not started.
+- Phase 6b (News, Kiwi Party, Shop, Profile): in progress on `rebuild/p6b-news-shop-profile-party`. ADR-049 (D19–D22). Three news explainers, not six, from registered facts only.
+- Phases 6c–9: not started.

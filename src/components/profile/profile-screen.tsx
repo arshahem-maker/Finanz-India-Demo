@@ -1,5 +1,8 @@
 "use client";
 
+import { Emoji } from "@/components/fz";
+import type { EmojiName } from "@/content/emoji-manifest";
+
 import Link from "next/link";
 import { useState } from "react";
 
@@ -25,14 +28,6 @@ const GOALS: [Goal, string][] = [
   ["payday_gap", "Stretch my payday"],
   ["salary_slip", "Read my salary slip"],
 ];
-const INCOMES: [IncomeBand, string][] = [
-  ["lt_25k", "Under ₹25,000 a month"],
-  ["25k_50k", "₹25,000 to ₹50,000"],
-  ["50k_1l", "₹50,000 to ₹1 lakh"],
-  ["gt_1l", "Over ₹1 lakh"],
-  ["undisclosed", "Prefer not to say"],
-];
-
 const FRAME_CLASS: Record<string, string> = {
   none: "",
   gold: "rounded-2xl p-2 ring-4 ring-amber-400",
@@ -96,10 +91,10 @@ export function ProfileScreen() {
       </header>
 
       <div className="grid grid-cols-4 gap-2">
-        <Stat label="Streak" value={streak.count} />
-        <Stat label="Best" value={streak.best} />
-        <Stat label="Kiwis" value={kiwis} />
-        <Stat label="Hearts" value={hearts} />
+        <Stat icon="fire" label="Streak" value={streak.count} />
+        <Stat icon="trophy" label="Best" value={streak.best} />
+        <Stat icon="kiwi" label="Kiwis" value={kiwis} />
+        <Stat icon="green-heart" label="Hearts" value={hearts} />
       </div>
 
       <PaydayCard payday={answers.payday} />
@@ -139,15 +134,6 @@ export function ProfileScreen() {
           options={[["", "Same as my goal"], ...PATH_ORDER.map((id): [string, string] => [id, PATH_TITLES[id]])]}
           onChange={(v) => setActivePath(v ? (v as PathId) : null)}
         />
-        <Select
-          label="Income band"
-          value={answers.incomeBand}
-          options={INCOMES}
-          onChange={(v) => save({ incomeBand: v as IncomeBand })}
-        />
-        <p className="text-forest-600 text-xs">
-          Your income band personalises lessons. It is never shared with a partner.
-        </p>
         {saved && (
           <p role="status" className="text-forest-700 text-sm">
             {saved}
@@ -222,11 +208,13 @@ function Select({
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+/** A profile stat tile (MASTER_PROMPT_V2 §9.13): a 3D emoji, the number and its label. */
+function Stat({ icon, label, value }: { icon: EmojiName; label: string; value: number }) {
   return (
-    <Card className="bg-white p-3 text-center">
-      <div className="text-forest-900 font-display text-xl">{value}</div>
-      <div className="text-forest-600 text-xs">{label}</div>
-    </Card>
+    <div className="flex flex-col items-center gap-1 rounded-[16px] border-[1.5px] border-line bg-surface p-3 text-center">
+      <Emoji name={icon} size={28} />
+      <div className="text-[18px] font-bold tabular-nums text-ink">{value}</div>
+      <div className="text-[12px] text-ink-3">{label}</div>
+    </div>
   );
 }
