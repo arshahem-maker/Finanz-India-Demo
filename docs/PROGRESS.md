@@ -519,3 +519,14 @@ Framework (React and Next.js) alone is about 147 KB. Adding the class-merge help
 - **Splash LCP in Lighthouse simulation:** the splash is not one of the three spec routes. Its observed LCP is about 110 ms; the simulator reports about 3.7 s. Not changed.
 - **Motion table items not built:** the correct-answer kiwi flight along an arc with a pill pulse, the check mark that draws itself, and the AI orb shimmer while streaming. They need positions and state that the screens do not expose yet.
 - **Human checks (cannot be done from here):** a real-device pass on Android Chrome and iOS Safari, a screen-reader pass, the partner contract, and an editorial read of the news copy. `docs/QA_SCRIPT.md` lists the steps.
+
+## Owner decisions applied (14 December 2026)
+
+- **Budget revised to 265 KB** (ADR-055). Measured 258.8 KB on /home, mobile, cold cache. `e2e/bundle.spec.ts` enforces it. The original 180 KB is not reachable without removing motion from Home (see above).
+- **Fidelity review run.** A fresh reviewer scored the seventeen pairs first, before any fixes. The scores were 3 to 8; no pair reached 9. The reviewer does not know the Delta Register, so several of its top mismatches are logged deltas (splash user-count claim D13, journey art D16, emoji substitutions D17, photo panel D18). Real gaps closed in this round:
+  - Profile's kiwi count is en-IN formatted (money rule).
+  - The top bar shows on Home, Academy, News and Shop only (§8.4).
+  - The splash shows the Finanz wordmark (§9.1).
+  - The Lesson 1 intro headline is lime (§9.3).
+- **Not closed, from the reviewer's list:** the lesson summary card type and NumberedCard summary (pairs 06 and 11), the sticky Continue and Check footers (06, 07, 09), the red inflation tile and dashed "you save" line on the savings chart (09), the FZ flag illustration on the onboarding grid (04), the shop price format (15), the Profile header card and back chevron (16), the Kiwi Party header height (17). Each is a layout or content change on a screen that the e2e tests depend on, so each needs its own step.
+- **+50 kiwis path reward:** approved and built. The rule is migration 0017 (`supabase/migrations/0017_path_completion_reward.sql`), applied to the live project (finanz-india). The device pays the same amount in demo mode.
