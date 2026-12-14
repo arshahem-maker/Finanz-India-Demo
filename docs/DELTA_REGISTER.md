@@ -18,3 +18,7 @@ Every intentional difference from the Finanz app, with its India-only reason (MA
 | D12 | Profile access | Avatar top-right | Same, plus a Privacy centre (download, erase) | DPDP Act | — |
 
 Inferred screens with no public reference (I1–I5): Academy path, News, Shop, Profile, partner screens. Marked in the build plan when implemented.
+| D13 | Splash claim | "Join 500,000+ new investors" (Finanz's own user count) | "5-minute lessons · Made for India". The spec's count is Finanz's, not this prototype's, so it is not shown | A demo must not claim users it does not have | store-01 |
+| D14 | Onboarding steps 3 and 4 | Not in Finanz's flow | Knowledge level and daily time are shown but not saved yet: the store has no fields for them. Planned with Profile's daily goal | Keeps the sync payload unchanged for this phase | — |
+| D15 | Story bubbles | Four bubbles, including Global | Three bubbles. Global is added with the News content | Global has no story yet | hero-mockup |
+| D16 | Home journey art | Flat open-book illustration with spotlight | Emoji open book on the same dark card, until Phase 5 redraws the art | Art redraw is in the build plan | hero-mockup |

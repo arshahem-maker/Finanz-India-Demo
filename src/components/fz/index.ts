@@ -24,3 +24,4 @@ export { SponsoredTag } from "./sponsored-tag";
 export { fzToast } from "./toast";
 export { Emoji } from "./emoji";
 export type { QuizState } from "./quiz-option";
+export type { StoryTint } from "./story-bubble";

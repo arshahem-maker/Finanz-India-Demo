@@ -193,7 +193,7 @@ test.describe('Learn, stories and the path map', () => {
 
   test('a story opens from Home and shows its first card', async ({ page }) => {
     await page.goto('/home');
-    await page.getByRole('link', { name: 'Scam shield' }).click();
+    await page.getByRole('button', { name: 'Curiosity' }).click();
     await page.waitForURL('**/story/story-scam-shield');
     await expect(page.getByText('SCAM SHIELD').first()).toBeVisible();
   });
