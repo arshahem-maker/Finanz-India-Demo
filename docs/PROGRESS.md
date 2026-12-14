@@ -361,4 +361,6 @@ Not checked, and not claimed:
 - Phase 5 part 2 (16 lessons retyped, quiz, results, out-of-hearts, dark intro): in progress on `rebuild/p5-lessons-retype`. ADR-047. Fidelity scores for lesson screens not yet run.
 - Phase 6a (Academy and Finanz AI): in progress on `rebuild/p6a-academy-ai`. ADR-048. News, shop, profile and Kiwi Party are next (6b).
 - Phase 6b (News, Kiwi Party, Shop, Profile): in progress on `rebuild/p6b-news-shop-profile-party`. ADR-049 (D19–D22). Three news explainers, not six, from registered facts only.
-- Phases 6c–9: not started.
+- Phase 6 complete except the reviewer pass (self-scores only; see docs/fidelity/scores.md).
+- Phase 7 (partner journey): in progress on `rebuild/p7-partner`. Offer, consent, partner simulator and done page restyled (ADR-050, D23–D24). Cloud-mode and prod-smoke runs still to do against a preview URL.
+- Phases 8–9: not started.

@@ -2,8 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { NeutralButton as Button, NeutralCard as Card } from "@/components/partner/neutral";
 import { getPartner, OFFERS } from "@/content/offers";
 import { reportPartnerEvent } from "@/lib/lead-client";
 
@@ -266,7 +265,7 @@ export default function PartnerKYCPage({
                 (step === "esign" && !agreed)
               }
               className="text-forest-900 w-full bg-lime-500 hover:bg-lime-400"
-              size="lg"
+             
             >
               {loading ? "Processing..." : "Next"}
             </Button>
@@ -276,7 +275,7 @@ export default function PartnerKYCPage({
             onClick={handleExit}
             variant="outline"
             className="border-forest-300 text-forest-700 hover:bg-forest-100 w-full"
-            size="lg"
+           
           >
             {step === "completed" ? "Close" : "Exit"}
           </Button>

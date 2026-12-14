@@ -6,8 +6,7 @@ import { getPartner } from "@/content/offers";
 import type { LeadStatus } from "@/lib/lead-machine";
 import { loadLead, type LeadView } from "@/lib/lead-client";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Emoji, FzButton } from "@/components/fz";
 import { Check } from "lucide-react";
 
 /**
@@ -151,11 +150,11 @@ END:VCALENDAR`;
   };
 
   return (
-    <div className="bg-forest-50 flex min-h-screen flex-col items-center px-4 py-8">
+    <div className="flex min-h-dvh flex-col items-center bg-surface px-5 py-8 text-ink">
       <div className="w-full max-w-sm">
         {/* Success banner */}
         <div className="mb-8 rounded-lg bg-lime-50 p-4 text-center">
-          <div className="mb-2 text-5xl">🎉</div>
+          <div className="mb-2 flex justify-center"><Emoji name="party-popper" size={64} /></div>
           <h1 className="text-forest-900 text-2xl font-bold">
             {activated ? "Demo account activated" : "Request in progress"}
           </h1>
@@ -166,7 +165,7 @@ END:VCALENDAR`;
           </p>
         </div>
 
-        <Card className="mb-6 bg-white p-5">
+        <section className="mb-6 rounded-card bg-surface p-5 shadow-soft">
           <h2 className="text-forest-900 font-semibold">Your simulation receipt</h2>
           <p className="text-forest-600 mt-2 text-sm">Fictional partner: {getPartner(loadState.lead.partnerId)?.name ?? "Demo partner"}.</p>
           {(() => {
@@ -184,9 +183,9 @@ END:VCALENDAR`;
           <p className="text-forest-600 text-sm">No real account or SIP was created, and no partner payment was received.</p>
           <p className="text-forest-600 mt-2 text-sm">A real commercial arrangement could pay Finanz a fee. This example does not.</p>
           <Link href="/profile/privacy" className="text-forest-700 mt-2 inline-block text-sm underline">Manage privacy</Link>
-        </Card>
+        </section>
         {/* Timeline */}
-        <Card className="mb-8 bg-white p-6">
+        <section className="mb-8 rounded-card bg-surface p-6 shadow-soft">
           <h2 className="text-forest-900 mb-6 text-lg font-semibold">Simulated journey</h2>
 
           <div className="space-y-4">
@@ -197,8 +196,8 @@ END:VCALENDAR`;
                   <div
                     className={`flex h-10 w-10 items-center justify-center rounded-full ${
                       step.status === "completed"
-                        ? "bg-lime-600 text-white"
-                        : "bg-forest-100 text-forest-600"
+                        ? "bg-check text-surface"
+                        : "bg-chip text-ink-3"
                     }`}
                   >
                     {step.status === "completed" ? <Check size={20} /> : <span>{idx + 1}</span>}
@@ -225,50 +224,41 @@ END:VCALENDAR`;
               </div>
             ))}
           </div>
-        </Card>
+        </section>
 
         {/* Calendar & Nudges */}
         <div className="space-y-3">
           {/* Export calendar */}
-          <Button
-            onClick={handleExportCalendar}
-            className="w-full bg-blue-600 text-white hover:bg-blue-700"
-            size="lg"
-          >
-            {exportedCal ? "✓ Calendar exported" : "📅 Export to calendar"}
-          </Button>
+          <FzButton onClick={handleExportCalendar} className="w-full">
+            {exportedCal ? "Calendar exported" : "Export to calendar"}
+          </FzButton>
 
           {/* Bonus lesson, unlocked once the first SIP is active (MASTER_PROMPT §9.2) */}
           {activated && (
             <Link href="/lesson/sip-when-markets-dip" className="block">
-              <Card className="bg-lime-50 p-4 text-center">
+              <section className="rounded-card bg-lime-tint p-4 text-center">
                 <div className="text-forest-900 font-semibold">Bonus unlocked</div>
                 <div className="text-forest-700 mt-1 text-sm">
                   Your SIP survival guide: 4 minutes
                 </div>
-              </Card>
+              </section>
             </Link>
           )}
 
           {/* Reference */}
-          <Card className="bg-forest-50 p-3 text-center">
+          <section className="rounded-card bg-surface-2 p-3 text-center">
             <div className="text-forest-600 text-xs">Reference code</div>
             <div className="text-forest-900 font-mono text-sm font-semibold">{ref}</div>
-          </Card>
+          </section>
 
           {/* Close button */}
-          <Button
-            onClick={() => window.close()}
-            variant="outline"
-            className="border-forest-300 text-forest-700 hover:bg-forest-100 w-full"
-            size="lg"
-          >
+          <FzButton variant="secondary" onClick={() => window.close()} className="w-full">
             Close
-          </Button>
+          </FzButton>
         </div>
 
         {/* Next steps */}
-        <div className="mt-8 rounded-lg bg-blue-50 p-4 text-sm text-blue-900">
+        <div className="mt-8 rounded-card bg-surface-2 p-4 text-sm text-ink-2">
           <div className="mb-2 font-semibold">Next steps</div>
           <ul className="space-y-1 text-xs">
             <li>✓ Confirmation is shown in your partner account (simulated)</li>
