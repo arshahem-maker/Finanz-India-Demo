@@ -5,7 +5,10 @@ import { currentPath, learningJourney, orderedPaths, PATH_ORDER } from "./learni
 
 describe("learning journey", () => {
   it("keeps a deliberately selected path separate from the onboarding goal", () => {
-    expect(learningJourney({ goal: "first_sip" }, {}, "credit-path").nextId).toBe("credit-score-basics");
+    // Every path starts with Lesson 1 (MASTER_PROMPT_V2 §10.1), so a fresh learner begins there.
+    expect(learningJourney({ goal: "first_sip" }, {}, "credit-path").nextId).toBe("welcome-to-finanz");
+    const afterWelcome = { "welcome-to-finanz": { completed: true } };
+    expect(learningJourney({ goal: "first_sip" }, afterWelcome, "credit-path").nextId).toBe("credit-score-basics");
   });
   it("recovers from an unknown goal or saved path", () => {
     expect(learningJourney({ goal: "removed-goal" as never }, {}, "removed-path" as never).path).toBe("sip-path");

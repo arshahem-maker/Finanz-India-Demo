@@ -6,6 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const STORE_KEY = "finanz-india-v1";
 const SIP_PATH = [
+  "welcome-to-finanz",
   "sip-what-is-investing",
   "sip-habit-not-hype",
   "sip-direct-vs-regular",

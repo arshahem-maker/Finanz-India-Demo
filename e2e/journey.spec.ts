@@ -14,6 +14,7 @@ const REF_PATTERN = /\/partner\/peepal-invest\/(FZ-[0-9A-HJKMNP-TV-Z]{8})$/;
 // The five SIP-path lessons, completed. The partner offers unlock only when this path is done.
 const sipPathDone = Object.fromEntries(
   [
+    'welcome-to-finanz',
     'sip-what-is-investing',
     'sip-habit-not-hype',
     'sip-direct-vs-regular',
@@ -89,7 +90,7 @@ test.describe('Partner journey', () => {
     await expect(page.getByRole('button', { name: /Explore example/ })).toBeDisabled();
     await expect(page.getByRole('link', { name: 'Continue your path' })).toHaveAttribute(
       'href',
-      '/lesson/sip-what-is-investing',
+      '/lesson/welcome-to-finanz',
     );
   });
 
@@ -187,7 +188,7 @@ test.describe('Learn, stories and the path map', () => {
     await page.goto('/academy');
     await expect(page.getByRole('heading', { name: 'Learn' })).toBeVisible();
     await expect(page.getByText('FIRST SALARY → FIRST SIP')).toBeVisible();
-    await expect(page.getByText('5 of 5')).toBeVisible();
+    await expect(page.getByText('6 of 6')).toBeVisible();
     await expect(page.getByText('SCAM SHIELD')).toBeVisible();
   });
 

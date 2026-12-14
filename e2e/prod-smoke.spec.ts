@@ -13,6 +13,7 @@ test.skip(!process.env.BASE_URL, 'Runs only against a live URL (set BASE_URL)');
 test.setTimeout(120_000);
 
 const SIP_PATH = [
+  'welcome-to-finanz',
   'sip-what-is-investing',
   'sip-habit-not-hype',
   'sip-direct-vs-regular',
