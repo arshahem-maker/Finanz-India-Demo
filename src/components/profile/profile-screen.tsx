@@ -8,7 +8,6 @@ import { LESSONS } from "@/content/lessons";
 import { PATH_TITLES, type Goal, type IncomeBand, type PathId, type Stage } from "@/content/personalization";
 import { PATH_ORDER } from "@/lib/learning-journey";
 import { badgesFor } from "@/lib/badges";
-import { ShopCard } from "@/components/profile/shop-card";
 import { isLocalMode } from "@/lib/lead-client";
 import { useAppStore } from "@/lib/store/app-store";
 
@@ -102,7 +101,10 @@ export function ProfileScreen() {
         <Stat label="Hearts" value={hearts} />
       </div>
 
-      <ShopCard />
+      <Link href="/shop" className="flex items-center justify-between rounded-[16px] bg-white p-4 font-semibold text-forest-900">
+        Kiwi shop
+        <span aria-hidden>→</span>
+      </Link>
 
       <Card className="space-y-4 bg-white p-5">
         <h2 className="text-forest-900 font-semibold">About you</h2>

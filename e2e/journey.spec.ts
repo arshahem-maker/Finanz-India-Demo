@@ -184,7 +184,7 @@ test.describe('Partner journey', () => {
 
 test.describe('Learn, stories and the path map', () => {
   test('the path map shows the seeded SIP progress', async ({ page }) => {
-    await page.goto('/learn');
+    await page.goto('/academy');
     await expect(page.getByRole('heading', { name: 'Learn' })).toBeVisible();
     await expect(page.getByText('FIRST SALARY → FIRST SIP')).toBeVisible();
     await expect(page.getByText('5 of 5')).toBeVisible();
@@ -230,14 +230,14 @@ test.describe('Profile and privacy', () => {
 
 test.describe('Tools', () => {
   test('the tools index lists all four tools', async ({ page }) => {
-    await page.goto('/tools');
+    await page.goto('/academy?tab=practice');
     for (const title of ['SIP calculator', 'Salary-day splitter', 'Emergency fund target', 'Credit readiness check']) {
       await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();
     }
   });
 
   test('the SIP calculator shows the illustrative value and a calendar download', async ({ page }) => {
-    await page.goto('/tools/sip');
+    await page.goto('/academy/practice/sip');
     await expect(page.getByText(/Illustrative value ₹/)).toBeVisible();
     await expect(page.getByText(/Illustration only, not a prediction/).first()).toBeVisible();
     const downloadPromise = page.waitForEvent('download');
@@ -246,7 +246,7 @@ test.describe('Tools', () => {
   });
 
   test('the splitter applies a preset, keeps 100%, and saves the plan', async ({ page }) => {
-    await page.goto('/tools/splitter');
+    await page.goto('/academy/practice/splitter');
     await page.getByRole('button', { name: '50/30/20' }).click();
     await expect(page.getByLabel('Needs')).toHaveValue('50');
     await page.getByRole('button', { name: 'Save as my plan' }).click();
@@ -254,13 +254,13 @@ test.describe('Tools', () => {
   });
 
   test('the emergency fund target is three to six months in rupees', async ({ page }) => {
-    await page.goto('/tools/emergency');
+    await page.goto('/academy/practice/emergency');
     await page.getByLabel('Essential expenses per month (₹)').fill('30000');
     await expect(page.getByText('Target: ₹90,000 to ₹1,80,000')).toBeVisible();
   });
 
   test('the credit readiness check needs all five answers before a result', async ({ page }) => {
-    await page.goto('/tools/credit');
+    await page.goto('/academy/practice/credit');
     const seeResult = page.getByRole('button', { name: 'See my result' });
     await expect(seeResult).toBeDisabled();
     const questions = page.locator('fieldset');
@@ -275,14 +275,14 @@ test.describe('Tools', () => {
   });
 
   test('an unknown tool is a 404 page', async ({ page }) => {
-    await page.goto('/tools/nope');
+    await page.goto('/academy/practice/nope');
     await expect(page.getByText('This page took a wrong SIP.')).toBeVisible();
   });
 });
 
 test.describe('Finanz AI', () => {
   test('a suggestion chip answers with links and the disclaimer', async ({ page }) => {
-    await page.goto('/ask');
+    await page.goto('/ai');
     await page.getByRole('button', { name: "What's a SIP?" }).click();
     await expect(page.getByText('From your lessons:')).toBeVisible();
     await expect(page.getByRole('link', { name: /^Read: / }).first()).toBeVisible();
@@ -290,7 +290,7 @@ test.describe('Finanz AI', () => {
   });
 
   test('a typed question with no match says so, without an error', async ({ page }) => {
-    await page.goto('/ask');
+    await page.goto('/ai');
     await page.getByLabel('Ask a question').fill('zxqvbn unknown topic');
     await page.getByRole('button', { name: 'Send' }).click();
     await expect(page.getByText("I don't have a lesson on that yet.")).toBeVisible();
@@ -325,7 +325,7 @@ test.describe('Finanz AI in lessons, profile edits and badges', () => {
   test('the Ask button in a lesson opens Finanz AI with the topic filled in', async ({ page }) => {
     await page.goto('/lesson/sip-habit-not-hype');
     await page.getByRole('link', { name: 'Ask Finanz AI' }).click();
-    await page.waitForURL(/\/ask\?q=/);
+    await page.waitForURL(/\/ai\?q=/);
     await expect(page.getByLabel('Ask a question')).not.toHaveValue('');
   });
 

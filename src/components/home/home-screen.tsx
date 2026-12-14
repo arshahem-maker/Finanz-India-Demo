@@ -182,7 +182,7 @@ function PaydayCard({ payday }: { payday?: number }) {
     >
       <p className="text-ink-500 text-sm">Plan it in 60 seconds.</p>
       <Link
-        href="/tools/splitter?review=1"
+        href="/academy/practice/splitter?review=1"
         className="text-forest-700 mt-2 inline-block font-semibold underline underline-offset-4"
       >
         Open the salary-day splitter →

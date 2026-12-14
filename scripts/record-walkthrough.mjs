@@ -47,7 +47,7 @@ await page.waitForLoadState("networkidle");
 await pause(2500);
 await page.goto(`${BASE_URL}/lesson/sip-habit-not-hype`);
 await pause(3000);
-await page.goto(`${BASE_URL}/tools/sip`);
+await page.goto(`${BASE_URL}/academy/practice/sip`);
 await pause(3000);
 await page.goto(`${BASE_URL}/offer/peepal-first-sip`);
 await pause(3000);

@@ -268,3 +268,11 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - Context: the spec's gallery is a dev-only page, but the e2e suite runs against the production build, so a dev-only page cannot be checked by axe in CI.
 - Decision: `/dev/kitchen-sink/fz` renders the `src/components/fz` library with demo data only (no user data, no network calls). It is public and covered by `e2e/fz-kitchen.spec.ts`. The original `/dev/kitchen-sink` stays dev-only, as before.
 - Consequence: the gallery is visible on the live site. It shows no personal data and is labelled as a component gallery.
+
+## ADR-044: v2 route map and permanent redirects
+
+- Decision: the learner routes move to the Finanz tab structure (MASTER_PROMPT_V2 §9.0): `/academy` (path and practice), `/ai`, `/news`, `/shop`, `/review`, `/kiwi-party`. Profile stays at `/profile` and is reached from the avatar.
+- Old paths answer with a permanent (308) redirect, and query strings pass through: `/learn`, `/tools`, `/tools/:tool`, `/ask` and `/practice`.
+- The kiwi shop moved from Profile to `/shop`. Profile keeps a link to it.
+- `/news` and `/kiwi-party` are stubs until Phase 6.
+- Shareable tool links (`/tools/splitter`, used in the calendar export) still work through the redirect and are not rewritten.

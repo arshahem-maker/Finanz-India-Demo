@@ -2,7 +2,7 @@ import { connection } from "next/server";
 
 import { PracticeSession } from "@/components/practice/practice-session";
 
-// Practice to refill. Full-screen like the lesson player, so there is no bottom nav.
+// /review — practice to refill hearts. Full-screen like the lesson player, so there is no tab bar.
 export default async function PracticePage({
   searchParams,
 }: {

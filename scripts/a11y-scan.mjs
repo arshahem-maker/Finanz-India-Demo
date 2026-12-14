@@ -5,7 +5,7 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3100";
-const PAGES = ["/start", "/preview", "/tools/splitter", "/tools", "/learn", "/about", "/engine", "/offer/peepal-first-sip", "/handoff/peepal-first-sip", "/profile", "/profile/privacy"];
+const PAGES = ["/start", "/preview", "/academy/practice/splitter", "/academy?tab=practice", "/academy", "/about", "/engine", "/offer/peepal-first-sip", "/handoff/peepal-first-sip", "/profile", "/profile/privacy"];
 const WIDTHS = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1440, height: 900 },

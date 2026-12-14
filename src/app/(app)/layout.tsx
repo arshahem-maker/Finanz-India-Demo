@@ -1,14 +1,15 @@
-import { AppBottomNav, AppTopBar } from "@/components/app/app-chrome";
+import { AppTopBar } from "@/components/app/app-chrome";
 import { OfflineBanner } from "@/components/app/offline-banner";
+import { TabBar } from "@/components/fz";
 
-/** Learner app chrome: top pills, the bottom nav, and the offline banner. */
+/** Learner app chrome: top row, the five-tab bar (MASTER_PROMPT_V2 §8.9), and the offline banner. */
 export default function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="bg-surface-2 flex min-h-dvh flex-col pb-24">
+    <div className="flex min-h-dvh flex-col bg-surface pb-24 text-ink">
       <OfflineBanner />
       <AppTopBar />
       <main className="flex-1">{children}</main>
-      <AppBottomNav />
+      <TabBar />
     </div>
   );
 }

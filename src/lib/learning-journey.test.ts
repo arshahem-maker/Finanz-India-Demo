@@ -25,7 +25,7 @@ describe("learning journey", () => {
     const result = learningJourney({ goal }, complete);
     expect(result.complete).toBe(true);
     expect(result.nextId).toBeUndefined();
-    expect(result.nextHref).toBe(path === "sip-path" ? "/offer/peepal-first-sip" : "/learn");
+    expect(result.nextHref).toBe(path === "sip-path" ? "/offer/peepal-first-sip" : "/academy");
   });
 });
 
