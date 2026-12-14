@@ -220,3 +220,26 @@
   --color-lime-100: #e0f6f3;
   --color-lime-50: #f0fbf9;
 }
+
+/* Finanz v2 component keyframes (MASTER_PROMPT_V2 §8). */
+@keyframes story-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes quiz-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}

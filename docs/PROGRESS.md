@@ -353,4 +353,6 @@ Not checked, and not claimed:
 ## v2 fidelity rebuild
 
 - Phase 0 (reference pack, Delta Register, fidelity board tool): in progress on `rebuild/p0-reference`. Reference images captured, including the live Finanz Engine lesson (8 steps). The "before" shots of our build need a running app and are the next step. See ADR-042.
-- Phases 1–9: not started.
+- Phase 1 (tokens, fonts, emoji): merged in PR #91.
+- Phase 2 (component library): in progress on `rebuild/p2-components`. 24 `fz` components, gallery at `/dev/kitchen-sink/fz` (ADR-043), axe spec passes on both device projects. Visual review against references 02, 05, 06 and 07 is still to do.
+- Phases 3–9: not started.
