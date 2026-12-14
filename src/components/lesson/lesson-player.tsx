@@ -427,7 +427,7 @@ function CardView({
         >
           <p className="text-lg font-semibold">{card.question}</p>
           <ul className="mt-4 space-y-2">
-            {card.options.map((o, i) => (
+            {card.options.map((o) => (
               <li key={o.id}>
                 <button type="button" aria-pressed={pollChoice === o.id} onClick={() => onPollAnswer(o.id)} className="rounded-card border-forest-700/15 flex w-full items-center justify-between border p-3 text-left">
                   <span>{o.label}</span>

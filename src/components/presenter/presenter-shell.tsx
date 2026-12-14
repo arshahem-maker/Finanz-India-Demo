@@ -27,8 +27,17 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<"checking" | "cloud" | "local">("checking");
   const [confirmReset, setConfirmReset] = useState(false);
 
+  // The presenter panel is desktop-only and not shown on the full-width engine/about pages.
+  const showPanel =
+    !capture &&
+    !pathname.startsWith("/engine") &&
+    !pathname.startsWith("/about") &&
+    typeof window !== "undefined" &&
+    window.matchMedia("(min-width: 1024px)").matches;
+
   useEffect(() => {
-    // Loaded on demand: the QR library is only needed by the laptop panel, not by phones.
+    // The QR library is loaded only when the laptop panel is shown, so phones never download it.
+    if (!showPanel) return;
     void import("qrcode").then(({ default: QRCode }) =>
       QRCode.toDataURL(new URL("/preview", window.location.origin).toString(), {
         margin: 1,
@@ -36,6 +45,9 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
         color: { dark: "#17380E", light: "#FFFFFF" },
       }),
     ).then(setQr);
+  }, [showPanel]);
+
+  useEffect(() => {
     fetch("/api/health", { cache: "no-store" })
       .then((r) => r.json() as Promise<{ mode?: string }>)
       .then((j) => setMode(j.mode === "cloud" ? "cloud" : "local"))
