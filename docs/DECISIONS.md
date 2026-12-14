@@ -262,3 +262,9 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - Permission: the reference screenshots and mockups are shared with the Finanz team's permission and committed under `docs/reference/finanz/` for this case prototype only.
 - Facts: the spec's "verify before use" step was skipped at the product owner's instruction. Facts still need a `facts.ts` entry with a source, and lesson statistics still come only from `facts.ts`.
 - Phases: nine PRs, one per phase, each merged only after CI is green. Phase 0 (reference pack, Delta Register, fidelity board tool) is this PR.
+
+## ADR-043: The v2 component gallery is public
+
+- Context: the spec's gallery is a dev-only page, but the e2e suite runs against the production build, so a dev-only page cannot be checked by axe in CI.
+- Decision: `/dev/kitchen-sink/fz` renders the `src/components/fz` library with demo data only (no user data, no network calls). It is public and covered by `e2e/fz-kitchen.spec.ts`. The original `/dev/kitchen-sink` stays dev-only, as before.
+- Consequence: the gallery is visible on the live site. It shows no personal data and is labelled as a component gallery.
