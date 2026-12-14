@@ -5,7 +5,7 @@ import { LESSONS } from "../src/content/lessons";
 // Visual regression (MASTER_PROMPT_V2 §15.4). Baselines are Linux images, produced in the official
 // Playwright container so CI and the baseline agree. Runs on the Pixel 7 profile only, and only on
 // Linux: on another platform the screenshots would not match the committed baselines.
-test.skip(({ browserName }) => browserName !== "chromium", "Visual baselines are Chromium on Pixel 7.");
+test.skip(({ isMobile, browserName }) => browserName !== "chromium" || !isMobile, "Visual baselines are the Pixel 7 profile only.");
 test.skip(process.platform !== "linux", "Visual baselines are generated on Linux (see docs/QA_SCRIPT.md).");
 
 const STORE_KEY = "finanz-india-v1";
