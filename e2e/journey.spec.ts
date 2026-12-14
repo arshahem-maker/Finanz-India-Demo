@@ -301,8 +301,12 @@ test.describe('Finanz AI', () => {
 test.describe('Interactive lesson cards', () => {
   async function advanceTo(page: Page, title: string) {
     for (let i = 0; i < 8; i++) {
-      if (await page.getByText(title, { exact: true }).isVisible()) return;
-      await page.getByRole('button', { name: 'Continue', exact: true }).click();
+      // Wait for the card to settle (the card change animates): the title or the next Continue must show.
+      const title_ = page.getByText(title, { exact: true });
+      const next = page.getByRole('button', { name: 'Continue', exact: true });
+      await expect(title_.or(next).first()).toBeVisible();
+      if (await title_.isVisible()) return;
+      await next.click();
     }
     throw new Error(`card "${title}" not reached`);
   }
@@ -339,7 +343,7 @@ test.describe('Finanz AI in lessons, profile edits and badges', () => {
   test('badges show the first-lesson badge after one lesson is complete', async ({ page }) => {
     await seedOnboardedDevice(page, { 'sip-what-is-investing': { completed: true, bestScore: 80, attempts: 1 } });
     await page.goto('/profile');
-    // Match the badge itself: the journey rail also shows a "First lesson" step.
+    // Match the badge itself: the journey rail also shows a "Lesson 1" step.
     await expect(page.getByRole('listitem').filter({ hasText: /^First lesson/ })).toContainText('earned');
   });
 });
@@ -365,7 +369,7 @@ test.describe('Phase 8 public pieces', () => {
   });
 
   test('presenter mode shows the designer note for the current step', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'The presenter panel is laptop-only');
+    test.skip(testInfo.project.name !== 'desktop', 'The presenter panel is laptop-only');
     await page.goto('/home');
     await expect(page.getByRole('region', { name: 'Designer notes' })).toBeVisible();
     await expect(page.getByText(/The next lesson and progress follow the selected learning path/)).toBeVisible();

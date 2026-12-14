@@ -5,6 +5,16 @@ that earns from partners, never from learners. It is **not an official Finanz pr
 
 Live: https://finanz-india-demo.vercel.app (no sign-in needed)
 
+## Screens
+
+| Home | Lesson 1, chart card | Results | Streak |
+| --- | --- | --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Lesson 1 chart](docs/screenshots/lesson-1-chart.png) | ![Results](docs/screenshots/results.png) | ![Streak](docs/screenshots/streak.png) |
+
+The presenter panel on a laptop: ![Presenter](docs/screenshots/presenter.png)
+
+The fidelity board compares every screen with Finanz’s own: [docs/fidelity/board.png](docs/fidelity/board.png).
+
 ## What it shows
 
 1. **The learner app.** Onboarding in three questions, a personal Home, lessons with interactive cards and quizzes,
@@ -42,6 +52,10 @@ partner steps stay on the device, and a banner says so. The e2e suite runs in th
 | `npm run scan:leaks` | Secret scan of the staged diff. `node scripts/scan-leaks.mjs --history` scans every commit |
 | `npm run fidelity` | Rebuilds `docs/fidelity/board.html` from `pairs.json` and the captured screens |
 | `npm run fidelity:publish` | Same board, copied to `public/fidelity/` for the deployed site |
+| `npm run fidelity:capture` | Captures the screens that need a flow (onboarding steps 6 and 7, the Lesson 1 chart) |
+| `npm run fidelity:png` | Renders `docs/fidelity/board.png` |
+| `npm run lhci` | Lighthouse CI: performance, LCP, CLS and TBT on three routes (`lighthouserc.json`) |
+| `E2E_WEBKIT=1 npx playwright test --project=webkit-iphone` | WebKit iPhone 14 run (opt-in) |
 | `npm run build` | Production build |
 
 To run the cloud smoke test against a live URL: `BASE_URL=https://<your-url> npx playwright test e2e/prod-smoke.spec.ts`.

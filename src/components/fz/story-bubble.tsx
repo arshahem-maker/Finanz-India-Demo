@@ -42,7 +42,7 @@ export function StoryBubble({
       >
         <span className="border-surface bg-surface grid size-full place-items-center rounded-full border-2">
           <span className={`grid size-16 place-items-center rounded-full ${TINT[tint]}`}>
-            <Emoji name={icon} size={40} />
+            <Emoji name={icon} size={40} eager />
           </span>
         </span>
         {badge ? (

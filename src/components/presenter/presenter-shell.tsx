@@ -97,7 +97,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={cn("relative min-h-dvh", capture && "bg-forest-900")}>
-      {!capture ? <StarField className="hidden lg:block" /> : null}
+      {!capture ? <StarField base="bg-engine" className="hidden lg:block" /> : null}
       <div
         className={cn(
           "min-h-dvh lg:grid lg:items-center lg:gap-12 lg:px-10 lg:py-10",
@@ -109,7 +109,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
         <div
           className={cn(
             "relative mx-auto w-full overflow-hidden bg-white",
-            "lg:border-forest-900 lg:h-211 lg:w-97.5 lg:rounded-[52px] lg:border-12 lg:shadow-2xl",
+            "lg:border-bezel lg:h-211 lg:w-97.5 lg:rounded-[52px] lg:border-12 lg:shadow-2xl",
             capture && "lg:mx-auto",
           )}
           data-testid="device-frame"
@@ -123,7 +123,7 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
 
         {!capture ? (
           <aside className="relative hidden lg:block" aria-label="Presenter panel">
-            <div className="space-y-5 rounded-card border border-white/10 bg-white/[0.06] p-5 text-white">
+            <div className="space-y-5 rounded-card border border-engine-line bg-engine-card p-5 text-white">
               <Wordmark />
               <p className="text-xs font-semibold tracking-widest text-lime-300 uppercase">
                 India · case prototype

@@ -63,3 +63,6 @@ lighthouse-*.json
 /video/node_modules
 /video/out
 /video/public/deck
+
+# Lighthouse CI reports (local only)
+.lighthouseci/

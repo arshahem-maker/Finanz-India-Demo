@@ -34,6 +34,7 @@ import { currentLessonOwner, queueLessonSync } from "@/lib/store/lesson-sync";
 import { ensureAnonymousSession } from "@/lib/supabase/anonymous";
 import { useHydrated } from "@/lib/store/use-hydrated";
 import { cn } from "@/lib/utils";
+import { CardTransition } from "@/components/lesson/card-transition";
 
 interface Attempt {
   questionId: string;
@@ -213,8 +214,8 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
             onBack={() => router.push("/home")}
           />
         ) : (
+          <CardTransition cardKey={index}>
           <CardView
-            key={index}
             card={card}
             lessonId={lesson.id}
             pollChoice={card?.type === "poll" ? polls[card.id] : undefined}
@@ -230,6 +231,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
             onContinue={next}
             isLast={index === total - 1}
           />
+          </CardTransition>
         )}
       </main>
 
