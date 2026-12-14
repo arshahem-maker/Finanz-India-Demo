@@ -320,3 +320,10 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - The shop is restyled to the Finanz pattern. The theme options are removed (D22). Power-ups, profile frames and demo gifts remain, and the heart refill is free through Review.
 - Profile drops the income band field (D21). The spec says income is never asked, and this field asked for it.
 - Profile stats are tiles with their emoji.
+
+## ADR-050: Phase 7 — the partner journey
+
+- The offer is a lesson-card layout with a sponsored tag, the partner callout (fictional, and paid by the partner), the three steps, and two equal-weight choices: "Continue to partner" and "Not now". The unlock rules are unchanged, and the locked offer still names the next lesson.
+- The consent screen does not offer toggles. The simulator refuses profile sharing (`createHandoff` throws), so a toggle would promise a choice that the backend cannot honour. The screen says that nothing is shared (D23). A field-level consent design needs a backend decision first.
+- The partner simulator uses a neutral grey skin (D24). The done page uses the Finanz cards, buttons and emoji. The sharing receipt stays, because it is the transparency the spec asks for.
+- The "+50 kiwis for completing the path" reward is not added here. It needs a server rule, and the done page keeps its current kiwi behaviour.

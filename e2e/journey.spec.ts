@@ -65,10 +65,10 @@ test.describe('Partner journey', () => {
     await page.goto('/offer/peepal-first-sip');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Peepal Invest' })).toBeVisible();
-    await expect(page.getByText('Sponsored offer.')).toBeVisible();
-    await expect(page.getByText('Your data is never shared without your consent.')).toBeVisible();
+    await expect(page.getByText('Sponsored · Demo partner')).toBeVisible();
+    await expect(page.getByText(/Finanz is paid a referral fee by the/)).toBeVisible();
 
-    await expect(page.getByRole('button', { name: /Explore example/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Continue to partner/ })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Not now' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Not now' }).click();
@@ -87,7 +87,7 @@ test.describe('Partner journey', () => {
     await page.reload();
 
     await expect(page.getByText('Finish this learning path to unlock the offer.')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Explore example/ })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /Continue to partner/ })).toBeDisabled();
     await expect(page.getByRole('link', { name: 'Continue your path' })).toHaveAttribute(
       'href',
       '/lesson/welcome-to-finanz',
@@ -97,7 +97,7 @@ test.describe('Partner journey', () => {
   test('consent is unticked by default and the handoff opens a partner request', async ({ page }) => {
     await page.goto('/handoff/peepal-first-sip');
 
-    await expect(page.getByText(/No profile details, quiz answers/)).toBeVisible();
+    await expect(page.getByText(/Nothing is shared with the partner in this demo/)).toBeVisible();
     await expect(page.getByRole('checkbox', { name: /Share my profile/ })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Continue to simulation' }).click();
@@ -179,7 +179,7 @@ test.describe('Partner journey', () => {
     }
 
     await page.goto('/handoff/peepal-first-sip');
-    await expect(page.getByText(/No profile details, quiz answers/)).toBeVisible();
+    await expect(page.getByText(/Nothing is shared with the partner in this demo/)).toBeVisible();
   });
 });
 
@@ -384,7 +384,7 @@ test.describe('Content Security Policy', () => {
     });
     await seedOnboardedDevice(page);
     await page.goto('/offer/peepal-first-sip');
-    await page.getByRole('button', { name: /Explore example/ }).waitFor();
+    await page.getByRole('button', { name: /Continue to partner/ }).waitFor();
     await createRequest(page);
     expect(violations).toEqual([]);
   });

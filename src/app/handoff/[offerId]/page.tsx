@@ -5,8 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createHandoff } from '@/lib/lead-client';
 import { getOffer, getPartner } from '@/content/offers';
 import { Suspense } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Callout, DisclosureLine, Emoji, FzButton } from '@/components/fz';
 
 /**
  * /handoff/[offerId] — Consent & data handoff before partner journey
@@ -70,62 +69,39 @@ function HandoffContent({ offerId }: { offerId: string }) {
     router.push('/home');
   };
 
+  // Consent screen in the Finanz style (MASTER_PROMPT_V2 §9.14). The simulator shares nothing, so there are no
+  // toggles: the server refuses profile sharing (see ADR-050).
   return (
-    <div className="flex min-h-screen flex-col items-center bg-forest-50 px-4 py-8">
-      <div className="w-full max-w-sm">
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <div className="mb-2 text-sm text-forest-700">Last step</div>
-          <h1 className="text-2xl font-bold text-forest-900">Your data</h1>
-          <p className="mt-2 text-sm text-forest-600">
-            Review what happens before continuing.
-          </p>
+    <main className="flex min-h-dvh flex-col bg-surface px-5 pb-8 pt-6 text-ink">
+      <div className="flex flex-1 flex-col gap-5">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Emoji name="eye" size={80} />
+          <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-ink">What Finanz will share</h1>
+          <p className="text-[15px] text-ink-3">Last step. Review what happens before you continue.</p>
         </div>
 
-        <Card className="mb-6 bg-white p-4">
-          <h2 className="font-semibold text-forest-900">Fictional partner simulation</h2>
-          <p className="mt-2 text-sm text-forest-700">
-            {partner?.name ?? 'This partner'} is fictional. Continuing creates a demo reference for the simulated journey.
-            No profile details, quiz answers or contact information are sent to a partner.
-          </p>
-          <p className="mt-2 text-sm text-forest-700">In a real arrangement Finanz could receive a fee. There is no real transaction or payment here.</p>
-        </Card>
+        <Callout>
+          {partner?.name ?? "This partner"} (demo partner) is fictional. Nothing is shared with the partner in this demo: no
+          name, no mobile number, no learning summary, and no income.
+        </Callout>
 
-        {/* Error message */}
-        {error && (
-          <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </div>
-        )}
+        <p className="text-[15px] leading-6 text-ink-2">
+          Continuing creates a demo reference for the simulated journey. No real account is opened and no payment is made. In a
+          real arrangement Finanz could receive a fee.
+        </p>
 
-        {/* Disclosure */}
-        <Card className="mb-6 bg-forest-50 p-4">
-          <p className="text-xs text-forest-700">
-            You&apos;ll stay in this demo. No real account will be opened.
-          </p>
-        </Card>
-
-        {/* CTAs */}
-        <div className="space-y-3">
-          <Button
-            onClick={handleProceed}
-            disabled={loading}
-            className="w-full bg-lime-500 text-forest-900 hover:bg-lime-400"
-            size="lg"
-          >
-            {loading ? 'Opening partner...' : 'Continue to simulation'}
-          </Button>
-
-          <Button
-            onClick={handleDecline}
-            variant="outline"
-            className="w-full border-forest-300 text-forest-700 hover:bg-forest-100"
-            size="lg"
-          >
-            Cancel
-          </Button>
-        </div>
+        {error ? <p role="alert" className="rounded-card bg-[#fdecec] p-3 text-[14px] text-bad">{error}</p> : null}
       </div>
-    </div>
+
+      <div className="mt-6 flex flex-col gap-3">
+        <FzButton className="w-full" onClick={handleProceed} disabled={loading}>
+          {loading ? "Opening partner…" : "Continue to simulation"}
+        </FzButton>
+        <FzButton variant="secondary" className="w-full" onClick={handleDecline}>
+          Cancel
+        </FzButton>
+        <DisclosureLine />
+      </div>
+    </main>
   );
 }

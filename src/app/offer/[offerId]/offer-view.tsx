@@ -7,9 +7,9 @@ import { PATH_LESSONS } from "@/content/lessons";
 import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Callout, DisclosureLine, EmojiList, Emoji, FzButton, SponsoredTag } from "@/components/fz";
 import Link from "next/link";
+import { X } from "lucide-react";
 
 /**
  * /offer/[offerId] — Partner offer disclosure and CTA
@@ -68,89 +68,76 @@ function OfferContent({ offerId }: { offerId: string }) {
     router.push("/home");
   };
 
+  // Lesson-card layout with the sponsored tag and equal-weight choices (MASTER_PROMPT_V2 §9.14).
+  const lockedReason =
+    hydrated && offer.category === "credit_card"
+      ? "Credit applications are unavailable in this demonstration. You can continue learning about credit."
+      : hydrated && offer.category !== "credit_card" && (!isAdult || !stage || stage === "student")
+        ? "This fictional referral is available to adult workers. Everyone can continue learning."
+        : null;
+
   return (
-    <div className="bg-forest-50 flex min-h-screen flex-col items-center px-4 py-8">
-      <div className="w-full max-w-sm">
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <div className="text-forest-700 mb-2 text-sm">Partner offer</div>
-          <h1 className="text-forest-900 text-2xl font-bold">{partner?.name ?? "Demo partner"}</h1>
+    <main className="flex min-h-dvh flex-col bg-surface px-5 pb-8 pt-4 text-ink">
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={handleDecline} className="grid size-9 place-items-center rounded-full bg-chip">
+          <X className="size-[18px]" aria-hidden />
+          <span className="sr-only">Close</span>
+        </button>
+        <SponsoredTag />
+      </div>
+
+      <div className="mt-6 flex flex-1 flex-col gap-5">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <Emoji name="seedling" size={96} />
+          <h1 className="text-[15px] font-semibold text-ink-3">{partner?.name ?? "Demo partner"}</h1>
+          <h2 className="text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-ink">
+            Ready to start your first SIP for real?
+          </h2>
         </div>
 
-        {/* Offer card */}
-        <Card className="mb-6 bg-white p-6">
-          <div className="mb-4">
-            <h2 className="text-forest-900 mb-2 text-lg font-semibold">{offer.product}</h2>
-            <p className="text-forest-600 text-sm">
-              A fictional example for learning. This is not advice or a recommendation.
-            </p>
-          </div>
+        <Callout>
+          {partner?.name ?? "Demo partner"} (demo partner) can help you open an account. Finanz is paid a referral fee by the
+          partner. You never pay Finanz.
+        </Callout>
 
-          {/* Benefits */}
-          <div className="mb-6 space-y-2">
-            {offer.benefits.map((benefit, i) => (
-              <div key={i} className="flex items-start gap-2">
-                <span className="mt-1 text-lime-700">✓</span>
-                <span className="text-forest-700 text-sm">{benefit}</span>
-              </div>
-            ))}
-          </div>
+        <section aria-labelledby="next-steps" className="flex flex-col gap-3">
+          <h2 id="next-steps" className="text-[20px] font-bold text-ink">
+            What happens next
+          </h2>
+          <EmojiList
+            items={[
+              { icon: "mobile-phone", text: "KYC with your PAN and an Aadhaar OTP" },
+              { icon: "bank", text: "A bank check" },
+              { icon: "calendar", text: "You pick your own SIP date" },
+            ]}
+          />
+        </section>
 
-          {/* Disclosure */}
-          <div className="bg-forest-50 rounded-lg p-3">
-            <p className="text-forest-600 text-xs">
-              <strong>Sponsored offer.</strong>{" "}
-              <span className="font-semibold">Demo partner, fictional.</span> No partnership or account exists here. In a real arrangement Finanz could earn a fee. Review a real provider&apos;s costs and terms before deciding.{" "}
-              <span className="font-semibold">Your data is never shared without your consent.</span>
-            </p>
-          </div>
-        </Card>
+        <p className="text-[15px] leading-6 text-ink-2">
+          A fictional example for learning. This is not advice or a recommendation. {offer.product}.
+        </p>
 
-        {/* Unlock gate: an offer shows only after its path is complete (MASTER_PROMPT §8.4) */}
-        {hydrated && offer.category === "credit_card" && <p className="mb-4 text-sm text-forest-700">Credit applications are unavailable in this demonstration. You can continue learning about credit.</p>}
-        {hydrated && offer.category !== "credit_card" && (!isAdult || !stage || stage === "student") && <p className="mb-4 text-sm text-forest-700">This fictional referral is available to adult workers. Everyone can continue learning.</p>}
-        {hydrated && offer.category !== "credit_card" && !unlocked && nextLesson && (
-          <Card className="mb-4 bg-white p-4 text-center">
-            <p className="text-forest-700 text-sm">
-              Finish this learning path to unlock the offer.
-            </p>
-            <Link
-              href={`/lesson/${nextLesson}`}
-              className="mt-2 inline-block text-sm font-semibold text-lime-700 underline"
-            >
+        {hydrated && !unlocked && nextLesson ? (
+          <div className="rounded-card bg-callout p-4 text-center">
+            <p className="text-[15px] text-forest">Finish this learning path to unlock the offer.</p>
+            <Link href={`/lesson/${nextLesson}`} className="mt-2 inline-block text-[15px] font-semibold text-grass underline underline-offset-4">
               Continue your path
             </Link>
-          </Card>
-        )}
-
-        {/* Equal-weight CTAs */}
-        <div className="space-y-3">
-          <Button
-            onClick={handleProceed}
-            disabled={loading || !unlocked}
-            className="border-forest-900 text-forest-900 hover:bg-forest-50 w-full border-2 bg-white font-semibold"
-            size="lg"
-          >
-            {loading ? "Opening..." : unlocked ? "Explore example" : "Explore example (locked)"}
-          </Button>
-
-          <Button
-            onClick={handleDecline}
-            variant="outline"
-            className="border-forest-900 text-forest-900 hover:bg-forest-50 w-full border-2 bg-white font-semibold"
-            size="lg"
-          >
-            Not now
-          </Button>
-        </div>
-
-        {/* Footer note */}
-        <p className="text-forest-600 mt-6 text-center text-xs">
-          <Link href="/about" className="text-lime-700 hover:underline">
-            How Finanz makes money
-          </Link>
-        </p>
+          </div>
+        ) : null}
+        {lockedReason ? <p className="text-[15px] text-ink-2">{lockedReason}</p> : null}
       </div>
-    </div>
+
+      {/* Equal weight: both choices are the same size and style. */}
+      <div className="mt-6 flex flex-col gap-3">
+        <FzButton className="w-full" onClick={handleProceed} disabled={loading || !unlocked}>
+          {loading ? "Opening…" : "Continue to partner"}
+        </FzButton>
+        <FzButton variant="secondary" className="w-full" onClick={handleDecline}>
+          Not now
+        </FzButton>
+        <DisclosureLine />
+      </div>
+    </main>
   );
 }
