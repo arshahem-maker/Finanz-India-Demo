@@ -3,7 +3,7 @@ import { ThemeSync } from "@/components/shop/theme-sync";
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Passion_One } from "next/font/google";
-import { Toaster } from "@/components/ui/sonner";
+import { LazyToaster } from "@/components/ui/lazy-toaster";
 import { PresenterShell } from "@/components/presenter/presenter-shell";
 import { AnonSessionBoot } from "@/components/session/anon-session-boot";
 import "./globals.css";
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Suspense fallback={null}>
           <PresenterShell>{children}</PresenterShell>
         </Suspense>
-        <Toaster position="top-center" />
+        <LazyToaster position="top-center" />
       </body>
     </html>
   );

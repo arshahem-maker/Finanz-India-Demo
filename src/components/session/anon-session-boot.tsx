@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { toast } from "sonner";
+import { showToast } from "@/lib/toast";
 
 import { isLocalMode } from "@/lib/lead-client";
 import { useAppStore } from "@/lib/store/app-store";
@@ -23,7 +23,7 @@ export function AnonSessionBoot() {
       // happen needlessly.
       if (useAppStore.getState().mode !== "local") {
         useAppStore.getState().setMode("local");
-        toast("Offline demo mode: progress is saved on this device.");
+        showToast("Offline demo mode: progress is saved on this device.");
       }
     });
   }, []);

@@ -1,5 +1,5 @@
 // Badges (MASTER_PROMPT §8.11). Derived from what the learner has done, so nothing is stored twice.
-import { pathComplete } from "@/content/lessons";
+import { pathComplete } from "@/content/lessons/paths";
 
 export interface BadgeInput {
   completedLessonIds: ReadonlySet<string>;
