@@ -17,6 +17,8 @@ const DISPLAY_FONT_ALLOWED = [
   "src/app/not-found.tsx", // 404 headline
   "src/app/error.tsx", // error headline
   "src/components/brand/wordmark.tsx", // the logo wordmark
+  "src/components/engine/engine-console.tsx", // Finanz Engine headlines (§14)
+  "src/app/about/page.tsx", // About headlines (§14: Passion One on the Finanz site language)
 ];
 
 // Raw emoji in JSX/TSX text. Lesson content (.ts) carries manifest emoji by design and is rendered
@@ -51,9 +53,8 @@ function scan(): Violation[] {
     const rel = path.relative(process.cwd(), file).split(path.sep).join("/");
     if (/\.test\.tsx?$/.test(rel) || rel.endsWith("globals.css")) continue;
     const isTsx = rel.endsWith(".tsx");
-    readFileSync(file, "utf8")
-      .split("\n")
-      .forEach((text, i) => {
+    const lines = readFileSync(file, "utf8").split("\n");
+    lines.forEach((text, i) => {
         const line = i + 1;
         const add = (rule: string) => out.push({ file: rel, line, rule });
         if (/font-display|var\(--font-display\)/.test(text) && !DISPLAY_FONT_ALLOWED.includes(rel)) {
@@ -67,6 +68,11 @@ function scan(): Violation[] {
           add("raw emoji in UI text (use <Emoji> or emo())");
         }
         if (/backdrop-filter/.test(text)) add("backdrop-filter");
+        // Button text is sentence case (MASTER_PROMPT_V2 §8.1). Headings may stay uppercase.
+        if (isTsx && /uppercase/.test(text) && !/<h[1-6]/.test(text)) {
+          const nearby = lines.slice(Math.max(0, i - 4), i + 3).join("\n");
+          if (/<button|FzButton|<Button/.test(nearby)) add("uppercase button text");
+        }
         if (/aurora-background|brand\/glass/.test(text) && /\/(learn|lesson|home|onboarding|start)/.test(rel)) {
           add("aurora or glass imported by a learner route");
         }
