@@ -1,6 +1,10 @@
 import type { User } from "@supabase/supabase-js";
 
-import { createSupabaseBrowserClient } from "./browser";
+// The browser client is loaded on first use, so it is not part of the first page load (MASTER_PROMPT_V2 §12.2).
+async function browserClient() {
+  const { createSupabaseBrowserClient } = await import("./browser");
+  return createSupabaseBrowserClient();
+}
 
 let inflight: Promise<User | null> | null = null;
 
@@ -14,7 +18,7 @@ const SIGN_IN_RETRY_DELAYS_MS = [1500] as const;
  */
 export function ensureAnonymousSession(): Promise<User | null> {
   inflight ??= (async () => {
-    const supabase = createSupabaseBrowserClient();
+    const supabase = await browserClient();
     const { data: existing } = await supabase.auth.getSession();
     if (existing.session) return existing.session.user;
 
@@ -37,5 +41,5 @@ export function ensureAnonymousSession(): Promise<User | null> {
  */
 export async function resetAnonymousSession(): Promise<void> {
   inflight = null;
-  await createSupabaseBrowserClient().auth.signOut({ scope: "local" });
+  await (await browserClient()).auth.signOut({ scope: "local" });
 }

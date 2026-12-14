@@ -90,7 +90,7 @@ function HandoffContent({ offerId }: { offerId: string }) {
           real arrangement Finanz could receive a fee.
         </p>
 
-        {error ? <p role="alert" className="rounded-card bg-[#fdecec] p-3 text-[14px] text-bad">{error}</p> : null}
+        {error ? <p role="alert" className="rounded-card bg-bad-tint p-3 text-[14px] text-bad">{error}</p> : null}
       </div>
 
       <div className="mt-6 flex flex-col gap-3">

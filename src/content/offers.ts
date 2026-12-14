@@ -13,7 +13,6 @@ export interface Partner {
   id: string;
   name: string;
   legalName: string;
-  brandColor: string;
   category: OfferCategory;
 }
 
@@ -33,21 +32,18 @@ export const PARTNERS: Readonly<Record<string, Partner>> = {
     id: 'peepal-invest',
     name: 'Peepal Invest',
     legalName: 'Peepal Invest Pvt. Ltd. (fictional)',
-    brandColor: '#0F766E',
     category: 'investing',
   },
   'nilgiri-markets': {
     id: 'nilgiri-markets',
     name: 'Nilgiri Markets',
     legalName: 'Nilgiri Markets Pvt. Ltd. (fictional)',
-    brandColor: '#1D4ED8',
     category: 'investing',
   },
   'tulsi-bank': {
     id: 'tulsi-bank',
     name: 'Tulsi Bank',
     legalName: 'Tulsi Bank Ltd. (fictional)',
-    brandColor: '#C2410C',
     category: 'credit_card',
   },
 };

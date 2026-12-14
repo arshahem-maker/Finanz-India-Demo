@@ -1,4 +1,4 @@
-import { cardSchema, type LessonCard } from "./schema";
+import type { LessonCard } from "./schema";
 
 // Stories (MASTER_PROMPT §9.2): five cards each, shown as bubbles on Home. Same card types as lessons.
 export interface Story {
@@ -60,7 +60,4 @@ export function getStory(id: string): Story | undefined {
 
 export const STORY_IDS = STORIES.map((s) => s.id);
 
-// Parsed once at import, so a malformed story fails the build and the tests.
-for (const story of STORIES) {
-  for (const card of story.cards) cardSchema.parse(card);
-}
+// Each story is validated against cardSchema in content.test.ts, so the app does not parse at import (zod stays out of the client bundle).

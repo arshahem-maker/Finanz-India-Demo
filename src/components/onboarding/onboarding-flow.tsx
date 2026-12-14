@@ -181,7 +181,7 @@ export function OnboardingFlow() {
                   aria-pressed={minutes === m.id}
                   onClick={() => setMinutes(m.id)}
                   className={`flex items-center justify-between rounded-[16px] px-5 py-4 text-left text-[16px] font-semibold text-ink ${
-                    minutes === m.id ? "border-2 border-ink bg-[linear-gradient(180deg,#f4f4f2,#e6e6e3)]" : "border-[1.5px] border-line bg-surface"
+                    minutes === m.id ? "border-2 border-ink bg-selected" : "border-[1.5px] border-line bg-surface"
                   }`}
                 >
                   <span>{m.label}</span>

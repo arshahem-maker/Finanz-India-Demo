@@ -364,4 +364,51 @@ Not checked, and not claimed:
 - Phase 6 complete except the reviewer pass (self-scores only; see docs/fidelity/scores.md).
 - Phase 7 (partner journey): in progress on `rebuild/p7-partner`. Offer, consent, partner simulator and done page restyled (ADR-050, D23–D24). Cloud-mode and prod-smoke runs still to do against a preview URL.
 - Phase 8 (polish) partial, in `rebuild/p8-polish`. Done: haptics and sound with Profile switches (ADR-051, D25), results share image, install prompt, Home skeleton, white manifest background. Not met: the initial JS budget (about 390 KB gz on Home against 180 KB), Lighthouse CI and INP measurement. Streak share has no screen yet.
-- Phase 9: not started.
+- Phase 8 gaps closed in `rebuild/p9-hardening` (see the Phase 9 entry below). Lighthouse and bundle targets are still partly open, and the numbers are recorded there.
+- Phase 9 (hardening and docs): in progress on `rebuild/p9-hardening`. Design lint in error mode with zero violations, presenter restyle, fidelity board published, About credits, demo script, ADR-052.
+
+## Phase 8 gaps and Phase 9 (13 December 2026)
+
+Branch `rebuild/p9-hardening`. Commits are small and conventional.
+
+### Performance (Phase 8 gaps)
+
+- The QR library (`qrcode`, which pulls in `dijkstrajs`) ran on every page and every phone. It now loads only when the laptop presenter panel is visible. This was the main cause of the main-thread cost.
+- The Supabase browser client is loaded on demand, and runtime zod parses of lesson and story content are gone. Content is typed at build time.
+- The splash renders before hydration, so its headline (the LCP element) is in the HTML. Returning users are still sent to Home once the device copy loads (ADR-052).
+- Measured with a Playwright run at 390 px (gzip of same-origin JavaScript): `/home` about 282 KB, down from about 359 KB before this change. The budget is 180 KB, so **not met**. The largest remaining pieces are React DOM (70 KB), an unnamed 44 KB chunk, and the motion chunks (about 22 KB and 15 KB).
+- Lighthouse 12, mobile, simulated throttling, production build in local mode:
+  - `/` (splash, fresh profile, what a first visitor sees): performance **88** (target 90), FCP 0.9 s, LCP 3.9 s simulated (target 2.5 s; 120 ms unthrottled in Chrome), TBT 100 ms (target 200 ms), CLS 0.
+  - `/home` before the change: performance 48, LCP 6.6 s, TBT 2,440 ms.
+  - LCP is the splash headline. The simulator waits on the render-blocking stylesheet and the font chain. Not fixed further here.
+- INP was not measured. It needs a real-device or scripted interaction run, and it is still open.
+
+### Design lint and cleanup
+
+- `src/test/design-lint.test.ts` is in **error mode**. It reports **zero** violations (it had 157 in warn mode). Exemptions are listed in the file with a reason each: the brand constants file, illustration artwork, the share image, lesson content, and fictional partner data.
+- Passion One is limited to splash, not-found, error, the Kiwi Party header, the chart card and the logo wordmark. Other headings use Inter bold.
+- Legacy components removed: `brand/lime-button`, `brand/glass`, `brand/aurora-background`, `ui/dialog`, `ui/sheet`, the old `/dev/kitchen-sink` page, and the unused `DEMO_PARTNERS` list. The learner routes no longer import aurora or glass.
+- Raw emoji in JSX now use `<Emoji>`, or lucide icons for the speaker button.
+
+### Presenter, fidelity and About
+
+- The presenter panel has a dark star-field, the seven journey steps, designer notes, the QR code and a "Fidelity board" link.
+- `npm run fidelity:publish` copies the board and its screenshots to `public/fidelity/`, so the link works on the deployed site. The board shows a placeholder for screens not yet captured (five of 17 pairs).
+- About has credits: Fluent Emoji (MIT), the reference-screenshot permission, font licences, and the fidelity-board link.
+- The engine console (`/engine`) had its display font replaced. Its layout was not re-skinned to §14 in this phase; that is still open.
+
+### Demo and docs
+
+- `docs/DEMO_SCRIPT.md`: the two-minute walkthrough, with the seven steps and what to say.
+- README: presenter link, fidelity commands, design-lint rules and credits. ADR-052. D26 in the Delta Register.
+
+### Still open (honest list)
+
+- Lighthouse performance 88 (target 90), LCP 3.9 s simulated (target 2.5 s), and the 180 KB JavaScript budget (about 282 KB).
+- INP not measured. Lesson card cross-fade (220 ms, `--ease-out`) not implemented.
+- Streak share screen: the route exists, but no Home screen links to it.
+- Visual regression baselines not generated: Playwright snapshots are OS-specific, so they need a CI run to produce them.
+- Reviewer fidelity pass (the ≥9 scores) not run. It needs an explicit request for a reviewer. Self-scores stay in `docs/fidelity/scores.md`.
+- Engine console re-skin (§14) partial. Presenter and About done.
+- Full e2e suite deferred to the end of the session, as agreed. CI runs it on this PR.
+- Production smoke test runs after the merge (see the final report).

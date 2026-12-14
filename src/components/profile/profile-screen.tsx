@@ -89,7 +89,7 @@ export function ProfileScreen() {
   return (
     <div className="space-y-6 px-4 pt-4 pb-8">
       <header className={FRAME_CLASS[frame]}>
-        <h1 className="text-forest-900 font-display text-3xl uppercase">
+        <h1 className="text-forest-900 text-3xl font-bold uppercase">
           {answers.name ? `Hi, ${answers.name}` : "Your profile"}
         </h1>
       </header>

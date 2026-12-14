@@ -1,5 +1,7 @@
 "use client";
 
+import { Square, Volume2 } from "lucide-react";
+
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 /**
@@ -49,7 +51,7 @@ export function ListenButton({ text }: { text: string }) {
       aria-label={speaking ? "Stop reading this card" : "Listen to this card"}
       className="border-forest-900 text-forest-900 inline-flex items-center gap-2 self-start rounded-full border-2 bg-white px-4 py-2 text-sm font-semibold"
     >
-      <span aria-hidden="true">{speaking ? "■" : "🔊"}</span>
+      <span aria-hidden="true">{speaking ? <Square size={14} fill="currentColor" /> : <Volume2 size={18} />}</span>
       {speaking ? "Stop" : "Listen"}
     </button>
   );

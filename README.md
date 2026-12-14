@@ -15,7 +15,8 @@ Live: https://finanz-india-demo.vercel.app (no sign-in needed)
    real timeline and a calendar file.
 3. **The Finanz Engine · India console** at `/engine`. Aggregate only: funnel, revenue estimate in ₹ and €,
    audience, a leads table with reference codes only, and an assumptions drawer.
-4. **Presenter mode** on a laptop: the app inside a phone frame, the seven journey steps, designer notes, and a QR code.
+4. **Presenter mode** on a laptop: the app inside a phone frame, the seven journey steps, designer notes, a QR code,
+   and a link to the **fidelity board** (`/fidelity/board.html`), which sets each screen beside Finanz’s reference.
 
 ## Run it locally
 
@@ -39,6 +40,8 @@ partner steps stay on the device, and a banner says so. The e2e suite runs in th
 | `npm run content:check` | Lesson, story and glossary content tests |
 | `npm run db:test` | Migration tests on a real Postgres engine (PGlite) |
 | `npm run scan:leaks` | Secret scan of the staged diff. `node scripts/scan-leaks.mjs --history` scans every commit |
+| `npm run fidelity` | Rebuilds `docs/fidelity/board.html` from `pairs.json` and the captured screens |
+| `npm run fidelity:publish` | Same board, copied to `public/fidelity/` for the deployed site |
 | `npm run build` | Production build |
 
 To run the cloud smoke test against a live URL: `BASE_URL=https://<your-url> npx playwright test e2e/prod-smoke.spec.ts`.
@@ -124,3 +127,11 @@ shared with a partner. Data can be downloaded and erased from the privacy centre
 ## Demo script
 
 See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for the two-minute walkthrough.
+
+## Design system and credits
+
+- Tokens live in `src/app/globals.css`. The design lint (`src/test/design-lint.test.ts`) runs in error mode: Passion One only in the named display moments, no literal colours outside tokens and `src/lib/brand-colors.ts`, and no raw emoji in JSX (use `<Emoji>`).
+- Emoji are Microsoft Fluent Emoji (3D), used under the MIT licence and self-hosted in `public/emoji/`.
+- Finanz reference screenshots are used with Finanz’s permission, only to compare fidelity.
+- Fonts: Inter and Passion One (SIL Open Font License).
+- The prototype is not an official Finanz release.

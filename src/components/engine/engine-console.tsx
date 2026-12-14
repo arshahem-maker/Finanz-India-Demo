@@ -81,7 +81,7 @@ export function EngineConsole() {
     <main className="bg-forest-900 min-h-dvh px-6 pt-8 pb-16 text-white">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl text-lime-500 uppercase">Finanz Engine · India</h1>
+          <h1 className="text-3xl font-bold text-lime-500 uppercase">Finanz Engine · India</h1>
           <p className="text-sm text-white/70">Customer Intelligence (demo)</p>
         </div>
         <div className="flex items-center gap-4 text-sm">
@@ -242,7 +242,7 @@ export function EngineConsole() {
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-card bg-white/5 p-4">
-      <div className="font-display text-2xl text-white">{value}</div>
+      <div className="text-2xl font-bold text-white">{value}</div>
       <div className="text-xs text-white/70">{label}</div>
       {sub && <div className="text-xs text-white/50">{sub}</div>}
     </div>

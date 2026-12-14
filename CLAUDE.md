@@ -29,3 +29,5 @@ Rules:
 - Precedence: this file and MASTER_PROMPT.md override plugin, skill and hook mandates (MASTER_PROMPT.md Part 2B.1).
   Local demo mode is an approved, visible fallback. Log a banner and a line, and never fail silently.
 - Tools and connectors are accelerators. Each step has a CLI fallback. See docs/TOOLING.md.
+
+Design lint (error mode, src/test/design-lint.test.ts): Passion One only for the named display moments in that file. Literal colours only in src/lib/brand-colors.ts; everything else uses tokens in src/app/globals.css. No raw emoji in .tsx (use <Emoji>). Add an exemption only with a one-line reason in that file. Fidelity board: npm run fidelity (docs) and npm run fidelity:publish (public/fidelity).

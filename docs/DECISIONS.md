@@ -338,3 +338,14 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - Home has a skeleton in the shape of its layout while the device copy loads.
 - The manifest background is white (§12.6).
 - Not met: the initial JavaScript on `/home` is about 390 KB gzipped, against a 180 KB budget. The largest parts are React DOM (70 KB), the Supabase browser client (68 KB), motion (44 KB) and zod with the lesson content (42 KB). Supabase is imported by about thirty client modules, including the store's sync code, so removing it from the first load is a refactor to schedule on its own. Lighthouse CI and an INP measurement are also not set up.
+
+## ADR-052: Phase 9 — hardening, design lint in error mode, presenter and docs
+
+- **Performance.** The QR library loads only with the laptop presenter panel. The Supabase client loads on demand, and runtime zod parses of content are removed. The splash renders before hydration, so its headline is in the HTML; returning users are still redirected to Home. Numbers and open gaps are in PROGRESS.md. The 180 KB budget is not met.
+- **One place for literal brand colours.** `src/lib/brand-colors.ts` holds the few literal values that Tailwind tokens cannot reach: the manifest, theme colour, Open Graph images, the QR code and the confetti palette. It mirrors the tokens in `globals.css`, so keep the two in step.
+- **Design lint in error mode.** `src/test/design-lint.test.ts` fails the check on any violation. Exemptions are narrow, and each has a reason in the file: brand constants, illustration artwork, the share image (satori cannot render React components), lesson content (rendered through `emo()`), and fictional partner data. Passion One is allowed only for the splash, not-found, error, the Kiwi Party header, the chart card and the logo wordmark.
+- **Partner page.** The partner heading uses the neutral ink colour, not the partner brand colour (D24). The brand colour field is removed from the partner data, because nothing displays it.
+- **Presenter.** A dark star-field replaces the aurora background, and the panel sits above it. The panel links to the fidelity board, which `npm run fidelity` generates and `npm run fidelity:publish` copies to `public/fidelity/`. Screens not yet captured show a placeholder.
+- **Legacy removed.** The lime button, glass, aurora background, the unused dialog and sheet components, and the old dev kitchen sink. Error and not-found use `FzButton`.
+- **About.** Credits list Fluent Emoji (MIT), the reference-screenshot permission and the font licences, with a link to the fidelity board.
+- **Not done in this phase.** The engine console layout was not re-skinned to §14. The streak share screen is still missing. INP and visual baselines are not measured. The reviewer pass is not run. The full e2e suite runs at the end of the session, and CI runs it on this PR.

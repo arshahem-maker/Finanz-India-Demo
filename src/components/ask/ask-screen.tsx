@@ -99,7 +99,7 @@ export function AskScreen({ initialQuestion = "" }: { initialQuestion?: string }
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-grass-dark text-surface" aria-hidden>
                   <Sparkles className="size-5" />
                 </span>
-                <div className="max-w-[80%] rounded-[20px] rounded-tl-[4px] border border-[#ECEEEA] bg-surface px-4 py-3 text-[15px] leading-[22px] text-ink-2 shadow-bubble">
+                <div className="max-w-[80%] rounded-[20px] rounded-tl-[4px] border border-chip bg-surface px-4 py-3 text-[15px] leading-[22px] text-ink-2 shadow-bubble">
                   <p>{turn.text}</p>
                   {turn.sources && turn.sources.length > 0 && (
                     <ul className="mt-2 flex flex-col gap-1">

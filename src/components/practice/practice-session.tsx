@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { LimeButton } from "@/components/brand/lime-button";
+import { FzButton } from "@/components/fz/button";
 import { practiceSet, isPracticeCorrect, type PracticeItem } from "@/lib/practice";
 import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
@@ -49,7 +49,7 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
   if (items.length === 0) {
     return (
       <Shell>
-        <h1 className="font-display text-forest-900 text-4xl uppercase">Nothing to practise yet</h1>
+        <h1 className="text-forest-900 text-4xl font-bold uppercase">Nothing to practise yet</h1>
         <p className="text-ink-500 max-w-xs">
           Finish a lesson first. Its questions come back here.
         </p>
@@ -127,24 +127,24 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
   if (result) {
     return (
       <Shell>
-        <h1 className="font-display text-forest-900 text-4xl uppercase">
+        <h1 className="text-forest-900 text-4xl font-bold uppercase">
           {result.correct} of {result.total} right
         </h1>
         <p className="text-ink-500 max-w-xs">
           Each right answer gave you a heart back, up to five.
         </p>
         {backLessonId ? (
-          <LimeButton onClick={() => router.push(`/lesson/${backLessonId}`)}>
+          <FzButton onClick={() => router.push(`/lesson/${backLessonId}`)}>
             Back to lesson
-          </LimeButton>
+          </FzButton>
         ) : (
-          <LimeButton onClick={() => router.push("/home")}>Back to Home</LimeButton>
+          <FzButton onClick={() => router.push("/home")}>Back to Home</FzButton>
         )}
       </Shell>
     );
   }
 
-  if (!current) return <Shell><p role="status">{saving ? "Saving your practice…" : "Your practice has not been saved."}</p>{saveError && <LimeButton onClick={() => void finish(answered)}>Retry saving</LimeButton>}<Link className="underline" href="/home">Back to Home</Link></Shell>;
+  if (!current) return <Shell><p role="status">{saving ? "Saving your practice…" : "Your practice has not been saved."}</p>{saveError && <FzButton onClick={() => void finish(answered)}>Retry saving</FzButton>}<Link className="underline" href="/home">Back to Home</Link></Shell>;
   const chosen = current.quiz.options.find((o) => o.id === pick);
   const isLast = index === items.length - 1;
 
@@ -153,7 +153,7 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
       <p className="text-forest-900 text-sm font-semibold">
         Question {index + 1} of {items.length}
       </p>
-      <h1 className="font-display text-forest-900 text-3xl uppercase">{current.quiz.title}</h1>
+      <h1 className="text-forest-900 text-3xl font-bold uppercase">{current.quiz.title}</h1>
       <p className="text-ink-500 max-w-sm">{current.quiz.question}</p>
       <ul className="flex w-full max-w-sm flex-col gap-2">
         {current.quiz.options.map((o) => {
@@ -183,9 +183,9 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
         </p>
       ) : null}
       {pick ? (
-        <LimeButton onClick={next} loading={saving}>
+        <FzButton onClick={next} loading={saving}>
           {isLast ? "See my result" : "Next question"}
-        </LimeButton>
+        </FzButton>
       ) : null}
     </Shell>
   );
