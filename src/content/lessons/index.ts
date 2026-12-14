@@ -1,4 +1,4 @@
-import { lessonSchema, type Lesson } from "../schema";
+import type { Lesson } from "../schema";
 import { sipFirstChecklist } from "./sip-first-checklist";
 import { sipHabitNotHype } from "./sip-habit-not-hype";
 import { salaryCtcVsInhand } from "./salary-ctc-vs-inhand";
@@ -21,23 +21,23 @@ import { salaryLifestyleCreep } from "./salary-lifestyle-creep";
 
 /** Every lesson that exists so far. Other lessons arrive in Phase 6. */
 export const LESSONS: Record<string, Lesson> = {
-  [welcomeToFinanz.id]: lessonSchema.parse(welcomeToFinanz),
-  [sipHabitNotHype.id]: lessonSchema.parse(sipHabitNotHype),
-  [sipFirstChecklist.id]: lessonSchema.parse(sipFirstChecklist),
-  [salaryCtcVsInhand.id]: lessonSchema.parse(salaryCtcVsInhand),
-  [creditScoreBasics.id]: lessonSchema.parse(creditScoreBasics),
-  [creditFullVsMinimum.id]: lessonSchema.parse(creditFullVsMinimum),
-  [creditFirstCard.id]: lessonSchema.parse(creditFirstCard),
-  [sipWhenMarketsDip.id]: lessonSchema.parse(sipWhenMarketsDip),
-  [safetyEmergencyFund.id]: lessonSchema.parse(safetyEmergencyFund),
-  [safetyWhereToPark.id]: lessonSchema.parse(safetyWhereToPark),
-  [shieldTipGroups.id]: lessonSchema.parse(shieldTipGroups),
-  [shieldUpiKycFrauds.id]: lessonSchema.parse(shieldUpiKycFrauds),
-  [sipWhatIsInvesting.id]: lessonSchema.parse(sipWhatIsInvesting),
-  [sipDirectVsRegular.id]: lessonSchema.parse(sipDirectVsRegular),
-  [sipFnoIsNotAShortcut.id]: lessonSchema.parse(sipFnoIsNotAShortcut),
-  [salaryDaySplit.id]: lessonSchema.parse(salaryDaySplit),
-  [salaryLifestyleCreep.id]: lessonSchema.parse(salaryLifestyleCreep),
+  [welcomeToFinanz.id]: welcomeToFinanz,
+  [sipHabitNotHype.id]: sipHabitNotHype,
+  [sipFirstChecklist.id]: sipFirstChecklist,
+  [salaryCtcVsInhand.id]: salaryCtcVsInhand,
+  [creditScoreBasics.id]: creditScoreBasics,
+  [creditFullVsMinimum.id]: creditFullVsMinimum,
+  [creditFirstCard.id]: creditFirstCard,
+  [sipWhenMarketsDip.id]: sipWhenMarketsDip,
+  [safetyEmergencyFund.id]: safetyEmergencyFund,
+  [safetyWhereToPark.id]: safetyWhereToPark,
+  [shieldTipGroups.id]: shieldTipGroups,
+  [shieldUpiKycFrauds.id]: shieldUpiKycFrauds,
+  [sipWhatIsInvesting.id]: sipWhatIsInvesting,
+  [sipDirectVsRegular.id]: sipDirectVsRegular,
+  [sipFnoIsNotAShortcut.id]: sipFnoIsNotAShortcut,
+  [salaryDaySplit.id]: salaryDaySplit,
+  [salaryLifestyleCreep.id]: salaryLifestyleCreep,
 };
 
 /**

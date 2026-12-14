@@ -1,6 +1,5 @@
 "use client";
 
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { useAppStore, type PendingLesson } from "./app-store";
 import type { StreakState } from "@/lib/gamification";
 
@@ -12,8 +11,14 @@ let sealed = false;
 
 /** Read the existing session only. Never create or switch an identity for queued work. */
 export async function currentLessonOwner(): Promise<string | null> {
-  try { return (await createSupabaseBrowserClient().auth.getSession()).data.session?.user.id ?? null; }
-  catch { return null; }
+  // Local demo mode has no cloud session, so the browser client is not loaded at all.
+  if (process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE === "true") return null;
+  try {
+    const { createSupabaseBrowserClient } = await import("@/lib/supabase/browser");
+    return (await createSupabaseBrowserClient().auth.getSession()).data.session?.user.id ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** While sealed (during erasure), no queued work starts. Queued items stay on the device until unsealed. */
