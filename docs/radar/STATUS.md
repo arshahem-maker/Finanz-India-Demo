@@ -56,3 +56,9 @@ Production migration history includes 0018 and 0019.
 ## Tests
 
 See `TESTS.md`.
+
+## P02 native shell follow-up
+
+P01 recovery released via [#119](https://github.com/arshahem-maker/Finanz-India-Demo/pull/119#issuecomment-7778926079) at 83464f2. Both CI runs passed. The two-parent release served the verified version and healthy cloud mode.
+
+The new sample entry points are /it and /in. Lab reviewers can open the same component with view=phone. The existing learner root stays in service until cutover. No schema or flag changes.

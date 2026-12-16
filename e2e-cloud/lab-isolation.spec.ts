@@ -37,3 +37,30 @@ for (const market of ["it", "in"]) {
     expect(attempts).toEqual([]);
   });
 }
+
+test("the native sample routes and lab comparison never touch learner or service state", async ({
+  page,
+  baseURL,
+}) => {
+  const requests: string[] = [];
+  await page.route("**/*", (route) => {
+    const req = route.request(),
+      url = new URL(req.url());
+    if (
+      req.method() !== "GET" ||
+      url.pathname.startsWith("/api/") ||
+      url.origin !== new URL(baseURL!).origin
+    ) {
+      requests.push(req.method() + " " + url.pathname);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  for (const url of ["/in", "/it", "/lab/it?view=phone", "/lab/in?view=phone"]) {
+    await page.goto(url);
+    await page.getByRole("navigation").getByLabel("Radar").click();
+    await expect(page.locator('[data-tab="radar"]')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("finanz-india-v1"))).toBeNull();
+  }
+  expect(requests).toEqual([]);
+});

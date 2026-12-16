@@ -1,7 +1,8 @@
 "use client";
 
+import { RadarPhone } from "@/features/radar/phone";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { startTransition, useOptimistic } from "react";
 
 import { SegmentedControl } from "@/components/fz/segmented-control";
@@ -43,6 +44,7 @@ export function LabWorkbench({
   issues: ParseIssue[];
 }) {
   const router = useRouter();
+  const phone = useSearchParams().get("view") === "phone";
   // Show the change at once. The address bar and the server render catch up a moment later.
   const [shown, showNext] = useOptimistic(scenario, (_current: Scenario, next: Scenario) => next);
   const go = (next: Scenario) =>
@@ -54,6 +56,12 @@ export function LabWorkbench({
     (id) => PRESETS[id].market === market,
   );
 
+  if (phone)
+    return (
+      <main>
+        <RadarPhone market={market} lab />
+      </main>
+    );
   return (
     <main className="mx-auto max-w-[720px] space-y-6 px-5 pt-6 pb-12">
       <div
@@ -72,6 +80,12 @@ export function LabWorkbench({
           The scenario is kept in the address bar, so you can share it. Only public preset IDs and
           plain values are written.
         </p>
+        <Link
+          className="text-forest-900 inline-flex min-h-11 items-center underline"
+          href={`/lab/${market}?${encodeScenario(shown)}&view=phone`}
+        >
+          {market === "it" ? "Apri telefono" : "Open phone"}
+        </Link>
       </header>
 
       <section aria-labelledby="preset-heading" className="space-y-2">

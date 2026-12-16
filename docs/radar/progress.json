@@ -16,9 +16,9 @@
       "id": "P01",
       "title": "Recover trust in existing progress, rewards and erasure",
       "state": "released-partial",
-      "branch": "radar/p01-state-integrity",
-      "pr": 112,
-      "mergeSha": "075d194eeac4a7b9a044e6b710ba870ff6471900",
+      "branch": "radar/p01-queue-recovery",
+      "pr": 119,
+      "mergeSha": "83464f237e13b4d90beca2d45716941a8e697abd",
       "migrationsAppliedToProduction": ["0018_path_reward_claims", "0019_atomic_shop_purchase"],
       "migrationsPendingOnProduction": [],
       "openItems": [
@@ -36,11 +36,9 @@
       "pr": 114,
       "mergeSha": "3189bcf83cc2ddcbcd849ceeb0663ef733169cd8",
       "openItems": [
-        "Complete visual comparison beyond measured tokens",
-        "one back action per layer (needs a sub-flow, P04)",
-        "timer checks (P19)",
-        "variant-aware tab order (P03 variants)",
-        "screenshot comparison (blocked on reference)"
+        "Full private visual comparison across reference states",
+        "Audit timers when animation and audio are wired in P19",
+        "Replace sample route content in P04 through P12"
       ]
     },
     {

@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 
 for (const [config, file, minimum] of [
   ["playwright.config.ts", "lab.spec.ts", 6],
-  ["playwright.cloud.config.ts", "lab-isolation.spec.ts", 2],
+  ["playwright.cloud.config.ts", "lab-isolation.spec.ts", 3],
+  ["playwright.config.ts", "radar-phone.spec.ts", 3],
 ]) {
   const output = execFileSync(
     "node_modules/.bin/playwright",
