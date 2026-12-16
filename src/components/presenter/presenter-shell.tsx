@@ -39,13 +39,15 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // The QR library is loaded only when the laptop panel is shown, so phones never download it.
     if (!showPanel) return;
-    void import("qrcode").then(({ default: QRCode }) =>
-      QRCode.toDataURL(new URL("/preview", window.location.origin).toString(), {
-        margin: 1,
-        width: 180,
-        color: { dark: BRAND.forest, light: BRAND.white },
-      }),
-    ).then(setQr);
+    void import("qrcode")
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(new URL("/preview", window.location.origin).toString(), {
+          margin: 1,
+          width: 180,
+          color: { dark: BRAND.forest, light: BRAND.white },
+        }),
+      )
+      .then(setQr);
   }, [showPanel]);
 
   useEffect(() => {
@@ -123,17 +125,24 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
 
         {!capture ? (
           <aside className="relative hidden lg:block" aria-label="Presenter panel">
-            <div className="space-y-5 rounded-card border border-engine-line bg-engine-card p-5 text-white">
+            <div className="rounded-card border-engine-line bg-engine-card space-y-5 border p-5 text-white">
               <Wordmark />
               <p className="text-xs font-semibold tracking-widest text-lime-300 uppercase">
                 India · case prototype
               </p>
               <p className="text-lg leading-6">From first salary to first SIP, in 7 screens.</p>
-              <Link href="/preview" className="inline-block rounded-full bg-lime-500 px-4 py-2 text-sm font-semibold text-forest-900">Start the two-minute preview</Link>
+              <Link
+                href="/preview"
+                className="text-forest-900 inline-block rounded-full bg-lime-500 px-4 py-2 text-sm font-semibold"
+              >
+                Start the two-minute preview
+              </Link>
 
               {active >= 0 && (
                 <section aria-label="Designer notes" className="mt-4 rounded-xl bg-white/5 p-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-lime-300">Designer notes</h3>
+                  <h3 className="text-xs font-semibold tracking-wide text-lime-300 uppercase">
+                    Designer notes
+                  </h3>
                   <ul className="mt-2 space-y-2 text-xs text-white/80">
                     {notesForStep(JOURNEY_STEPS[active].step).map((note) => (
                       <li key={note}>{note}</li>
@@ -198,19 +207,27 @@ export function PresenterShell({ children }: { children: React.ReactNode }) {
                 </button>
               </div>
 
-              {qr ? (
-                <div className="flex items-center gap-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
-                  <img
-                    src={qr}
-                    alt="QR code to open this prototype on a phone"
-                    className="size-24 rounded-lg bg-white p-1"
-                  />
-                  <p className="text-sm text-white/70">Scan to open the preview on your phone.</p>
-                </div>
-              ) : null}
+              {/* Keep the scroll range stable while the desktop QR chunk loads. */}
+              <div data-testid="presenter-qr" className="flex min-h-24 items-center gap-4">
+                {qr ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
+                    <img
+                      src={qr}
+                      alt="QR code to open this prototype on a phone"
+                      className="size-24 rounded-lg bg-white p-1"
+                    />
+                    <p className="text-sm text-white/70">Scan to open the preview on your phone.</p>
+                  </>
+                ) : null}
+              </div>
 
-              <Link href="/fidelity/board.html" target="_blank" prefetch={false} className="inline-block rounded-pill border border-white/20 px-3 py-1 text-sm hover:bg-white/10">
+              <Link
+                href="/fidelity/board.html"
+                target="_blank"
+                prefetch={false}
+                className="rounded-pill inline-block border border-white/20 px-3 py-1 text-sm hover:bg-white/10"
+              >
                 Fidelity board <ArrowUpRight aria-hidden className="inline size-3.5" />
               </Link>
 

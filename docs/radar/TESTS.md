@@ -146,3 +146,5 @@ The first main run of #120 failed the Home LCP limit at 2809 ms. Three local rep
 ## P03 controls
 
 The lab tests check 98 selectable experiment controls on mobile and desktop, both version modes, a second independent ordinary tab, calendar arithmetic, conflicting combinations, reset, the full category totals and a filtered recommendation preview. The previous checkbox test now clicks the conflicting switch and verifies it remains off because the reducer rejects the choice synchronously. A check action requires a successful toggle, which would violate this assertion. The short-screen toggle was moved outside the drawer scroll area after visual inspection.
+
+Under load the presenter QR appeared between a wheel scroll and tab activation, growing the page by 116px. Reserve the 96px row and its 20px spacing. An observer checks the empty row and compares the loaded height. Five repeat runs of both desktop checks passed.
