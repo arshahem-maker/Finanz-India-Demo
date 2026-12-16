@@ -19,6 +19,64 @@ function downloadText(filename: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Work still on this device: waiting to be saved, not yet linked to an account, or rejected by the service.
+ * Nothing here is sent again automatically once the service has rejected it.
+ */
+export function WaitingOnDevice() {
+  const pendingLessons = useAppStore((s) => s.pendingLessons);
+  const pending = useAppStore((s) => s.pending);
+  const discardRejectedWork = useAppStore((s) => s.discardRejectedWork);
+
+  const waiting =
+    pendingLessons.filter((item) => !item.quarantine).length +
+    pending.filter((action) => !action.quarantine).length;
+  const rejected =
+    pendingLessons.filter((item) => item.quarantine).length +
+    pending.filter((action) => action.quarantine).length;
+  const unlinked =
+    pendingLessons.filter((item) => item.userId === null && !item.quarantine).length +
+    pending.filter((action) => !action.ownerId && !action.quarantine).length;
+
+  return (
+    <section className="rounded-card bg-surface shadow-soft p-5">
+      <h2 className="text-ink text-[20px] font-bold">Waiting on this device</h2>
+      {waiting + rejected === 0 ? (
+        <p className="text-forest-600 mt-1 text-sm">Nothing is waiting on this device.</p>
+      ) : (
+        <div className="text-forest-600 mt-1 space-y-2 text-sm">
+          {waiting > 0 ? (
+            <p>
+              {waiting} {waiting === 1 ? "action is" : "actions are"} waiting to be saved. They stay
+              on this device until the service accepts them.
+            </p>
+          ) : null}
+          {unlinked > 0 ? (
+            <p>
+              {unlinked} of them {unlinked === 1 ? "was" : "were"} started before this browser had
+              an account. They stay here and are never sent to a different account.
+            </p>
+          ) : null}
+          {rejected > 0 ? (
+            <>
+              <p>
+                {rejected} {rejected === 1 ? "action was" : "actions were"} rejected by the service,
+                so {rejected === 1 ? "it" : "they"} cannot be saved as{" "}
+                {rejected === 1 ? "it is" : "they are"}. They stay on this device and are not sent
+                again.
+              </p>
+              <FzButton onClick={discardRejectedWork} className="mt-2 w-full">
+                Discard rejected work
+              </FzButton>
+              <p>Discarding removes that work from this device for good.</p>
+            </>
+          ) : null}
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** Privacy centre: download your data, or erase it. Works in cloud and local demo mode. */
 export function PrivacyScreen() {
   const router = useRouter();
@@ -161,11 +219,18 @@ export function PrivacyScreen() {
         </FzButton>
       </section>
 
+      <WaitingOnDevice />
+
       <section className="rounded-card bg-surface shadow-soft p-5">
         <h2 className="text-ink text-[20px] font-bold">Erase everything</h2>
         <p className="text-forest-600 mt-1 text-sm">
-          This removes your profile, progress, leads and consent records. It cannot be undone. Type
-          DELETE to confirm.
+          This removes your profile, progress, leads and consent records from the service, then
+          clears this browser. It cannot be undone. Type DELETE to confirm.
+        </p>
+        <p className="text-forest-600 mt-1 text-sm">
+          There is no option yet to clear only this browser. Your progress lives on the service,
+          under the anonymous session this browser holds, and no recovery code exists yet. Clearing
+          the browser alone would leave that progress unreachable.
         </p>
         <label htmlFor="confirm-delete" className="sr-only">
           Type DELETE to confirm

@@ -63,3 +63,33 @@ Each entry: conflict, evidence, decision, rejected alternative, user impact, rev
 - **Conflict.** The erase flow ran the server delete and sign-out in one block. A sign-out failure after a successful delete reported "nothing was deleted", which was false.
 - **Decision.** After the server confirms (204), the device state is cleared first. Sign-out runs next. If it fails, the learner is told that the data is erased and that this browser still needs signing out, and the page stays visible. A network error during the delete says the erase could not be confirmed, because the server may have acted.
 - **Gap.** This branch is not exercised in a real browser. It needs a cloud test with a failing sign-out.
+
+## D-010 · Work started before an account existed stays on the device, and is never sent to another account
+
+- **Conflict.** Some queued work was created before the browser had a session. The brief says never reassign unowned work to an unrelated session, and also says the learner must be able to see what is waiting.
+- **Decision.** Such items keep no owner. They are never sent to any session. Profile says how many are waiting like this, and that they "are never sent to a different account". They are removed only by the learner, through the discard action, and only when the service has rejected them.
+- **Why not auto-attach.** Attaching them to the next session would hand a learner's work to whoever signs in next on this browser. That is the exact defect the brief names.
+- **Gap.** There is no way yet to attach them to the same learner when they later link an account, because no account linking exists. That needs a recovery mechanism (see D-013).
+
+## D-011 · A shop purchase is one database transaction, behind a server flag
+
+- **Conflict.** The buy route wrote the ownership row, then spent kiwis, then deleted the row if the spend failed. If the delete failed, the learner kept a cosmetic item without paying. The brief requires transactional balance changes.
+- **Evidence.** Two-session race on real Postgres 17: the losing session's ownership row committed (see `TESTS.md`).
+- **Decision.** Migration `0019_atomic_shop_purchase.sql` adds `buy_shop_item_atomic`. It locks the balance row, checks for an existing purchase and the balance, then writes both changes together. The route uses it when `RADAR_ATOMIC_SHOP=true`. The flag is off by default.
+- **Why a flag.** Migration `0019` is not applied to production. With the flag off, the deployed route is unchanged, so this build works against the current database.
+- **Rejected.** Changing the route without the flag. That would break every purchase until the migration is applied.
+- **Reversible.** Turn the flag off, or leave it off. The function is additive and is not called while the flag is off.
+- **Outstanding.** Apply `0019` to production, then set `RADAR_ATOMIC_SHOP=true`. Both need explicit authorization.
+
+## D-012 · Two tabs share one record, and a late balance reply cannot roll it back
+
+- **Conflict.** Each tab writes its whole state on every change. A tab holding an older copy overwrote the other tab's newer balance or queued work on its next write. A slow reply could also roll the balance back.
+- **Decision.** A tab reloads the stored record whenever another tab writes it, so it never writes an older copy. Each confirmed balance carries `confirmedAt`. A reply is ignored if a balance was confirmed after the request was sent.
+- **Limit.** There is no server revision, so the guard works on time, not on order. A reply to a request sent before another tab's confirmation is ignored, even if the server processed that request later and it is the newer one. That errs toward the value the learner already sees, and the next sync corrects it.
+- **Verified.** The two-tab browser test fails with the listener removed and passes with it.
+
+## D-013 · Clearing only this browser is not offered, because no recovery path exists
+
+- **Conflict.** The brief asks to separate clearing this browser from deleting server records. In cloud mode, a learner's progress belongs to the anonymous session that this browser holds. Clearing only the browser would leave that progress unreachable, because there is no recovery code and no account linking.
+- **Decision.** Profile explains the difference, and offers only "Erase everything", which deletes the server record and clears the browser. It does not offer a browser-only clear.
+- **Needed from the product owner.** Choose a recovery mechanism (for example a recovery code, or a sign-in that links the anonymous session). Only then is a browser-only clear safe to offer.

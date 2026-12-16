@@ -98,6 +98,7 @@ export async function flushSync(): Promise<void> {
   const { signal } = controller;
   let transient: { retryAfterMs: number | null } | null = null;
   let newest: Stats | null = null;
+  let newestSentAt = 0;
   try {
     const user = await ensureAnonymousSession();
     if (!user || run !== generation || signal.aborted) return;
@@ -112,12 +113,14 @@ export async function flushSync(): Promise<void> {
 
     for (const action of owned()) {
       if (run !== generation || signal.aborted || (await currentLessonOwner()) !== user.id) return;
+      const sentAt = Date.now();
       const result = await sendAction(action, signal);
       if (run !== generation || signal.aborted || (await currentLessonOwner()) !== user.id) return;
 
       if (result.kind === "ok") {
         useAppStore.getState().ackSync([action.id]);
         newest = result.stats;
+        newestSentAt = sentAt;
         useAppStore.getState().setMode("cloud");
         continue;
       }
@@ -131,7 +134,7 @@ export async function flushSync(): Promise<void> {
     }
 
     // Replace the balance only when nothing sendable is left, so an optimistic purchase that is still queued is not wiped.
-    if (newest && owned().length === 0) useAppStore.getState().reconcile(newest);
+    if (newest && owned().length === 0) useAppStore.getState().reconcile(newest, newestSentAt);
     failures = 0;
   } catch (error) {
     if (run !== generation || signal.aborted) return;
