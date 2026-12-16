@@ -138,3 +138,7 @@ A dropped cosmetic purchase response triggers a read-only ownership check. Brows
 ## P02 native shell follow-up
 
 The model tests lock v100 palette measurements, variant ordering, isolated routes and currency handling. The browser suite covers both markets, keyboard, native dialogs, device rotation, scroll restoration, reload, focus, repeated dismissal and axe. The cloud-boundary suite rejects attempted writes, service traffic or learner storage on sample routes. Negative controls found a progress button name mismatch and a 42px device overrun after rotation at 1280 by 720.
+
+## P02 Home performance repair
+
+The first main run of #120 failed the Home LCP limit at 2809 ms. Three local repeat measurements gave 1292, 2565 and 2573 ms. Lighthouse identified open-book.webp as the largest element, discoverable only after hydration. The repair preloads that 2258-byte illustration on Home. With identical settings, three local runs gave 1283, 2187 and 2191 ms. The latter two still warned about script transfer at 275446 bytes versus 271360. The independent gzip check passed at 261.1 KB of 265 KB. These are lab measurements, not field performance. Report upload now explicitly includes only Lighthouse reports and assertion results in the hidden output directory. No thresholds changed.
