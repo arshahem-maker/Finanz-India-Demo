@@ -414,9 +414,30 @@ export type Database = {
         Relationships: [];
       };
       path_reward_claims: {
-        Row: { user_id: string; path_id: string; lesson_id: string | null; kiwis: number; source: string; claimed_at: string };
-        Insert: { user_id: string; path_id: string; lesson_id?: string | null; kiwis: number; source?: string; claimed_at?: string };
-        Update: { user_id?: string; path_id?: string; lesson_id?: string | null; kiwis?: number; source?: string; claimed_at?: string };
+        Row: {
+          user_id: string;
+          path_id: string;
+          lesson_id: string | null;
+          kiwis: number;
+          source: string;
+          claimed_at: string;
+        };
+        Insert: {
+          user_id: string;
+          path_id: string;
+          lesson_id?: string | null;
+          kiwis: number;
+          source?: string;
+          claimed_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          path_id?: string;
+          lesson_id?: string | null;
+          kiwis?: number;
+          source?: string;
+          claimed_at?: string;
+        };
         Relationships: [];
       };
       shop_purchases: {
@@ -489,15 +510,40 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      complete_onboarding_atomic: { Args: { p_user: string; p_action: string; p_answers: Json }; Returns: Json };
-      record_exercise_atomic: { Args: { p_user: string; p_operation: string; p_exercise: string }; Returns: boolean };
-      complete_practice_atomic: { Args: { p_user: string; p_operation: string; p_correct: number; p_answers: Json }; Returns: Json };
-      engine_safe_learning: { Args: Record<PropertyKey, never>; Returns: Json };
-      complete_lesson_atomic: {
-        Args: { p_user: string; p_operation: string; p_lesson: string; p_path: string; p_path_lessons: string[]; p_score: number | null; p_correct: number; p_total: number; p_wrong: number; p_answers: Json; p_checklists: Json; p_polls: Json };
+      complete_onboarding_atomic: {
+        Args: { p_user: string; p_action: string; p_answers: Json };
         Returns: Json;
       };
-      buy_shop_item_atomic: { Args: { p_user: string; p_item: string; p_price: number }; Returns: Json };
+      record_exercise_atomic: {
+        Args: { p_user: string; p_operation: string; p_exercise: string };
+        Returns: boolean;
+      };
+      complete_practice_atomic: {
+        Args: { p_user: string; p_operation: string; p_correct: number; p_answers: Json };
+        Returns: Json;
+      };
+      engine_safe_learning: { Args: Record<PropertyKey, never>; Returns: Json };
+      complete_lesson_atomic: {
+        Args: {
+          p_user: string;
+          p_operation: string;
+          p_lesson: string;
+          p_path: string;
+          p_path_lessons: string[];
+          p_score: number | null;
+          p_correct: number;
+          p_total: number;
+          p_wrong: number;
+          p_answers: Json;
+          p_checklists: Json;
+          p_polls: Json;
+        };
+        Returns: Json;
+      };
+      buy_shop_item_atomic: {
+        Args: { p_user: string; p_item: string; p_price: number };
+        Returns: Json;
+      };
       engine_daily: { Args: { p_days?: number }; Returns: Json };
       cleanup_stale_anonymous_users: {
         Args: Record<PropertyKey, never>;

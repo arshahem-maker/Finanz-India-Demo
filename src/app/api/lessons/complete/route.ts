@@ -12,8 +12,27 @@ const bodySchema = z.object({
   lessonId: z.string().min(1).max(64),
   operationId: z.uuid(),
   expectedUserId: z.uuid(),
-  polls: z.array(z.object({ id: z.string().min(1).max(64), optionId: z.string().min(1).max(64) })).max(10).default([]),
-  checklists: z.array(z.object({ id: z.string().min(1).max(64), version: z.literal(1), items: z.array(z.object({ id: z.string().min(1).max(64), status: z.enum(["reviewed", "skipped", "not_applicable"]) })).max(8) })).max(10).default([]),
+  polls: z
+    .array(z.object({ id: z.string().min(1).max(64), optionId: z.string().min(1).max(64) }))
+    .max(10)
+    .default([]),
+  checklists: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(64),
+        version: z.literal(1),
+        items: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(64),
+              status: z.enum(["reviewed", "skipped", "not_applicable"]),
+            }),
+          )
+          .max(8),
+      }),
+    )
+    .max(10)
+    .default([]),
   attempts: z
     .array(z.object({ questionId: z.string().min(1).max(64), choiceId: z.string().min(1).max(64) }))
     .max(200),
@@ -33,7 +52,10 @@ export async function POST(request: Request) {
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(400, "invalid_body", { message: "Check the lesson payload." });
-  if (parsed.data.expectedUserId !== auth.user.id) return json(409, "session_changed", { message: "The session changed. Your lesson remains saved on this device." });
+  if (parsed.data.expectedUserId !== auth.user.id)
+    return json(409, "session_changed", {
+      message: "The session changed. Your lesson remains saved on this device.",
+    });
 
   const lesson = LESSONS[parsed.data.lessonId];
   if (!lesson) return json(404, "unknown_lesson", { message: "No such lesson." });
@@ -53,20 +75,45 @@ export async function POST(request: Request) {
     }
   }
   if ([...quizzes.keys()].some((id) => !attempts.some((attempt) => attempt.questionId === id))) {
-    return json(400, "incomplete_assessment", { message: "Answer each question before finishing." });
+    return json(400, "incomplete_assessment", {
+      message: "Answer each question before finishing.",
+    });
   }
-  const required = lesson.cards.filter((card): card is Extract<LessonCard, { type: "checklist" }> => card.type === "checklist");
-  const requiredPolls = lesson.cards.filter((card): card is Extract<LessonCard, { type: "poll" }> => card.type === "poll");
-  if (parsed.data.polls.length !== requiredPolls.length || requiredPolls.some((card) => {
-    const matches = parsed.data.polls.filter((entry) => entry.id === card.id);
-    return matches.length !== 1 || !card.options.some((option) => option.id === matches[0].optionId);
-  })) return json(400, "incomplete_poll", { message: "Choose an answer for each question before finishing." });
+  const required = lesson.cards.filter(
+    (card): card is Extract<LessonCard, { type: "checklist" }> => card.type === "checklist",
+  );
+  const requiredPolls = lesson.cards.filter(
+    (card): card is Extract<LessonCard, { type: "poll" }> => card.type === "poll",
+  );
+  if (
+    parsed.data.polls.length !== requiredPolls.length ||
+    requiredPolls.some((card) => {
+      const matches = parsed.data.polls.filter((entry) => entry.id === card.id);
+      return (
+        matches.length !== 1 || !card.options.some((option) => option.id === matches[0].optionId)
+      );
+    })
+  )
+    return json(400, "incomplete_poll", {
+      message: "Choose an answer for each question before finishing.",
+    });
   const submitted = parsed.data.checklists;
-  if (submitted.length !== required.length || required.some((card) => {
-    const matches = submitted.filter((entry) => entry.id === card.id);
-    const items = matches[0]?.items ?? [];
-    return matches.length !== 1 || items.length !== card.items.length || new Set(items.map((item) => item.id)).size !== card.items.length || card.items.some((item) => !items.some((entry) => entry.id === item.id));
-  })) return json(400, "incomplete_checklist", { message: "Review or skip each preparation item before finishing." });
+  if (
+    submitted.length !== required.length ||
+    required.some((card) => {
+      const matches = submitted.filter((entry) => entry.id === card.id);
+      const items = matches[0]?.items ?? [];
+      return (
+        matches.length !== 1 ||
+        items.length !== card.items.length ||
+        new Set(items.map((item) => item.id)).size !== card.items.length ||
+        card.items.some((item) => !items.some((entry) => entry.id === item.id))
+      );
+    })
+  )
+    return json(400, "incomplete_checklist", {
+      message: "Review or skip each preparation item before finishing.",
+    });
 
   // First try per question decides the score. Every wrong attempt costs a heart.
   const firstTry = new Map<string, boolean>();
@@ -93,16 +140,24 @@ export async function POST(request: Request) {
     p_correct: correctFirstTry,
     p_total: totalQuizzes,
     p_wrong: wrongs,
-    p_answers: attempts.map((a) => ({ ...a, correct: quizzes.get(a.questionId)?.options.find((o) => o.id === a.choiceId)?.correct === true })),
+    p_answers: attempts.map((a) => ({
+      ...a,
+      correct:
+        quizzes.get(a.questionId)?.options.find((o) => o.id === a.choiceId)?.correct === true,
+    })),
     p_checklists: submitted,
     p_polls: parsed.data.polls,
   });
-  if (error?.message.includes("operation payload mismatch")) return json(422, "payload_mismatch", {message:"This operation already has different answers."});
+  if (error?.message.includes("operation payload mismatch"))
+    return json(422, "payload_mismatch", {
+      message: "This operation already has different answers.",
+    });
   if (error || !data || typeof data !== "object" || Array.isArray(data)) {
     console.error("lessons/complete: atomic write failed", error?.message);
     return json(503, "db_error", { message: "Could not save. Try again." });
   }
   const stats = await currentStats(admin, auth.user.id);
-  if (!stats) return json(503, "stats_unavailable", {message:"We could not confirm your balance yet."});
+  if (!stats)
+    return json(503, "stats_unavailable", { message: "We could not confirm your balance yet." });
   return NextResponse.json({ ...data, stats });
 }

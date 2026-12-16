@@ -192,3 +192,26 @@ test("failed session cleanup after a confirmed erase never restores the record",
     await page.evaluate(() => JSON.parse(localStorage.getItem("finanz-india-v1")!).state.kiwis),
   ).toBe(0);
 });
+
+test("a lost cosmetic receipt recovers ownership without a second spend", async ({ page }) => {
+  await mockCloud(page, { userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" });
+  await seedRecord(page, { kiwis: 75 });
+  let spends = 0;
+  await page.route("**/api/shop", (route) =>
+    route.fulfill({
+      json: spends ? { kiwis: 35, owned: ["frame-gold"] } : { kiwis: 75, owned: [] },
+    }),
+  );
+  await page.route("**/api/shop/buy", (route) => {
+    spends++;
+    return route.abort();
+  });
+  await page.goto("/shop");
+  await page
+    .getByRole("group", { name: "Gold frame" })
+    .getByRole("button", { name: "Buy · 40 kiwis", exact: true })
+    .click();
+  await expect(page.getByText("Purchase confirmed. Your item is ready to use.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Use", exact: true })).toBeVisible();
+  expect(spends).toBe(1);
+});

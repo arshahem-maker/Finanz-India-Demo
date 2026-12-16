@@ -138,7 +138,6 @@ Each entry: conflict, evidence, decision, rejected alternative, user impact, rev
 - **Decision.** Card index and answers persist in the local record; nothing new is sent to the server.
 - **Trade-off.** Resume does not follow the learner to another device.
 
-
 ## D-020 · Atomic purchase path after migration verification
 
 The rebuild requires transactional rewards and purchases. The production migration register contains 0019. The purchase handler now uses that function by default, with no compensating delete or split-write fallback. An explicit false value pauses purchases. No change to deployment environment settings. The disposable PostgreSQL test checks real concurrent sessions. The handler test uses a stub session and a PGlite database. Neither test represents a hosted learner purchase.

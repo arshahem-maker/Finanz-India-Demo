@@ -10,9 +10,7 @@
       "branch": "radar/p00-parity-evidence",
       "pr": 118,
       "mergeSha": "ee960a74a347e49f22d9f86c4baf6bef041c2218",
-      "openItems": [
-        "Private reference captures and visual comparison"
-      ]
+      "openItems": ["Private reference captures and visual comparison"]
     },
     {
       "id": "P01",
@@ -21,10 +19,7 @@
       "branch": "radar/p01-state-integrity",
       "pr": 112,
       "mergeSha": "075d194eeac4a7b9a044e6b710ba870ff6471900",
-      "migrationsAppliedToProduction": [
-        "0018_path_reward_claims",
-        "0019_atomic_shop_purchase"
-      ],
+      "migrationsAppliedToProduction": ["0018_path_reward_claims", "0019_atomic_shop_purchase"],
       "migrationsPendingOnProduction": [],
       "openItems": [
         "Hosted staging check of transactional shop route (PGlite route and PostgreSQL race tests added)",

@@ -132,3 +132,5 @@ The e2e specs seed stored state directly. That is a setup shortcut, labelled in 
 ## P01 recovery follow-up
 
 Reproduced four failures before correction. The store suites cover stale shop and freeze replies, closed-over queue snapshots and retry loops after session changes. The cloud browser suite covers mixed device and service exports, previous offline mode and session cleanup failure. The shop handler test uses a stubbed identity with the actual SQL function in PGlite. scripts/ci-races.sh uses a network-isolated disposable Postgres 17 instance with 19 migrations.
+
+A dropped cosmetic purchase response triggers a read-only ownership check. Browser coverage verifies one spend and a usable frame after recovery.

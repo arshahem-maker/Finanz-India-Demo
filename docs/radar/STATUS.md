@@ -14,7 +14,7 @@ See [the current phase index](../../PROGRESS.md) and [machine-readable status](p
 | ----------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------- |
 | `0017_path_completion_reward` | Original path bonus                         | Yes                                                                             |
 | `0018_path_reward_claims`     | Path bonus paid once; claim table; backfill | Yes. Applied with the owner's authorization: 40 events kept, 39 claims written. |
-| `0019_atomic_shop_purchase`   | Transactional purchase function             | Yes. Applied. Transactional handler covered by PGlite.                |
+| `0019_atomic_shop_purchase`   | Transactional purchase function             | Yes. Applied. Transactional handler covered by PGlite.                          |
 
 Production migration history includes 0018 and 0019.
 
@@ -36,9 +36,9 @@ Production migration history includes 0018 and 0019.
 | Single 50-kiwi path award, single event          | Done: PGlite tests, and a two-session race on real Postgres 17                                                                 |
 | Correct replay                                   | Done in PGlite                                                                                                                 |
 | Concurrent behaviour                             | Done on real Postgres 17 (local container). **Not yet on staging.**                                                            |
-| Late login, rejection then valid work            | Rejection then valid work: unit-tested. Late login and account replacement covered at browser network boundary.                                      |
-| Purchase race                                    | Done on real Postgres 17 for the function. POST to SQL covered with PGlite and stubbed auth.                            |
-| Disconnected deletion, failed session cleanup    | Browser network-double tests cover service refusal, offline mode and cleanup failure.                                                                      |
+| Late login, rejection then valid work            | Rejection then valid work: unit-tested. Late login and account replacement covered at browser network boundary.                |
+| Purchase race                                    | Done on real Postgres 17 for the function. POST to SQL covered with PGlite and stubbed auth.                                   |
+| Disconnected deletion, failed session cleanup    | Browser network-double tests cover service refusal, offline mode and cleanup failure.                                          |
 | Two tabs, stale acknowledgement                  | Done for the shared record and for late replies (browser test for the first, unit tests for the second). Heuristic: see D-012. |
 | Null-owner work                                  | Decided (D-010) and shown in Profile. No browser test.                                                                         |
 | Export pagination                                | Done in unit tests. Not checked against real row counts.                                                                       |
