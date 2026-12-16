@@ -41,10 +41,17 @@ built and checked without the reference capture, and records everything else as 
 | Active tab follows the route and survives a reload                                                    | `e2e/shell.spec.ts`                            | Passed, mobile and desktop |
 | Each tab opens its page and becomes current                                                           | `e2e/shell.spec.ts`                            | Passed, mobile and desktop |
 
+## Update: scroll, stray state
+
+- **Per-tab scroll restoration: done.** Each tab's position is recorded when the learner presses a tab, and restored when they return. Recording on the press, not on scroll events, is what makes it exact: a scroll event can fire while the next page is already mounting. The app scrolls in two places (the window on desktop, the phone-frame wrapper on mobile), and both are handled. Checks: `e2e/shell-scroll.spec.ts`, which uses a real wheel scroll. Before the fix, desktop came back at 24 px instead of 48 px. That failure is the negative control.
+- **Stray state across repeated changes: done** for scroll lock, open dialogs and duplicate tab bars after 15 tab presses. Check: `e2e/shell-stray.spec.ts`.
+- **Timers: not checked.** Browser timers have no clean public count, so this needs a different method (a later P19 hardening item).
+- **One back action per layer: not specified.** The brief gives no rule for which screen has a back action. Until P04 defines the first sub-flow, there is nothing to test.
+
 ## Open items for later P02 work
 
 1. Capture the reference (or an authorised export) and derive the tokens from measured screens.
-2. Per-tab scroll restoration, and one back action per layer, with a browser check for each.
-3. A stray-lock, focus-trap and timer check across repeated route changes.
+2. One back action per layer, once a sub-flow defines it (P04 onward).
+3. Timer checks across route changes (P19 hardening).
 4. Variant-aware tab order and labels, when P03 provides variants.
 5. The §5 screenshot comparison, once the capture exists.
