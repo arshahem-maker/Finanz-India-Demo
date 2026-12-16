@@ -204,4 +204,35 @@ describe("queue recovery (Radar P01)", () => {
       vi.useRealTimers();
     }
   });
+
+  it("drains work added while awaiting a previous response", async () => {
+    useAppStore.getState().queueLesson(item);
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementationOnce(async () => {
+        useAppStore.getState().queueLesson(second);
+        return ok(20);
+      })
+      .mockResolvedValueOnce(ok(40));
+    await flushLessonSync();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(useAppStore.getState().pendingLessons).toEqual([]);
+    expect(useAppStore.getState().kiwis).toBe(40);
+  });
+  it("does not retry a session conflict on a timer", async () => {
+    vi.useFakeTimers();
+    try {
+      useAppStore.getState().queueLesson(item);
+      const fetch = vi
+        .spyOn(globalThis, "fetch")
+        .mockImplementation(async () => rejected(409, "session_changed"));
+      await flushLessonSync();
+      await vi.advanceTimersByTimeAsync(8000);
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(useAppStore.getState().pendingLessons).toEqual([item]);
+    } finally {
+      cancelLessonSync();
+      vi.useRealTimers();
+    }
+  });
 });

@@ -5,7 +5,7 @@ See [the current phase index](../../PROGRESS.md) and [machine-readable status](p
 ## Current flag state
 
 - NEXT_PUBLIC_RADAR_UNLOCK defaults off. The live site serves the existing India experience.
-- `RADAR_ATOMIC_SHOP` (server, default off): when `true`, purchases run as one transaction through migration `0019`, which is already applied. Leave it off until a separate decision turns it on.
+- The shop uses migration 0019 by default. An explicit false value for RADAR_ATOMIC_SHOP pauses purchases.
 - P01 changes learner-visible behaviour (path bonus, queue, export, erase messages, Profile section, cross-tab sync) without a flag. Each one fixes a defect rather than adding a feature.
 
 ## Database state
@@ -14,9 +14,9 @@ See [the current phase index](../../PROGRESS.md) and [machine-readable status](p
 | ----------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------- |
 | `0017_path_completion_reward` | Original path bonus                         | Yes                                                                             |
 | `0018_path_reward_claims`     | Path bonus paid once; claim table; backfill | Yes. Applied with the owner's authorization: 40 events kept, 39 claims written. |
-| `0019_atomic_shop_purchase`   | Transactional purchase function             | Yes. Applied. Nothing calls it while `RADAR_ATOMIC_SHOP` is off.                |
+| `0019_atomic_shop_purchase`   | Transactional purchase function             | Yes. Applied. Transactional handler covered by PGlite.                          |
 
-The production app and database now match. `RADAR_ATOMIC_SHOP` stays off until a separate decision turns it on.
+Production migration history includes 0018 and 0019.
 
 ## P01 · what changed
 
@@ -25,7 +25,7 @@ The production app and database now match. `RADAR_ATOMIC_SHOP` stays off until a
 - **Queue no longer stalls.** Permanently rejected completions and purchases are quarantined on the device. Temporary failures retry the same operation. See D-007.
 - **Export is complete.** Every list is read page by page in stable order, and a failed page fails the whole export. See D-008.
 - **Erase reports honestly.** The device is cleared once the server confirms, and a sign-out failure no longer reports a completed erase as failed. See D-009.
-- **Purchases are one transaction** behind a flag. See D-011.
+- **Purchases are one transaction** by default. See D-020.
 - **Two tabs share one record**, and a late balance reply cannot roll it back. See D-012.
 - **Profile shows work waiting on this device** and lets the learner discard work the service rejected. Work started before an account existed stays on the device and is never sent elsewhere. See D-010.
 
@@ -36,9 +36,9 @@ The production app and database now match. `RADAR_ATOMIC_SHOP` stays off until a
 | Single 50-kiwi path award, single event          | Done: PGlite tests, and a two-session race on real Postgres 17                                                                 |
 | Correct replay                                   | Done in PGlite                                                                                                                 |
 | Concurrent behaviour                             | Done on real Postgres 17 (local container). **Not yet on staging.**                                                            |
-| Late login, rejection then valid work            | Rejection then valid work: unit-tested. Late login: identity tests only, no browser test.                                      |
-| Purchase race                                    | Done on real Postgres 17 for the function. The route with the flag on is not yet tested end to end.                            |
-| Disconnected deletion, failed session cleanup    | Code changed. **Not exercised in a browser or in cloud.**                                                                      |
+| Late login, rejection then valid work            | Rejection then valid work: unit-tested. Late login and account replacement covered at browser network boundary.                |
+| Purchase race                                    | Done on real Postgres 17 for the function. POST to SQL covered with PGlite and stubbed auth.                                   |
+| Disconnected deletion, failed session cleanup    | Browser network-double tests cover service refusal, offline mode and cleanup failure.                                          |
 | Two tabs, stale acknowledgement                  | Done for the shared record and for late replies (browser test for the first, unit tests for the second). Heuristic: see D-012. |
 | Null-owner work                                  | Decided (D-010) and shown in Profile. No browser test.                                                                         |
 | Export pagination                                | Done in unit tests. Not checked against real row counts.                                                                       |
@@ -47,7 +47,6 @@ The production app and database now match. `RADAR_ATOMIC_SHOP` stays off until a
 
 ## Open risks
 
-- **Shop route still on the two-step path.** The atomic purchase path is live in the database but off in the app until the flag is turned on.
 - **No recovery path for anonymous progress yet.** The recommended design (email upgrade of the anonymous session) needs consent wording and sign-off before it is built (D-013).
 - **Hosted staging is not used.** The concurrency and cloud checks run on a local Postgres and against a network double. Nothing has been run on a hosted staging project.
 - **Reference artifact not captured.** No pixel or interaction parity is claimed. See `PARITY.md`.

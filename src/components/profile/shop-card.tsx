@@ -30,14 +30,47 @@ export function ShopCard() {
   const setFrame = useAppStore((s) => s.setFrame);
   const [message, setMessage] = useState<string | null>(null);
 
+  const [busy, setBusy] = useState(false);
+
+  async function purchase(action: () => Promise<void>, item?: ShopItemId) {
+    if (busy) return;
+    setBusy(true);
+    setMessage("Checking purchase…");
+    try {
+      await action();
+    } catch {
+      // A dropped reply is ambiguous. Never automatically repeat a spend.
+      const sentAt = Date.now();
+      const receipt = await fetch("/api/shop", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+      if (
+        receipt &&
+        Array.isArray(receipt.owned) &&
+        Number.isSafeInteger(receipt.kiwis) &&
+        useAppStore.getState().confirmedAt <= sentAt
+      ) {
+        applyShop(receipt);
+        if (item && receipt.owned.includes(item)) {
+          setMessage("Purchase confirmed. Your item is ready to use.");
+          return;
+        }
+      }
+      setMessage("Purchase unconfirmed. Check your balance and items before trying again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   // Cloud mode: the server owns the kiwi balance and the owned list. Load them when the card opens.
   useEffect(() => {
     if (isLocalMode()) return;
     let active = true;
+    const sentAt = Date.now();
     fetch("/api/shop")
       .then((res) => (res.ok ? (res.json() as Promise<{ kiwis: number; owned: string[] }>) : null))
       .then((body) => {
-        if (active && body) applyShop(body);
+        if (active && body && useAppStore.getState().confirmedAt <= sentAt) applyShop(body);
       })
       .catch(() => undefined);
     return () => {
@@ -59,6 +92,16 @@ export function ShopCard() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ item: itemId }),
     });
+    if (res.status === 409) throw new Error("Refresh ownership");
+    if (res.status === 503) {
+      const body = await res.json().catch(() => null);
+      setMessage(
+        body?.error?.code === "refresh_required"
+          ? "Purchase recorded. Reload to refresh your items."
+          : "The shop is unavailable. Check your items before trying again.",
+      );
+      return;
+    }
     if (res.ok) {
       const body = (await res.json()) as { kiwis: number; owned: string[] };
       applyShop(body);
@@ -95,18 +138,39 @@ export function ShopCard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="rounded-tile bg-[linear-gradient(180deg,var(--color-forest-deep),var(--color-forest-black))] p-6 text-center text-surface">
+      <section className="rounded-tile text-surface bg-[linear-gradient(180deg,var(--color-forest-deep),var(--color-forest-black))] p-6 text-center">
         <Emoji name="kiwi" size={56} />
-        <p className="mt-2 text-[40px] font-bold leading-[44px] text-lime tabular-nums">{kiwis.toLocaleString("en-IN")}</p>
-        <p className="mt-1 text-[15px] text-surface/80">Earn kiwis with every lesson, quiz and streak.</p>
+        <p className="text-lime mt-2 text-[40px] leading-[44px] font-bold tabular-nums">
+          {kiwis.toLocaleString("en-IN")}
+        </p>
+        <p className="text-surface/80 mt-1 text-[15px]">
+          Earn kiwis with every lesson, quiz and streak.
+        </p>
       </section>
 
+      {message ? (
+        <p role="status" className="text-forest text-[15px]">
+          {message}
+        </p>
+      ) : null}
       <ShopGroup title="Power-ups">
-        <ShopRow icon="hourglass" name="Streak freeze" note={`Keeps your streak through one missed day. You hold ${streak.freezes}.`}>
-          <ShopButton disabled={kiwis < 100} onClick={() => void buyFreeze()} label="Buy · 100 kiwis" />
+        <ShopRow
+          icon="hourglass"
+          name="Streak freeze"
+          note={`Keeps your streak through one missed day. You hold ${streak.freezes}.`}
+        >
+          <ShopButton
+            disabled={busy || kiwis < 100}
+            onClick={() => void purchase(buyFreeze)}
+            label="Buy · 100 kiwis"
+          />
         </ShopRow>
-        <ShopRow icon="green-heart" name="Heart refill" note="Hearts refill free through Review. No kiwis needed.">
-          <span className="text-[13px] font-semibold text-ink-3">Free</span>
+        <ShopRow
+          icon="green-heart"
+          name="Heart refill"
+          note="Hearts refill free through Review. No kiwis needed."
+        >
+          <span className="text-ink-3 text-[13px] font-semibold">Free</span>
         </ShopRow>
       </ShopGroup>
 
@@ -115,13 +179,27 @@ export function ShopCard() {
           const has = canUse(owned, "frame", f.id);
           const equipped = frame === f.id;
           return (
-            <ShopRow key={f.id} icon={f.id === "gold" ? "sparkles" : "glowing-star"} name={f.label} note={has ? "Yes, it is yours." : `${SHOP_ITEMS[f.itemId as ShopItemId].price} kiwis`}>
+            <ShopRow
+              key={f.id}
+              icon={f.id === "gold" ? "sparkles" : "glowing-star"}
+              name={f.label}
+              note={has ? "Yes, it is yours." : `${SHOP_ITEMS[f.itemId as ShopItemId].price} kiwis`}
+            >
               {equipped ? (
-                <span className="text-[13px] font-semibold text-forest">Equipped</span>
+                <span className="text-forest text-[13px] font-semibold">Equipped</span>
               ) : has ? (
                 <ShopButton onClick={() => setFrame(f.id)} label="Use" />
               ) : (
-                <ShopButton disabled={kiwis < SHOP_ITEMS[f.itemId as ShopItemId].price} onClick={() => void buy(f.itemId as ShopItemId, f.label)} label={`Buy · ${SHOP_ITEMS[f.itemId as ShopItemId].price} kiwis`} />
+                <ShopButton
+                  disabled={busy || kiwis < SHOP_ITEMS[f.itemId as ShopItemId].price}
+                  onClick={() =>
+                    void purchase(
+                      () => buy(f.itemId as ShopItemId, f.label),
+                      f.itemId as ShopItemId,
+                    )
+                  }
+                  label={`Buy · ${SHOP_ITEMS[f.itemId as ShopItemId].price} kiwis`}
+                />
               )}
             </ShopRow>
           );
@@ -130,24 +208,25 @@ export function ShopCard() {
 
       <ShopGroup title="Gifts">
         {GIFTS.map((g) => (
-          <div key={g.name} className="flex items-center gap-3 rounded-[16px] border-[1.5px] border-line bg-surface p-4">
+          <div
+            key={g.name}
+            className="border-line bg-surface flex items-center gap-3 rounded-[16px] border-[1.5px] p-4"
+          >
             <Emoji name={g.icon} size={40} />
             <div className="min-w-0 flex-1">
-              <p className="text-[16px] font-bold text-ink">{g.name}</p>
-              <p className="text-[13px] text-ink-3">Demo reward. Coming in the real launch.</p>
+              <p className="text-ink text-[16px] font-bold">{g.name}</p>
+              <p className="text-ink-3 text-[13px]">Demo reward. Coming in the real launch.</p>
             </div>
-            <button type="button" disabled className="rounded-pill bg-chip px-3 py-1.5 text-[13px] font-semibold text-ink-3 disabled:opacity-60">
+            <button
+              type="button"
+              disabled
+              className="rounded-pill bg-chip text-ink-3 px-3 py-1.5 text-[13px] font-semibold disabled:opacity-60"
+            >
               Coming soon
             </button>
           </div>
         ))}
       </ShopGroup>
-
-      {message ? (
-        <p role="status" className="text-[15px] text-forest">
-          {message}
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -161,28 +240,55 @@ const GIFTS: { name: string; icon: EmojiName }[] = [
 function ShopGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-[13px] font-semibold uppercase tracking-wide text-ink-3">{title}</h2>
+      <h2 className="text-ink-3 text-[13px] font-semibold tracking-wide uppercase">{title}</h2>
       {children}
     </section>
   );
 }
 
-function ShopRow({ icon, name, note, children }: { icon: EmojiName; name: string; note: string; children: React.ReactNode }) {
+function ShopRow({
+  icon,
+  name,
+  note,
+  children,
+}: {
+  icon: EmojiName;
+  name: string;
+  note: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex items-center gap-3 rounded-card bg-surface p-4 shadow-soft">
+    <div
+      role="group"
+      aria-label={name}
+      className="rounded-card bg-surface shadow-soft flex items-center gap-3 p-4"
+    >
       <Emoji name={icon} size={40} />
       <div className="min-w-0 flex-1">
-        <p className="text-[16px] font-bold text-ink">{name}</p>
-        <p className="text-[13px] leading-5 text-ink-3">{note}</p>
+        <p className="text-ink text-[16px] font-bold">{name}</p>
+        <p className="text-ink-3 text-[13px] leading-5">{note}</p>
       </div>
       {children}
     </div>
   );
 }
 
-function ShopButton({ label, onClick, disabled = false }: { label: string; onClick: () => void; disabled?: boolean }) {
+function ShopButton({
+  label,
+  onClick,
+  disabled = false,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="shrink-0 rounded-pill bg-lime px-3.5 py-2 text-[14px] font-semibold text-forest disabled:opacity-50">
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="rounded-pill bg-lime text-forest shrink-0 px-3.5 py-2 text-[14px] font-semibold disabled:opacity-50"
+    >
       {label}
     </button>
   );

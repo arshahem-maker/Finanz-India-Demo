@@ -76,7 +76,7 @@ async function sendLesson(action: PendingLesson, signal: AbortSignal): Promise<S
     if (!body?.stats) return { kind: "retry", retryAfterMs: null };
     return { kind: "ok", stats: body.stats };
   }
-  if (response.status === 401) return { kind: "session" };
+  if (response.status === 401 || response.status === 409) return { kind: "session" };
   if (PERMANENT.has(response.status)) {
     const body = (await response.json().catch(() => null)) as { error?: { code?: string } } | null;
     return { kind: "quarantine", code: body?.error?.code ?? `http_${response.status}` };
@@ -109,7 +109,10 @@ export async function flushLessonSync(): Promise<void> {
       (await currentLessonOwner()) === userId &&
       pendingFor(userId).some((item) => item.operationId === operationId);
 
-    for (const action of pendingFor(userId)) {
+    // Re-read after each await so a concurrent enqueue cannot strand new work.
+    for (let count = 0; count < 32; count += 1) {
+      const action = pendingFor(userId)[0];
+      if (!action) break;
       if (!(await stillOwned(action.operationId))) return;
       const sentAt = Date.now();
       const result = await sendLesson(action, signal);
@@ -135,7 +138,10 @@ export async function flushLessonSync(): Promise<void> {
     // Reconcile the balance only when nothing sendable is left, so an optimistic reward still waiting in the queue is not wiped.
     if (newest && pendingFor(userId).length === 0)
       useAppStore.getState().reconcile(newest, newestSentAt);
-    failures = 0;
+    if (!transient) {
+      failures = 0;
+      if (pendingFor(userId).length) queueMicrotask(() => void flushLessonSync());
+    }
   } catch (error) {
     if (signal.aborted) return;
     transient = { retryAfterMs: null };

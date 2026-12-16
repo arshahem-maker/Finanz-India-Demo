@@ -87,16 +87,24 @@ export function PrivacyScreen() {
   const [confirmText, setConfirmText] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const forcedLocal = process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE === "true";
+  const fallback = !forcedLocal && state.mode === "local";
   const exportData = async () => {
+    setBusy(true);
     setMessage(null);
-    if (isLocalMode()) {
+    try {
+      // Only learner fields, never cookies, access tokens or client configuration.
       const {
         answers,
         progress,
+        lessonDrafts,
+        radarChoice,
         kiwis,
         hearts,
+        heartsRefillAt,
         leads,
         onboardedAt,
+        isAdult,
         checklists,
         activities,
         pendingLessons,
@@ -107,51 +115,67 @@ export function PrivacyScreen() {
         owned,
         theme,
         frame,
-      } = state;
+        soundOn,
+        hapticsOn,
+      } = useAppStore.getState();
+      const device = {
+        answers,
+        progress,
+        lessonDrafts,
+        radarChoice,
+        kiwis,
+        hearts,
+        heartsRefillAt,
+        leads,
+        onboardedAt,
+        isAdult,
+        checklists,
+        activities,
+        pendingLessons,
+        pending,
+        activePath,
+        savedSplit,
+        streak,
+        owned,
+        theme,
+        frame,
+        soundOn,
+        hapticsOn,
+      };
+      let service: unknown = null;
+      if (!isLocalMode()) {
+        const res = await fetch("/api/me/export", { cache: "no-store" });
+        if (!res.ok) throw new Error("Export unavailable");
+        service = await res.json();
+      }
       downloadText(
         "finanz-my-data.json",
         JSON.stringify(
           {
-            mode: "local",
             exported_at: new Date().toISOString(),
-            answers,
-            onboardedAt,
-            kiwis,
-            hearts,
-            progress,
-            leads,
-            checklists,
-            activities,
-            pendingLessons,
-            pending,
-            activePath,
-            savedSplit,
-            streak,
-            owned,
-            theme,
-            frame,
+            scope: service ? "device_and_service" : "device_only",
+            device,
+            service,
           },
           null,
           2,
         ),
       );
-      return;
-    }
-    const res = await fetch("/api/me/export", { cache: "no-store" });
-    if (!res.ok) {
+    } catch {
       setMessage("We could not prepare your download. Please try again.");
-      return;
+    } finally {
+      setBusy(false);
     }
-    downloadText("finanz-my-data.json", await res.text());
   };
 
   const erase = async () => {
     setBusy(true);
     setMessage(null);
+    const eraseService = !forcedLocal;
     sealSync();
     let erased = false;
     try {
-      if (!isLocalMode()) {
+      if (eraseService) {
         const res = await fetch("/api/me/delete", {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -168,7 +192,7 @@ export function PrivacyScreen() {
       // so no queued or cached copy survives a later sign-out error.
       state.resetAll();
       erased = true;
-      if (!isLocalMode()) {
+      if (eraseService) {
         try {
           await resetAnonymousSession();
         } catch (error) {
@@ -205,16 +229,20 @@ export function PrivacyScreen() {
       <header>
         <h1 className="text-ink text-[28px] leading-8.5 font-bold tracking-[-0.01em]">Your data</h1>
         <p className="text-forest-600 mt-1 text-sm">
-          {isLocalMode()
-            ? "Local demo mode: your data is kept on this device only."
-            : "Your data is kept in the Finanz India service and linked to this browser."}
+          {forcedLocal
+            ? "Local demo mode: this demo saves progress on this device."
+            : fallback
+              ? "Only the device copy is available. Previously synced records may still exist. Reconnect before deleting service data."
+              : "Your data is kept in the Finanz India service and linked to this browser."}
         </p>
       </header>
 
       <section className="rounded-card bg-surface shadow-soft p-5">
         <h2 className="text-ink text-[20px] font-bold">Download a copy</h2>
         <p className="text-forest-600 mt-1 text-sm">
-          A JSON file with your answers, progress, leads and consents.
+          {isLocalMode()
+            ? "Download only the records saved in this browser."
+            : "Download a JSON file with separate browser and service records, including unfinished work."}
         </p>
         <FzButton disabled={!hydrated || busy} onClick={exportData} className="mt-4 w-full">
           Download my data
@@ -224,15 +252,14 @@ export function PrivacyScreen() {
       <WaitingOnDevice />
 
       <section className="rounded-card bg-surface shadow-soft p-5">
-        <h2 className="text-ink text-[20px] font-bold">Erase everything</h2>
+        <h2 className="text-ink text-[20px] font-bold">
+          {forcedLocal ? "Clear this device" : "Erase everything"}
+        </h2>
         <p className="text-forest-600 mt-1 text-sm">
-          This removes your profile, progress, leads and consent records from the service, then
-          clears this browser. It cannot be undone. Type DELETE to confirm.
-        </p>
-        <p className="text-forest-600 mt-1 text-sm">
-          There is no option yet to clear only this browser. Your progress lives on the service,
-          under the anonymous session this browser holds, and no recovery code exists yet. Clearing
-          the browser alone would leave that progress unreachable.
+          {forcedLocal
+            ? "This clears the demo records in this browser only."
+            : "This removes your profile, progress, leads and consent records from the service, then clears this browser. If the service cannot confirm deletion, the browser copy stays here."}{" "}
+          It cannot be undone. Type DELETE to confirm.
         </p>
         <label htmlFor="confirm-delete" className="sr-only">
           Type DELETE to confirm
@@ -251,7 +278,7 @@ export function PrivacyScreen() {
           disabled={confirmText !== "DELETE" || busy}
           className="text-bad! mt-3 w-full"
         >
-          {busy ? "Erasing..." : "Erase my data"}
+          {busy ? "Please wait..." : "Erase my data"}
         </FzButton>
       </section>
 

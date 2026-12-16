@@ -12,18 +12,18 @@ Last updated: 16 December 2026.
 
 ## Where we are
 
-**P05 first increment shipped in #117 at 09631c8. P00 follow-up covers reference evidence and lab isolation. P01–P05 have remaining work before P06.**
+**P05 first increment shipped in #117 at 09631c8. P00 lab isolation shipped in #118 at ee960a7. P01 integrity follow-up is under review. P01–P05 have remaining work before P06.**
 
 ## Radar programme
 
 | Phase   | Scope                                                                          | State                                                                                                | PRs / merge                             |
 | ------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| P00     | Baseline, release identity, smoke check                                        | Merged, partial                                                                                      | #109 · `6d26229`                        |
+| P00     | Baseline, release identity, smoke check                                        | Merged, partial                                                                                      | #109, #118 · `ee960a7`                  |
 | P01     | Progress, rewards, erasure, queues, purchases, two tabs, cloud-boundary checks | Released. Migrations `0018`, `0019` applied to production. Hosted staging run still open.            | #110, #111, #112 · `35dc952`, `075d194` |
 | P02     | Design system and shell                                                        | Partial: segmented control, shell checks, per-tab scroll. Visual comparison pending.                 | #113, #114 · `02371a2`, `3189bcf`       |
 | P03     | Experiment workbench and fixture clock                                         | First slice released: scenario model, public presets, `/lab/it`, `/lab/in`. Most switches not built. | #115 · `ae6b3c3`                        |
 | P04     | Acquisition, first launch and identity                                         | First slice released: sample-lesson shortcut, first-run checks                                       | PR #116                                 |
-| P05     | Academy, home path, streaks and unlock                                         | First slice: lesson resume, Radar unlock rule (flag off), fraud path without hearts stop             | PR #117 · `09631c8`             |
+| P05     | Academy, home path, streaks and unlock                                         | First slice: lesson resume, Radar unlock rule (flag off), fraud path without hearts stop             | PR #117 · `09631c8`                     |
 | P06–P20 | See the brief                                                                  | Not started                                                                                          | —                                       |
 
 Production deployments: each merge has its own `READY` deployment, recorded in the private release ledger and on each PR.
@@ -32,7 +32,7 @@ Production deployments: each merge has its own `READY` deployment, recorded in t
 
 - Production runs the last merged `main`.
 - Database migrations applied: `0001` to `0019` (the last two on 16 December, with the owner's authorization).
-- Feature flags: `RADAR_ATOMIC_SHOP` is off. `NEXT_PUBLIC_RADAR_UNLOCK` defaults off and is enabled in cloud-boundary tests.
+- Feature flags: P01 removes the two-step purchase fallback. An explicit `RADAR_ATOMIC_SHOP=false` pauses purchases. `NEXT_PUBLIC_RADAR_UNLOCK` defaults off and is enabled in cloud-boundary tests.
 
 ## Legacy app phases (before the Radar rebuild)
 
@@ -58,7 +58,6 @@ Everything below is not done. Each item is tied to the phase that owns it.
 - Private image comparison remains open. Interactive measurements are recorded in docs/radar/parity.json.
 - Decision: the email upgrade of anonymous sessions, with consent wording and sign-off (P01 D-013, and P04 identity).
 - Decision: which Supabase project to use for a staging concurrency run (P01).
-- Decision: turn on `RADAR_ATOMIC_SHOP` after its separate review (P01).
 
 **P00 (baseline)**
 
@@ -68,7 +67,7 @@ Everything below is not done. Each item is tied to the phase that owns it.
 
 - Hosted staging concurrency run (the local Postgres 17 run and cloud-boundary checks are done).
 - Email upgrade of the anonymous session, and linking of work started before an account existed (D-010, D-013).
-- Purchase route with the flag on, tested end to end.
+- Purchase route tested through PGlite. A hosted staging smoke test remains open.
 
 **P02 (shell and design system)**
 

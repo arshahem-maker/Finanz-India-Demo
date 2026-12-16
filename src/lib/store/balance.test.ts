@@ -64,3 +64,20 @@ describe("two tabs share one record", () => {
     expect(rehydrate).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("shop reconciliation", () => {
+  afterEach(() => useAppStore.getState().resetAll());
+  it("does not undo a purchase when a pre-purchase lesson response arrives late", () => {
+    useAppStore.getState().applyShop({ kiwis: 5, owned: ["theme"] });
+    useAppStore.getState().reconcile({ kiwis: 105, hearts: 5 }, 1);
+    expect(useAppStore.getState().kiwis).toBe(5);
+  });
+  it("keeps the freeze purchased during an in-flight lesson", () => {
+    const streak = { ...useAppStore.getState().streak, freezes: 2 };
+    useAppStore.getState().applyShopStats({ kiwis: 10, streak });
+    useAppStore
+      .getState()
+      .reconcile({ kiwis: 110, hearts: 4, streak: { ...streak, freezes: 1 } }, 1);
+    expect(useAppStore.getState().streak.freezes).toBe(2);
+  });
+});

@@ -31,7 +31,10 @@ export function ensureAnonymousSession(): Promise<User | null> {
       if (!rateLimited || attempt >= SIGN_IN_RETRY_DELAYS_MS.length) throw error;
       await new Promise((resolve) => setTimeout(resolve, SIGN_IN_RETRY_DELAYS_MS[attempt]));
     }
-  })().catch((error: unknown) => { inflight = null; throw error; });
+  })().catch((error: unknown) => {
+    inflight = null;
+    throw error;
+  });
   return inflight;
 }
 
@@ -41,5 +44,6 @@ export function ensureAnonymousSession(): Promise<User | null> {
  */
 export async function resetAnonymousSession(): Promise<void> {
   inflight = null;
-  await (await browserClient()).auth.signOut({ scope: "local" });
+  const { error } = await (await browserClient()).auth.signOut({ scope: "local" });
+  if (error) throw error;
 }

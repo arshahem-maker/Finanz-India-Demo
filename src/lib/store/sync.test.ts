@@ -40,13 +40,11 @@ describe("onboarding sync identity", () => {
     expect(useAppStore.getState().pending).toHaveLength(0);
   });
   it("never rebinds an existing action or sends it using another session", async () => {
-    useAppStore
-      .getState()
-      .completeOnboarding({
-        ...action,
-        ownerId: "22222222-2222-4222-8222-222222222222",
-        allowInitialBinding: false,
-      });
+    useAppStore.getState().completeOnboarding({
+      ...action,
+      ownerId: "22222222-2222-4222-8222-222222222222",
+      allowInitialBinding: false,
+    });
     const fetch = vi.spyOn(globalThis, "fetch");
     await flushSync();
     expect(fetch).not.toHaveBeenCalled();
@@ -139,5 +137,20 @@ describe("sync queue recovery (Radar P01)", () => {
       cancelOnboardingSync();
       vi.useRealTimers();
     }
+  });
+
+  it("binds a new submission arriving during a flush and sends both in order", async () => {
+    useAppStore.getState().completeOnboarding(first);
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementationOnce(async () => {
+        useAppStore.getState().completeOnboarding({ ...action, id: "later" });
+        return new Response(JSON.stringify({ stats: { kiwis: 10, hearts: 5 } }));
+      })
+      .mockResolvedValueOnce(new Response(JSON.stringify({ stats: { kiwis: 20, hearts: 4 } })));
+    await flushSync();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(useAppStore.getState().pending).toEqual([]);
+    expect(useAppStore.getState().kiwis).toBe(20);
   });
 });

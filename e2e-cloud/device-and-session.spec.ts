@@ -137,3 +137,81 @@ test("the same queued work is sent once the session really belongs to its learne
     )
     .toBe(0);
 });
+
+test("service export includes a separate device copy with unfinished work", async ({ page }) => {
+  await mockCloud(page, { userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" });
+  const split = { needs: 40, family: 20, invest: 10, wants: 30 };
+  await seedRecord(page, {
+    savedSplit: split,
+    lessonDrafts: { first: { index: 2, attempts: [], polls: {} } },
+  });
+  await page.route("**/api/me/export", (route) => route.fulfill({ json: { events: [] } }));
+  await page.goto("/profile/privacy");
+  const ready = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download my data" }).click();
+  const stream = await (await ready).createReadStream();
+  let text = "";
+  for await (const chunk of stream) text += chunk;
+  expect(JSON.parse(text)).toMatchObject({
+    scope: "device_and_service",
+    device: { savedSplit: split, lessonDrafts: { first: { index: 2 } } },
+    service: { events: [] },
+  });
+  expect(text).not.toMatch(/access_token|refresh_token|sb_publishable/);
+});
+
+test("stored offline mode cannot silently substitute a local reset for a refused cloud deletion", async ({
+  page,
+}) => {
+  await seedRecord(page, { mode: "local", kiwis: 47 });
+  await page.route("**/api/me/delete", (route) => route.fulfill({ status: 401 }));
+  await page.goto("/profile/privacy");
+  await expect(page.getByText(/Previously synced records/)).toBeVisible();
+  await erase(page);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Nothing was deleted");
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("finanz-india-v1")!).state.kiwis),
+  ).toBe(47);
+});
+
+test("failed session cleanup after a confirmed erase never restores the record", async ({
+  page,
+}) => {
+  await mockCloud(page, { userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" });
+  await seedRecord(page, { kiwis: 91 });
+  await page.route("**/auth/v1/logout**", (route) =>
+    route.fulfill({ status: 400, json: { message: "cleanup failed" } }),
+  );
+  await page.route("**/api/me/delete", (route) => route.fulfill({ status: 204, body: "" }));
+  const signup = page.waitForResponse((r) => r.url().includes("/auth/v1/signup"));
+  await page.goto("/profile/privacy");
+  await signup;
+  await erase(page);
+  await expect(page.getByText(/Your data is erased/)).toBeVisible();
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("finanz-india-v1")!).state.kiwis),
+  ).toBe(0);
+});
+
+test("a lost cosmetic receipt recovers ownership without a second spend", async ({ page }) => {
+  await mockCloud(page, { userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" });
+  await seedRecord(page, { kiwis: 75 });
+  let spends = 0;
+  await page.route("**/api/shop", (route) =>
+    route.fulfill({
+      json: spends ? { kiwis: 35, owned: ["frame-gold"] } : { kiwis: 75, owned: [] },
+    }),
+  );
+  await page.route("**/api/shop/buy", (route) => {
+    spends++;
+    return route.abort();
+  });
+  await page.goto("/shop");
+  await page
+    .getByRole("group", { name: "Gold frame" })
+    .getByRole("button", { name: "Buy · 40 kiwis", exact: true })
+    .click();
+  await expect(page.getByText("Purchase confirmed. Your item is ready to use.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Use", exact: true })).toBeVisible();
+  expect(spends).toBe(1);
+});
