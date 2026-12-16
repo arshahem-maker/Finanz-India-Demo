@@ -108,7 +108,25 @@ export async function GET() {
       .range(from, to),
   );
 
+  const purchases = await readAllPages((from, to) =>
+    db
+      .from("shop_purchases")
+      .select("item_id, kiwis_spent, bought_at")
+      .eq("user_id", userId)
+      .order("item_id")
+      .range(from, to),
+  );
+  const claims = await readAllPages((from, to) =>
+    db
+      .from("path_reward_claims")
+      .select("path_id, lesson_id, kiwis, source, claimed_at")
+      .eq("user_id", userId)
+      .order("path_id")
+      .range(from, to),
+  );
   const readers = {
+    purchases,
+    claims,
     progress,
     answers,
     consents,
@@ -151,6 +169,8 @@ export async function GET() {
     exported_at: new Date().toISOString(),
     profile: profile.data,
     stats: stats.data,
+    shop_purchases: purchases.rows,
+    path_reward_claims: claims.rows,
     lesson_progress: progress.rows,
     quiz_answers: answers.rows,
     checklist_items: checklists.rows,

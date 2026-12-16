@@ -7,9 +7,9 @@
       "id": "P00",
       "title": "Baseline, capture and release harness",
       "state": "released-partial",
-      "branch": "radar/p00-reference-and-release",
-      "pr": 109,
-      "mergeSha": "6d262293927157e3d5d42424fab07517570dd682",
+      "branch": "radar/p00-parity-evidence",
+      "pr": 118,
+      "mergeSha": "ee960a74a347e49f22d9f86c4baf6bef041c2218",
       "openItems": [
         "Private reference captures and visual comparison"
       ]
@@ -27,7 +27,7 @@
       ],
       "migrationsPendingOnProduction": [],
       "openItems": [
-        "set RADAR_ATOMIC_SHOP=true, after a separate decision, then test the purchase route end to end",
+        "Hosted staging check of transactional shop route (PGlite route and PostgreSQL race tests added)",
         "concurrency checks on a hosted staging project (local Postgres 17 and cloud-boundary browser checks are done)",
         "email upgrade of the anonymous session, which needs consent wording and product sign-off (D-013)",
         "link work started before an account existed to its learner, after the email upgrade ships (D-010)"

@@ -34,10 +34,11 @@ export function ShopCard() {
   useEffect(() => {
     if (isLocalMode()) return;
     let active = true;
+    const sentAt = Date.now();
     fetch("/api/shop")
       .then((res) => (res.ok ? (res.json() as Promise<{ kiwis: number; owned: string[] }>) : null))
       .then((body) => {
-        if (active && body) applyShop(body);
+        if (active && body && useAppStore.getState().confirmedAt <= sentAt) applyShop(body);
       })
       .catch(() => undefined);
     return () => {
@@ -59,6 +60,13 @@ export function ShopCard() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ item: itemId }),
     });
+    if (res.status === 503) {
+      const body = await res.json().catch(() => null);
+      setMessage(body?.error?.code === "refresh_required"
+        ? "Purchase recorded. Reload to refresh your items."
+        : "The shop is unavailable. Check your items before trying again.");
+      return;
+    }
     if (res.ok) {
       const body = (await res.json()) as { kiwis: number; owned: string[] };
       applyShop(body);

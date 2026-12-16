@@ -41,5 +41,6 @@ export function ensureAnonymousSession(): Promise<User | null> {
  */
 export async function resetAnonymousSession(): Promise<void> {
   inflight = null;
-  await (await browserClient()).auth.signOut({ scope: "local" });
+  const { error } = await (await browserClient()).auth.signOut({ scope: "local" });
+  if (error) throw error;
 }

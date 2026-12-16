@@ -44,6 +44,9 @@ jobs:
       - name: Database tests (PGlite)
         run: npm run db:test
 
+      - name: Concurrent reward and purchase checks (isolated PostgreSQL 17)
+        run: bash scripts/ci-races.sh
+
       - name: Leak scan across full history
         run: node scripts/scan-leaks.mjs --history
 

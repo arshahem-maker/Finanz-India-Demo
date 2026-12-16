@@ -297,7 +297,7 @@ export const useAppStore = create<AppState>()(
         return true;
       },
 
-      applyShopStats: (stats) => set({ kiwis: stats.kiwis, streak: stats.streak }),
+      applyShopStats: (stats) => set({ kiwis: stats.kiwis, streak: stats.streak, confirmedAt: Date.now() }),
 
       addPracticeHearts: (correct) => {
         const s = get();
@@ -365,7 +365,7 @@ export const useAppStore = create<AppState>()(
 
       saveSplit: (split) => set({ savedSplit: split }),
 
-      applyShop: (stats) => set({ kiwis: stats.kiwis, owned: stats.owned }),
+      applyShop: (stats) => set({ kiwis: stats.kiwis, owned: stats.owned, confirmedAt: Date.now() }),
 
       buyShopLocal: (item) => {
         const s = get();

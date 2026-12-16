@@ -73,7 +73,7 @@ async function sendAction(action: SyncAction, signal: AbortSignal): Promise<Send
     if (!body?.stats) return { kind: "retry", retryAfterMs: null };
     return { kind: "ok", stats: body.stats };
   }
-  if (response.status === 401) return { kind: "session" };
+  if (response.status === 401 || response.status === 409) return { kind: "session" };
   if (PERMANENT.has(response.status)) {
     const body = (await response.json().catch(() => null)) as { error?: { code?: string } } | null;
     return { kind: "quarantine", code: body?.error?.code ?? `http_${response.status}` };
@@ -102,16 +102,19 @@ export async function flushSync(): Promise<void> {
   try {
     const user = await ensureAnonymousSession();
     if (!user || run !== generation || signal.aborted) return;
-    for (const action of useAppStore.getState().pending) {
-      if (!action.ownerId && action.allowInitialBinding)
-        useAppStore.getState().bindSyncOwner(action.id, user.id);
-    }
     const owned = () =>
       useAppStore
         .getState()
         .pending.filter((action) => action.ownerId === user.id && !action.quarantine);
 
-    for (const action of owned()) {
+    // Re-read after each await so a concurrent enqueue cannot strand new work.
+    for (let count = 0; count < 32; count += 1) {
+      for (const action of useAppStore.getState().pending) {
+        if (!action.ownerId && action.allowInitialBinding)
+          useAppStore.getState().bindSyncOwner(action.id, user.id);
+      }
+      const action = owned()[0];
+      if (!action) break;
       if (run !== generation || signal.aborted || (await currentLessonOwner()) !== user.id) return;
       const sentAt = Date.now();
       const result = await sendAction(action, signal);
@@ -135,7 +138,10 @@ export async function flushSync(): Promise<void> {
 
     // Replace the balance only when nothing sendable is left, so an optimistic purchase that is still queued is not wiped.
     if (newest && owned().length === 0) useAppStore.getState().reconcile(newest, newestSentAt);
-    failures = 0;
+    if (!transient) {
+      failures = 0;
+      if (owned().length) queueMicrotask(() => void flushSync());
+    }
   } catch (error) {
     if (run !== generation || signal.aborted) return;
     transient = { retryAfterMs: null };

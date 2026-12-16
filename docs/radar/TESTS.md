@@ -128,3 +128,7 @@ The e2e specs seed stored state directly. That is a setup shortcut, labelled in 
 - scripts/check-radar-suites.mjs checks discovery of the local lab suite and cloud-boundary isolation cases before CI builds.
 - e2e-cloud/lab-isolation.spec.ts exercises both markets, scenario changes, keyboard reset isolation, navigation, reload, no provider or API calls and preservation of seeded learner storage.
 - The cloud suite uses a network double. Hosted staging coverage is a separate open item.
+
+## P01 recovery follow-up
+
+Reproduced four failures before correction. The store suites cover stale shop and freeze replies, closed-over queue snapshots and retry loops after session changes. The cloud browser suite covers mixed device and service exports, previous offline mode and session cleanup failure. The shop handler test uses a stubbed identity with the actual SQL function in PGlite. scripts/ci-races.sh uses a network-isolated disposable Postgres 17 instance with 19 migrations.

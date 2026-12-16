@@ -115,3 +115,65 @@ describe("buy_shop_item_atomic", () => {
     }
   }, 60000);
 });
+
+it("passes an authenticated purchase through the real POST handler and migration 0019", async () => {
+  const { vi } = await import("vitest");
+  const db = await freshDb(75);
+  vi.stubEnv("RADAR_ATOMIC_SHOP", "true");
+  vi.doMock("next/server", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("next/server")>()),
+    connection: async () => undefined,
+  }));
+  vi.doMock("@/lib/supabase/server", () => ({
+    createSupabaseServerClient: async () => ({
+      auth: { getUser: async () => ({ data: { user: { id: USER } } }) },
+    }),
+  }));
+  vi.doMock("@/lib/supabase/admin", () => ({
+    createSupabaseAdminClient: () => ({
+      rpc: async (name: string, args: { p_user: string; p_item: string; p_price: number }) => {
+        expect(name).toBe("buy_shop_item_atomic");
+        expect(args.p_user).toBe(USER);
+        return { data: (await buy(db, args.p_item, args.p_price)).rows[0].result, error: null };
+      },
+      from: (table: string) => ({
+        select: () => ({
+          eq: async (key: string, id: string) => {
+            expect([table, key, id]).toEqual(["shop_purchases", "user_id", USER]);
+            return {
+              data: (
+                await db.query("select item_id from public.shop_purchases where user_id=$1", [id])
+              ).rows,
+              error: null,
+            };
+          },
+        }),
+      }),
+    }),
+  }));
+  try {
+    const { POST } = await import("../../src/app/api/shop/buy/route");
+    const request = (item: string) =>
+      POST(
+        new Request("http://localhost/api/shop/buy", {
+          method: "POST",
+          body: JSON.stringify({ item, price: 1 }),
+        }),
+      );
+    expect((await request("invalid")).status).toBe(400);
+    const first = await request("frame-gold");
+    expect(first.status).toBe(200);
+    expect(await first.json()).toEqual({ kiwis: 35, owned: ["frame-gold"] });
+    expect((await request("frame-gold")).status).toBe(409);
+    expect((await request("theme-teal")).status).toBe(402);
+    expect(
+      (await db.query("select kiwis from public.user_stats where user_id=$1", [USER])).rows,
+    ).toEqual([{ kiwis: 35 }]);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.doUnmock("next/server");
+    vi.doUnmock("@/lib/supabase/server");
+    vi.doUnmock("@/lib/supabase/admin");
+    await db.close();
+  }
+});

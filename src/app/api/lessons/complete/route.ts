@@ -1,3 +1,4 @@
+import { currentStats } from "@/lib/server/current-stats";
 import { connection, NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -96,9 +97,12 @@ export async function POST(request: Request) {
     p_checklists: submitted,
     p_polls: parsed.data.polls,
   });
-  if (error || !data) {
+  if (error?.message.includes("operation payload mismatch")) return json(422, "payload_mismatch", {message:"This operation already has different answers."});
+  if (error || !data || typeof data !== "object" || Array.isArray(data)) {
     console.error("lessons/complete: atomic write failed", error?.message);
     return json(503, "db_error", { message: "Could not save. Try again." });
   }
-  return NextResponse.json(data);
+  const stats = await currentStats(admin, auth.user.id);
+  if (!stats) return json(503, "stats_unavailable", {message:"We could not confirm your balance yet."});
+  return NextResponse.json({ ...data, stats });
 }

@@ -413,6 +413,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      path_reward_claims: {
+        Row: { user_id: string; path_id: string; lesson_id: string | null; kiwis: number; source: string; claimed_at: string };
+        Insert: { user_id: string; path_id: string; lesson_id?: string | null; kiwis: number; source?: string; claimed_at?: string };
+        Update: { user_id?: string; path_id?: string; lesson_id?: string | null; kiwis?: number; source?: string; claimed_at?: string };
+        Relationships: [];
+      };
       shop_purchases: {
         Row: {
           bought_at: string;

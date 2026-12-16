@@ -15,9 +15,10 @@ trap 'docker exec "$CONTAINER" psql -q -U postgres -d postgres -c "drop database
 psql_db() { docker exec -i "$CONTAINER" psql -q -v ON_ERROR_STOP=1 -U postgres -d "$DB" "$@"; }
 query() { docker exec "$CONTAINER" psql -U postgres -d "$DB" -tAc "$1"; }
 race() { # race <name> <session-a.sql> <session-b.sql>
-  docker exec -i "$CONTAINER" psql -U postgres -d "$DB" -tA < "$2" > "$TMP/a.out" 2>&1 & local pa=$!
-  docker exec -i "$CONTAINER" psql -U postgres -d "$DB" -tA < "$3" > "$TMP/b.out" 2>&1 & local pb=$!
-  wait "$pa" "$pb"
+  docker exec -i "$CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d "$DB" -tA < "$2" > "$TMP/a.out" 2>&1 & local pa=$!
+  docker exec -i "$CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d "$DB" -tA < "$3" > "$TMP/b.out" 2>&1 & local pb=$!
+  wait "$pa"
+  wait "$pb"
 }
 
 docker exec "$CONTAINER" psql -q -U postgres -d postgres -c "create database $DB" >/dev/null
