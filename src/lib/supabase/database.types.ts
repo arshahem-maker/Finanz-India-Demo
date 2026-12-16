@@ -491,6 +491,7 @@ export type Database = {
         Args: { p_user: string; p_operation: string; p_lesson: string; p_path: string; p_path_lessons: string[]; p_score: number | null; p_correct: number; p_total: number; p_wrong: number; p_answers: Json; p_checklists: Json; p_polls: Json };
         Returns: Json;
       };
+      buy_shop_item_atomic: { Args: { p_user: string; p_item: string; p_price: number }; Returns: Json };
       engine_daily: { Args: { p_days?: number }; Returns: Json };
       cleanup_stale_anonymous_users: {
         Args: Record<PropertyKey, never>;
