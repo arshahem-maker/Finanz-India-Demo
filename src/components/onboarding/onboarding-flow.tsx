@@ -4,8 +4,23 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 
-import { CardGrid, ChoiceCard, Emoji, FzButton, FullScreenMoment, ProgressBar, BottomSheet, DisclosureLine } from "@/components/fz";
-import { PATH_PREVIEW, pathFor, PATH_TITLES, type Goal, type Stage } from "@/content/personalization";
+import {
+  CardGrid,
+  ChoiceCard,
+  Emoji,
+  FzButton,
+  FullScreenMoment,
+  ProgressBar,
+  BottomSheet,
+  DisclosureLine,
+} from "@/components/fz";
+import {
+  PATH_PREVIEW,
+  pathFor,
+  PATH_TITLES,
+  type Goal,
+  type Stage,
+} from "@/content/personalization";
 import { submitOnboarding } from "@/lib/store/sync";
 import { useAppStore } from "@/lib/store/app-store";
 import { useHydrated } from "@/lib/store/use-hydrated";
@@ -71,7 +86,7 @@ export function OnboardingFlow() {
     if (source === "campus" || source === "community") setAnswer({ acquisitionSource: source });
   }, [hydrated, onboardedAt, answers.acquisitionSource, setAnswer]);
 
-  if (!hydrated) return <div aria-hidden="true" className="min-h-dvh bg-surface" />;
+  if (!hydrated) return <div aria-hidden="true" className="bg-surface min-h-dvh" />;
 
   const back = () => (step === 1 ? router.push("/") : setStep(step - 1));
   const next = () => setStep(step + 1);
@@ -87,20 +102,36 @@ export function OnboardingFlow() {
         body={
           <div className="grid grid-cols-2 gap-3 text-left">
             {[
-              { icon: "open-book" as const, title: "LESSONS", text: "Five minutes, one idea at a time" },
+              {
+                icon: "open-book" as const,
+                title: "LESSONS",
+                text: "Five minutes, one idea at a time",
+              },
               { icon: "brain" as const, title: "QUIZ", text: "To lock in what you learn" },
-              { icon: "wrapped-gift" as const, title: "REWARDS", text: "The kiwis you collect unlock perks" },
-              { icon: "sparkles" as const, title: "FINANZ AI", text: "Ask about anything you didn't get" },
+              {
+                icon: "wrapped-gift" as const,
+                title: "REWARDS",
+                text: "The kiwis you collect unlock perks",
+              },
+              {
+                icon: "sparkles" as const,
+                title: "FINANZ AI",
+                text: "Ask about anything you didn't get",
+              },
             ].map((tile) => (
-              <div key={tile.title} className="rounded-card bg-surface p-4 text-ink">
+              <div key={tile.title} className="rounded-card bg-surface text-ink p-4">
                 <Emoji name={tile.icon} size={36} />
                 <p className="mt-2 text-[15px] font-extrabold uppercase">{tile.title}</p>
-                <p className="mt-1 text-[14px] leading-5 text-ink-2">{tile.text}</p>
+                <p className="text-ink-2 mt-1 text-[14px] leading-5">{tile.text}</p>
               </div>
             ))}
           </div>
         }
-        action={<FzButton className="w-full" onClick={next}>Continue</FzButton>}
+        action={
+          <FzButton className="w-full" onClick={next}>
+            Continue
+          </FzButton>
+        }
       />
     );
   }
@@ -121,9 +152,14 @@ export function OnboardingFlow() {
     (step === 5 && isAdult);
 
   return (
-    <main className="flex min-h-dvh flex-col bg-surface px-5 pb-6 pt-4 text-ink">
+    <main className="bg-surface text-ink flex min-h-dvh flex-col px-5 pt-4 pb-6">
       <div className="flex items-center gap-3">
-        <button type="button" aria-label="Back" onClick={back} className="grid size-9 place-items-center rounded-full bg-chip">
+        <button
+          type="button"
+          aria-label="Back"
+          onClick={back}
+          className="bg-chip grid size-9 place-items-center rounded-full"
+        >
           <ChevronLeft className="size-5" aria-hidden />
         </button>
         <div className="flex-1">
@@ -134,6 +170,9 @@ export function OnboardingFlow() {
       <div className="mt-6 flex flex-1 flex-col gap-6">
         {step === 1 ? (
           <Question title="Let's get started!" sub="What's your financial goal?">
+            <FzButton className="w-full" onClick={() => router.push("/lesson/welcome-to-finanz")}>
+              Show me a sample lesson first
+            </FzButton>
             <CardGrid label="Goal">
               {GOALS.map((g) => (
                 <ChoiceCard
@@ -155,7 +194,13 @@ export function OnboardingFlow() {
           <Question title="Where are you right now?" sub="This sets the examples you'll see.">
             <CardGrid label="Stage">
               {STAGES.map((s) => (
-                <ChoiceCard key={s.value} icon={s.icon} label={s.label} selected={answers.stage === s.value} onSelect={() => setAnswer({ stage: s.value })} />
+                <ChoiceCard
+                  key={s.value}
+                  icon={s.icon}
+                  label={s.label}
+                  selected={answers.stage === s.value}
+                  onSelect={() => setAnswer({ stage: s.value })}
+                />
               ))}
             </CardGrid>
           </Question>
@@ -165,7 +210,14 @@ export function OnboardingFlow() {
           <Question title="How much do you know about money?" sub="Everyone starts with Lesson 1.">
             <div className="flex flex-col gap-3">
               {KNOWLEDGE.map((k) => (
-                <ChoiceCard key={k.id} wide icon={k.icon} label={k.label} selected={knowledge === k.id} onSelect={() => setKnowledge(k.id)} />
+                <ChoiceCard
+                  key={k.id}
+                  wide
+                  icon={k.icon}
+                  label={k.label}
+                  selected={knowledge === k.id}
+                  onSelect={() => setKnowledge(k.id)}
+                />
               ))}
             </div>
           </Question>
@@ -180,12 +232,14 @@ export function OnboardingFlow() {
                   type="button"
                   aria-pressed={minutes === m.id}
                   onClick={() => setMinutes(m.id)}
-                  className={`flex items-center justify-between rounded-[16px] px-5 py-4 text-left text-[16px] font-semibold text-ink ${
-                    minutes === m.id ? "border-2 border-ink bg-selected" : "border-[1.5px] border-line bg-surface"
+                  className={`text-ink flex items-center justify-between rounded-[16px] px-5 py-4 text-left text-[16px] font-semibold ${
+                    minutes === m.id
+                      ? "border-ink bg-selected border-2"
+                      : "border-line bg-surface border-[1.5px]"
                   }`}
                 >
                   <span>{m.label}</span>
-                  {m.note ? <span className="text-[13px] text-grass">{m.note}</span> : null}
+                  {m.note ? <span className="text-grass text-[13px]">{m.note}</span> : null}
                 </button>
               ))}
             </div>
@@ -194,16 +248,27 @@ export function OnboardingFlow() {
 
         {step === 5 ? (
           <Question title="One quick check" sub="Partners can only work with adults.">
-            <ChoiceCard wide icon="ghost" label="I'm 18 or older" selected={isAdult} onSelect={() => setAdult(!isAdult)} />
-            <p className="text-[14px] leading-5 text-ink-2">
+            <ChoiceCard
+              wide
+              icon="ghost"
+              label="I'm 18 or older"
+              selected={isAdult}
+              onSelect={() => setAdult(!isAdult)}
+            />
+            <p className="text-ink-2 text-[14px] leading-5">
               Your answers stay on this device until you choose to share.{" "}
-              <button type="button" className="font-semibold underline" onClick={() => setWhy(true)}>
+              <button
+                type="button"
+                className="font-semibold underline"
+                onClick={() => setWhy(true)}
+              >
                 Why?
               </button>
             </p>
             <BottomSheet open={why} onClose={() => setWhy(false)} title="Why 18 or older?">
-              <p className="mb-5 text-[16px] leading-6 text-ink-2">
-                Finanz India is for adults. It keeps you and your data safe under India&apos;s privacy law.
+              <p className="text-ink-2 mb-5 text-[16px] leading-6">
+                Finanz India is for adults. It keeps you and your data safe under India&apos;s
+                privacy law.
               </p>
               <FzButton className="w-full" onClick={() => setWhy(false)}>
                 Got it
@@ -223,17 +288,33 @@ export function OnboardingFlow() {
   );
 }
 
-function Question({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
+function Question({
+  title,
+  sub,
+  children,
+}: {
+  title: string;
+  sub: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-ink">{title}</h1>
-      <p className="-mt-2 text-[16px] text-ink-2">{sub}</p>
+      <h1 className="text-ink text-[28px] leading-[34px] font-bold tracking-[-0.01em]">{title}</h1>
+      <p className="text-ink-2 -mt-2 text-[16px]">{sub}</p>
       {children}
     </section>
   );
 }
 
-function HabitScreen({ payday, onPayday, onContinue }: { payday?: number; onPayday: (n: number) => void; onContinue: () => void }) {
+function HabitScreen({
+  payday,
+  onPayday,
+  onContinue,
+}: {
+  payday?: number;
+  onPayday: (n: number) => void;
+  onContinue: () => void;
+}) {
   const [draft, setDraft] = useState(payday ? String(payday) : "");
   return (
     <FullScreenMoment
@@ -241,11 +322,14 @@ function HabitScreen({ payday, onPayday, onContinue }: { payday?: number; onPayd
       headline="Build a habit!"
       body={
         <div className="flex flex-col items-center gap-5">
-          <div className="grid grid-cols-7 gap-2 rounded-card bg-surface p-4 shadow-soft" aria-hidden>
+          <div
+            className="rounded-card bg-surface shadow-soft grid grid-cols-7 gap-2 p-4"
+            aria-hidden
+          >
             {Array.from({ length: 28 }, (_, i) => (
               <span
                 key={i}
-                className={`grid size-7 place-items-center rounded-full text-[12px] font-bold text-surface ${i < 13 ? "bg-check" : "bg-dot-empty"}`}
+                className={`text-surface grid size-7 place-items-center rounded-full text-[12px] font-bold ${i < 13 ? "bg-check" : "bg-dot-empty"}`}
               >
                 {i < 13 ? "✓" : ""}
               </span>
@@ -253,7 +337,7 @@ function HabitScreen({ payday, onPayday, onContinue }: { payday?: number; onPayd
           </div>
           <Emoji name="trophy" size={56} />
           <p>In 14 days, a simple gesture can become a pleasant routine that improves your life.</p>
-          <label className="flex w-full max-w-xs flex-col gap-2 text-left text-[15px] font-semibold text-ink">
+          <label className="text-ink flex w-full max-w-xs flex-col gap-2 text-left text-[15px] font-semibold">
             Remind me on payday (day of the month, optional)
             <input
               inputMode="numeric"
@@ -265,17 +349,29 @@ function HabitScreen({ payday, onPayday, onContinue }: { payday?: number; onPayd
                 if (Number.isInteger(n) && n >= 1 && n <= 31) onPayday(n);
               }}
               placeholder="Day 1–31"
-              className="h-12 rounded-pill border border-line px-4 font-normal"
+              className="rounded-pill border-line h-12 border px-4 font-normal"
             />
           </label>
         </div>
       }
-      action={<FzButton className="w-full" onClick={onContinue}>Continue</FzButton>}
+      action={
+        <FzButton className="w-full" onClick={onContinue}>
+          Continue
+        </FzButton>
+      }
     />
   );
 }
 
-function PlanScreen({ path, onStart, onLookAround }: { path: ReturnType<typeof pathFor>; onStart: () => void; onLookAround: () => void }) {
+function PlanScreen({
+  path,
+  onStart,
+  onLookAround,
+}: {
+  path: ReturnType<typeof pathFor>;
+  onStart: () => void;
+  onLookAround: () => void;
+}) {
   const steps = PATH_PREVIEW[path];
   return (
     <FullScreenMoment
@@ -284,17 +380,21 @@ function PlanScreen({ path, onStart, onLookAround }: { path: ReturnType<typeof p
       body={
         <div className="flex flex-col gap-4">
           <div className="rounded-card bg-surface/10 p-4 text-left">
-            <p className="text-[13px] font-bold uppercase tracking-wide text-lime">{PATH_TITLES[path]}</p>
+            <p className="text-lime text-[13px] font-bold tracking-wide uppercase">
+              {PATH_TITLES[path]}
+            </p>
             <ol className="mt-3 space-y-2">
               {steps.map((s, i) => (
-                <li key={s} className="flex items-center gap-3 text-[15px] text-surface">
-                  <span className="grid size-6 place-items-center rounded-full bg-lime font-bold text-forest">{i + 1}</span>
+                <li key={s} className="text-surface flex items-center gap-3 text-[15px]">
+                  <span className="bg-lime text-forest grid size-6 place-items-center rounded-full font-bold">
+                    {i + 1}
+                  </span>
                   {s}
                 </li>
               ))}
             </ol>
           </div>
-          <p className="text-[15px] font-semibold text-lime">+20 kiwis to start</p>
+          <p className="text-lime text-[15px] font-semibold">+20 kiwis to start</p>
         </div>
       }
       action={
