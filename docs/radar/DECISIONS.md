@@ -36,7 +36,7 @@ Each entry: conflict, evidence, decision, rejected alternative, user impact, rev
 ## D-006 · The path bonus is claimed once per learner and path, by the lesson on that path
 
 - **Conflict.** The brief says a path pays 50 kiwis once, and that the finishing lesson must belong to the required set. Migration 0017 paid on any first completion once the caller's list was complete.
-- **Evidence.** Reproduced in PGlite on 0017: an optional lesson completed after a path paid 50 again, and a caller list that was already complete paid for an off-path lesson. Both now fail on 0018.
+- **Evidence.** Reproduced in PGlite on 0017: an optional lesson completed after a path paid 50 again, and a caller list that was already complete paid for an off-path lesson. Both now pass on 0018.
 - **Decision.** Migration 0018 requires the finishing lesson to be in the path list, requires every listed lesson to be complete, and inserts a claim row on `(user_id, path_id)` with `ON CONFLICT DO NOTHING` in the same transaction. The bonus is paid only when the insert wins.
 - **Shared Welcome.** `welcome-to-finanz` is listed in every path, but its own `pathId` is `sip-path`, and the server passes the lesson's own path. So Welcome can close only the SIP path. This is the stable rule for shared lessons.
 - **Curriculum revisions.** The rule reads the path list from `PATH_LESSONS` at completion time. A revised list affects only future claims. Existing claims are not recalculated.
