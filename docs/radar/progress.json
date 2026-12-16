@@ -25,13 +25,14 @@
       "branch": "radar/p01-state-integrity",
       "pr": null,
       "mergeSha": null,
+      "migrationsPendingOnProduction": ["0018_path_reward_claims", "0019_atomic_shop_purchase"],
       "openItems": [
-        "concurrent path-claim behaviour on staging",
-        "purchase race test",
-        "two tabs and stale acknowledgement (needs server revision)",
+        "apply 0018 and 0019 to production (needs explicit authorization)",
+        "set RADAR_ATOMIC_SHOP=true after 0019 is applied, then test the purchase route end to end",
+        "concurrency checks on a staging project (local Postgres 17 is done)",
         "browser tests: disconnected erase, failed sign-out, late login",
-        "UI for quarantined items and clearing this browser vs deleting server records",
-        "null-owner recovery policy confirmation"
+        "recovery path for anonymous progress before any browser-only clear (D-013)",
+        "link work started before an account existed to its learner, once account linking exists (D-010)"
       ]
     },
     { "id": "P02", "title": "Design system and live phone shell", "state": "not-started" },

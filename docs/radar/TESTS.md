@@ -1,47 +1,69 @@
 # Test record
 
-Environment for every run below: macOS (Darwin 25.6.0), Node v22.23.5 (CI uses Node 22), Vitest 5.1.2, `NEXT_TELEMETRY_DISABLED=1`, `NEXT_PUBLIC_FORCE_LOCAL_MODE=true` (matches CI). Cloud behaviour is not covered by these local runs.
+Environment for every run below: macOS (Darwin 25.6.0), Node v22.23.5 (CI uses Node 22), Vitest 5.1.2, `NEXT_TELEMETRY_DISABLED=1`, `NEXT_PUBLIC_FORCE_LOCAL_MODE=true` (matches CI). Cloud behaviour is not covered by the local runs, except where a row says so.
 
-## P01 · local gates (state integrity, rewards, queues, erasure)
+## P01 · final local gates
 
-| Gate                                      | Command                 | Result                                                                   |
-| ----------------------------------------- | ----------------------- | ------------------------------------------------------------------------ |
-| Lint, typecheck, unit tests, contrast     | `npm run check`         | Lint clean. Unit: 56 files, 364 tests passed. Contrast: 13 pairs passed. |
-| Typecheck (export route, generics)        | `npx tsc --noEmit`      | Clean                                                                    |
-| Content integrity                         | `npm run content:check` | 6 files, 108 tests passed                                                |
-| Database (PGlite, migrations 0001–0018)   | `npm run db:test`       | 14 files, 31 tests passed                                                |
-| Production build                          | `npm run build`         | Exit 0                                                                   |
-| End-to-end (Playwright, Chromium desktop) | `npm run e2e`           | 147 passed, 25 skipped (same skips as P00)                               |
-| Leak scan, history and staged             | `scan-leaks.mjs`        | OK                                                                       |
+| Gate                                        | Command                             | Result                                                            |
+| ------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------- |
+| Lint, typecheck, unit tests, contrast       | `npm run check`                     | Lint clean. Unit: 59 files, 376 tests passed. Contrast: 13 pairs. |
+| Typecheck                                   | `npx tsc --noEmit`                  | Clean                                                             |
+| Content integrity                           | `npm run content:check`             | 6 files, 108 tests passed                                         |
+| Database (PGlite, migrations 0001–0019)     | `npm run db:test`                   | 15 files, 36 tests passed                                         |
+| Production build                            | `npm run build`                     | Exit 0                                                            |
+| End-to-end (Playwright, desktop and mobile) | `npm run e2e`                       | 151 passed, 25 skipped (the same deliberate skips as P00)         |
+| Real Postgres 17 race checks                | `scripts/race-postgres.sh radar-pg` | All checks passed (see below)                                     |
+| Leak scan, history and staged               | `scan-leaks.mjs`                    | OK                                                                |
 
-### P01 tests added, and how each was checked
+## Real concurrency: Postgres 17 in a container
 
-| File                                          | Cases                                                                                                                                                 | Checked against the old code?                                                                                                                                                                                                       |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `supabase/tests/path-reward-once.test.ts`     | 5 (normal finish pays once; claim row recorded; replay adds nothing; optional lesson after the path pays nothing; a caller list cannot finish a path) | **Partly.** Before the fix, on migration 0017, the optional-lesson and forged-list cases failed (50 paid again). The normal finish passed, as it should. The claim-row and replay cases were added afterwards and ran only on 0018. |
-| `supabase/tests/path-reward-backfill.test.ts` | 1 (history backfill keeps all events, changes no balance, one claim per path)                                                                         | Written against 0018 only, since there was no older behaviour to reproduce                                                                                                                                                          |
-| `supabase/tests/path-reward.test.ts`          | Existing test, migration list extended to 0018                                                                                                        | Still passes                                                                                                                                                                                                                        |
-| `src/lib/store/lesson-sync.test.ts`           | +5 (quarantine and continue; no resend of quarantined; Retry-After honoured; balance held while work waits; 401 stops without retry)                  | **Yes.** All five fail on the previous module. The five original cases pass on both.                                                                                                                                                |
-| `src/lib/store/sync.test.ts`                  | +4 (quarantine and continue; temporary failure keeps the action; balance held while work waits; 401 stops)                                            | **Yes.** All four fail on the previous module.                                                                                                                                                                                      |
-| `src/lib/server/paged.test.ts`                | 5 (multi-page, exact multiple, empty table, failed page, server page cap)                                                                             | Written with the helper. The cap case found a real bug (advancing by page size lost rows), fixed before commit.                                                                                                                     |
+PGlite runs one connection, so it cannot test concurrency. The checks below run on `postgres:17` in a local container, with two `psql` sessions running at the same time. Session A holds its transaction open for two seconds, and session B starts half a second later.
 
-### What the database tests can and cannot prove
+| Check                                                                    | Expected                                                                | Observed                                                                                                                                 |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Two different lessons finish the SIP path at the same moment             | One claim, one `path_completed` event, one 50-kiwi bonus                | Session B paid 50; session A paid 0. Claims 1, events 1, balance 110, as expected                                                        |
+| Two shop purchases spend the same 70 kiwis (40 and 60)                   | One purchase succeeds, the other is refused, and nothing is left behind | Session A bought `frame-gold`; session B got `insufficient_kiwis`. Balance 30, purchases `frame-gold` only                               |
+| Same race with the earlier two-step purchase (ownership row, then spend) | Shows the orphan risk the migration removes                             | Session B's ownership row committed even though its spend matched zero rows. The route only avoids this if its compensating delete runs. |
 
-PGlite runs one connection, so **they do not prove concurrency**. The single-award guarantee rests on an `INSERT … ON CONFLICT DO NOTHING` on the `(user_id, path_id)` primary key inside the completion transaction, which Postgres serialises. That is an argument from the schema, not a test. Concurrency needs a staging database with two connections.
+`scripts/race-postgres.sh` runs the first two checks on a fresh database each time, and drops that database afterwards. It reaches Postgres only through `docker exec`, so it can only touch a container on this machine. Running the same races against a shared project needs an explicit decision, because it creates and drops a database there.
 
-## P00 local gates (retained)
+## P01 tests added, and how each was checked
 
-| Gate                                      | Command                 | Result                                                                                    |
-| ----------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------- |
-| Lint, typecheck, unit tests, contrast     | `npm run check`         | Lint clean. Typecheck clean. Unit: 53 files, 344 tests passed. Contrast: 13 pairs passed. |
-| Content integrity                         | `npm run content:check` | 6 files, 108 tests passed                                                                 |
-| Database (PGlite)                         | `npm run db:test`       | 12 files, 25 tests passed                                                                 |
-| Production build                          | `npm run build`         | Exit 0. `/api/version` listed as dynamic (ƒ).                                             |
-| End-to-end (Playwright, Chromium desktop) | `npm run e2e`           | 147 passed, 25 skipped                                                                    |
+| File                                                | Cases                                                                                                  | Checked against the old code?                                                                                                                                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `supabase/tests/path-reward-once.test.ts`           | 5                                                                                                      | **Partly.** On migration 0017, the optional-lesson and forged-list cases failed (50 paid again). The normal finish passed, as it should. The claim-row and replay cases were written later and ran only on 0018. |
+| `supabase/tests/path-reward-backfill.test.ts`       | 1                                                                                                      | Written against 0018 only, since there was no older behaviour to reproduce                                                                                                                                       |
+| `supabase/tests/path-reward.test.ts`                | Existing test, migration list extended to 0019                                                         | Still passes                                                                                                                                                                                                     |
+| `supabase/tests/shop-atomic.test.ts`                | 5 (buys and records; refuses without writing; no double charge; bad price rejected; service role only) | Written against 0019. The "service role only" case confirms the grant is revoked from `authenticated`.                                                                                                           |
+| `src/lib/store/lesson-sync.test.ts`                 | +5                                                                                                     | **Yes.** All five fail on the previous module.                                                                                                                                                                   |
+| `src/lib/store/sync.test.ts`                        | +4                                                                                                     | **Yes.** All four fail on the previous module.                                                                                                                                                                   |
+| `src/lib/store/balance.test.ts`                     | 4 (applies a newer reply; ignores a stale reply; reloads on another tab's write; ignores other keys)   | Written against the guard and listener, which did not exist before. Not run against the old module.                                                                                                              |
+| `src/components/profile/waiting-on-device.test.tsx` | 3 (empty; counts for waiting, unlinked and rejected work; discards only rejected work)                 | Written against the new section                                                                                                                                                                                  |
+| `src/lib/server/paged.test.ts`                      | 5                                                                                                      | Written with the helper. The server-cap case found a real bug (advancing by page size lost rows), fixed before commit.                                                                                           |
+| `e2e/waiting-on-device.spec.ts`                     | 2 (Profile shows and discards rejected work; a second tab shows a discard without reloading)           | **Yes for the two-tab test.** With the cross-tab listener disabled, it fails on desktop. With it enabled, it passes on desktop and mobile.                                                                       |
+
+The e2e specs seed stored state directly. That is a setup shortcut, labelled in the spec. None of them claims to test first-time onboarding.
+
+## Not yet run
+
+- **Staging and cloud.** Nothing in P01 has run against the hosted Supabase project. That covers RLS on `path_reward_claims`, the export against real row counts, and the cloud erase path.
+- **Browser flows still open.** Disconnected erase, failed sign-out after a successful erase, and late login have no browser test. Those paths need a cloud session.
+- **Purchase route end to end.** `shop-atomic` tests the function, and the race checks run on Postgres. The HTTP route is not tested with the flag on, because the flag is off until 0019 is applied.
+- Lighthouse CI (runs on the PR in CI), WebKit and Firefox.
+
+## P00 record (retained)
+
+### P00 local gates
+
+| Gate                                      | Command                 | Result                                                |
+| ----------------------------------------- | ----------------------- | ----------------------------------------------------- |
+| Lint, typecheck, unit tests, contrast     | `npm run check`         | Unit: 53 files, 344 tests passed. Contrast: 13 pairs. |
+| Content integrity                         | `npm run content:check` | 6 files, 108 tests passed                             |
+| Database (PGlite)                         | `npm run db:test`       | 12 files, 25 tests passed                             |
+| Production build                          | `npm run build`         | Exit 0. `/api/version` listed as dynamic (ƒ).         |
+| End-to-end (Playwright, Chromium desktop) | `npm run e2e`           | 147 passed, 25 skipped                                |
 
 ### Skipped e2e tests (25 locally, all deliberate)
-
-Counted from the run log, across the `desktop` (12) and `mobile` (13) projects.
 
 | Spec                                     | Count | Skip reason in source                                                                                |
 | ---------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------- |
@@ -53,22 +75,16 @@ Counted from the run log, across the `desktop` (12) and `mobile` (13) projects.
 
 **Correction (P01):** the P00 record said the visual baselines had not been run. They run on Linux in CI. The P00 `main` run (49798175239) passed with 157 tests passing and 15 skipped. The 10 extra passes are the mobile visual baselines, which passed on Linux. Local macOS runs still skip them.
 
-## P00 new tests (retained)
+### P00 new tests
 
 | File                             | Cases | What they prove                                                                                                                                                                                                   |
 | -------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/lib/release.test.ts`        | 6     | Valid SHA accepted and shortened, invalid SHA rejected, unknown when absent, environment whitelist, only three public fields returned                                                                             |
 | `src/test/smoke-release.test.ts` | 8     | Match passes, mismatch fails with both short SHAs, missing version fails, prefix mismatch rejected, unknown identity handled, database down fails, malformed expected SHA rejected, non-string SHA does not throw |
 
-## P00 local end-to-end check of the release endpoint (retained)
+### P00 local end-to-end check of the release endpoint
 
 - Built the app, started it with `VERCEL_GIT_COMMIT_SHA=6e07743…` and `VERCEL_ENV=production`.
 - `GET /api/version` returned `{"sha":"6e07743…","shortSha":"6e07743","environment":"production"}` with `Cache-Control: no-store`.
 - `node scripts/smoke-release.mjs --expect-sha <wrong SHA>` exited 1 and reported the mismatch.
 - A matching SHA run exited 1 only because `/api/health` returns 503 in local mode. This is expected (see `DECISIONS.md` D-002).
-
-## Not yet run
-
-- **Cloud and staging:** nothing in P01 has run against a real Supabase project. The two-session concurrency claim, RLS on `path_reward_claims`, and the export against real row counts are unproven.
-- **Browser flows for P01's exit list:** two tabs with a stale acknowledgement, disconnected erase, failed session cleanup in a real browser, late login, and the purchase race. None has an automated browser test yet.
-- Lighthouse CI (runs on the PR in CI), WebKit and Firefox.
