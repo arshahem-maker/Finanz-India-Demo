@@ -2,6 +2,7 @@
 
 import { flushSync, sealSync, unsealSync } from "@/lib/store/sync";
 import { flushLessonSync } from "@/lib/store/lesson-sync";
+import { useHydrated } from "@/lib/store/use-hydrated";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -79,6 +80,7 @@ export function WaitingOnDevice() {
 
 /** Privacy centre: download your data, or erase it. Works in cloud and local demo mode. */
 export function PrivacyScreen() {
+  const hydrated = useHydrated();
   const router = useRouter();
   const state = useAppStore();
   const [message, setMessage] = useState<string | null>(null);
@@ -214,7 +216,7 @@ export function PrivacyScreen() {
         <p className="text-forest-600 mt-1 text-sm">
           A JSON file with your answers, progress, leads and consents.
         </p>
-        <FzButton onClick={exportData} className="mt-4 w-full">
+        <FzButton disabled={!hydrated || busy} onClick={exportData} className="mt-4 w-full">
           Download my data
         </FzButton>
       </section>
@@ -237,6 +239,7 @@ export function PrivacyScreen() {
         </label>
         <input
           id="confirm-delete"
+          disabled={!hydrated || busy}
           value={confirmText}
           onChange={(e) => setConfirmText(e.target.value)}
           className="border-forest-200 mt-3 w-full rounded-lg border px-3 py-2 text-sm"

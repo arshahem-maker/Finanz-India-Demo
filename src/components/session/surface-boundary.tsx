@@ -1,20 +1,13 @@
 "use client";
 
+import { lazy } from "react";
 import { usePathname } from "next/navigation";
-import { PresenterShell } from "@/components/presenter/presenter-shell";
-import { ThemeSync } from "@/components/shop/theme-sync";
-import { AnonSessionBoot } from "./anon-session-boot";
 
-/** Lab fixtures cannot mount the learner session, account theme or presenter reset shortcut. */
+// Importing the learner store hydrates and persists it. Keep the entire dependency
+// graph outside the lab, even before React effects run.
+const LearnerShell = lazy(() => import("./learner-shell"));
+
 export function SurfaceBoundary({ children }: { children: React.ReactNode }) {
-  const section = usePathname().split("/")[1];
-  if (section === "lab") return children;
-  const publicView = ["engine", "about", "preview"].includes(section);
-  return (
-    <>
-      {!publicView && <AnonSessionBoot />}
-      {!publicView && <ThemeSync />}
-      <PresenterShell>{children}</PresenterShell>
-    </>
-  );
+  if (usePathname().split("/")[1] === "lab") return children;
+  return <LearnerShell>{children}</LearnerShell>;
 }
