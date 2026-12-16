@@ -5,11 +5,11 @@ Authoritative per-phase evidence lives in each phase's pull request and in the r
 
 ## Phase state
 
-| Phase   | Scope                                          | State                                                                                                                                                                                                   | Branch                            | PR                     |
-| ------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------- |
-| P00     | Baseline, release identity and smoke harness   | Merged, partial (see open items in `progress.json`)                                                                                                                                                     | `radar/p00-reference-and-release` | #109 (merge `6d26229`) |
-| P01     | Recover trust in progress, rewards and erasure | Code complete and verified locally and at the cloud boundary. Migrations `0018` and `0019` applied to production. Open: hosted staging concurrency, and the purchase flag switch (see `progress.json`). | `radar/p01-state-integrity`       | #110, #111             |
-| P02–P20 | See the brief                                  | Not started                                                                                                                                                                                             | —                                 | —                      |
+| Phase | Scope                                          | State                                                                                                                                                                                                   | Branch                            | PR                     |
+| ----- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------- |
+| P00   | Baseline, release identity and smoke harness   | Merged, partial (see open items in `progress.json`)                                                                                                                                                     | `radar/p00-reference-and-release` | #109 (merge `6d26229`) |
+| P01   | Recover trust in progress, rewards and erasure | Code complete and verified locally and at the cloud boundary. Migrations `0018` and `0019` applied to production. Open: hosted staging concurrency, and the purchase flag switch (see `progress.json`). | `radar/p01-state-integrity`       | #110, #111             |
+| P02   | Design system and live phone shell             | First slice in progress: segmented control and shell checks. Reference capture blocked. See `P02-shell.md`.                                                                                             | `radar/p02-shell`                 | pending                |
 
 ## Current flag state
 
