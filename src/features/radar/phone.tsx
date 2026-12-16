@@ -82,7 +82,21 @@ function Sheet({
   );
 }
 
-export function RadarPhone({ market, lab = false }: { market: LabMarket; lab?: boolean }) {
+export function RadarPhone({
+  market,
+  lab = false,
+  unlocked = false,
+  limited = false,
+  preview,
+  revision = 0,
+}: {
+  market: LabMarket;
+  lab?: boolean;
+  unlocked?: boolean;
+  limited?: boolean;
+  preview?: ReactNode;
+  revision?: number;
+}) {
   const query = useSearchParams();
   const it = market === "it";
   const t = labels[market],
@@ -119,6 +133,9 @@ export function RadarPhone({ market, lab = false }: { market: LabMarket; lab?: b
     el.addEventListener("scroll", remember);
     return () => el.removeEventListener("scroll", remember);
   }, [tab]);
+  useLayoutEffect(() => {
+    if (revision && body.current) body.current.scrollTop = 0;
+  }, [revision]);
   function go(next: Tab, mode = variant, layer?: string, replace = false) {
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
@@ -166,21 +183,6 @@ export function RadarPhone({ market, lab = false }: { market: LabMarket; lab?: b
         style={{ "--fit": scale } as React.CSSProperties}
       >
         <Status />
-        {lab && (
-          <a
-            href={
-              "/lab/" +
-              market +
-              "?" +
-              new URLSearchParams(
-                [...query].filter(([key]) => ["preset", "seed", "clock", "switches"].includes(key)),
-              )
-            }
-            className={s.returnLab}
-          >
-            {it ? "Torna al laboratorio" : "Back to lab"}
-          </a>
-        )}
         <div className={s.top}>
           <button
             className={s.circle}
@@ -230,6 +232,7 @@ export function RadarPhone({ market, lab = false }: { market: LabMarket; lab?: b
           <p className={s.sample}>
             {it ? "Simulazione · Dati di esempio" : "Simulation · Sample data"}
           </p>
+          {preview}
           {tab === "home" && (
             <>
               <h2 className={s.chapter}>
@@ -262,7 +265,14 @@ export function RadarPhone({ market, lab = false }: { market: LabMarket; lab?: b
               ))}
             </ol>
           )}
-          {tab === "money" && (
+          {tab === "money" && limited && (
+            <p>
+              {it
+                ? "Dati locali non disponibili per questo scenario."
+                : "Local figures are unavailable in this scenario."}
+            </p>
+          )}
+          {tab === "money" && !limited && (
             <section className={s.card}>
               <p>{it ? "Disponibile questo mese" : "Left this month"}</p>
               <strong>{amount(rest)}</strong>
@@ -316,7 +326,14 @@ export function RadarPhone({ market, lab = false }: { market: LabMarket; lab?: b
               {saved ? tip : <p>{it ? "Nessun consiglio salvato." : "No saved tips yet."}</p>}
             </>
           )}
-          {tab === "radar" && (
+          {tab === "radar" && unlocked && (
+            <section className={s.dark}>
+              <Radar size={68} />
+              <h2>{it ? "Radar acceso" : "Radar unlocked"}</h2>
+              <p>10 / 10</p>
+            </section>
+          )}
+          {tab === "radar" && !unlocked && (
             <>
               <section className={s.dark}>
                 <Radar size={68} />
@@ -341,7 +358,7 @@ export function RadarPhone({ market, lab = false }: { market: LabMarket; lab?: b
             onClick={() => go("radar")}
           >
             <Radar size={38} />
-            <LockKeyhole size={15} />
+            {!unlocked && <LockKeyhole size={15} />}
           </button>
           <div className={s.bar}>
             {tabs(variant).map((id) => {

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
 import { LabWorkbench } from "@/components/lab/workbench";
-import { LAB_MARKETS, parseScenario, type LabMarket } from "@/lib/lab/scenario";
+import { LAB_MARKETS, PRESETS, parseScenario, type LabMarket } from "@/lib/lab/scenario";
 
 // The lab is for presenters and reviewers. It is not for search engines.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -24,6 +24,18 @@ export default async function LabPage({
   const flat = Object.fromEntries(
     Object.entries(query).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]),
   );
-  const { scenario, issues } = parseScenario(flat);
+  const parsed = parseScenario(flat);
+  const local = market === "it" ? "it-complete" : "in-first-salary";
+  const issues = parsed.issues;
+  if (
+    flat.preset &&
+    PRESETS[parsed.scenario.preset].market !== market &&
+    !issues.some((i) => i.kind === "unknown_preset")
+  )
+    issues.push({ kind: "unknown_preset", value: "other market" });
+  const scenario =
+    parsed.scenario.market === market
+      ? parsed.scenario
+      : parseScenario({ ...flat, preset: local }).scenario;
   return <LabWorkbench market={market as LabMarket} scenario={scenario} issues={issues} />;
 }

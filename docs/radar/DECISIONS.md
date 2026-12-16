@@ -149,3 +149,7 @@ Operation receipts remain immutable. Completion and onboarding responses now inc
 ## Native shell and release boundary
 
 The normal mobile viewport omits pretend system chrome. Larger displays fit a 390 by 844 mock phone. Home and path share illustrative topics. The native sample routes and lab comparison are intentionally isolated from learner storage and auth refresh. Only public navigation IDs enter history. A simulation notice takes space above the content. Press and sheet timings of 120 and 280 ms are proposed. A reduced-motion preference disables both. Tip saves last for the current mounted sample only until the recommendation phase.
+
+## Workbench boundaries
+
+The clipboard action shares only a public preset. Legacy allowlisted query options remain readable for compatibility. Changes to live scenario controls are ephemeral. Clock arithmetic operates on calendar dates, clamping month-end dates, with no background scheduling. A seeded appointment hour is illustrative. Simulated news uses fictional cases. LATAM disables connections and suppresses local amounts. US suppresses the ordinary wallet and previews USD investing. No provider, real call, booking, or broker action is available.

@@ -12,19 +12,19 @@ Last updated: 16 December 2026.
 
 ## Where we are
 
-**P05 first increment shipped in #117 at 09631c8. P00 lab isolation shipped in #118 at ee960a7. P01 recovery shipped in #119 at 83464f2. P02 native phone follow-up in review.**
+**P05 first increment shipped in #117 at 09631c8. P00 lab isolation shipped in #118 at ee960a7. P01 recovery shipped in #119 at 83464f2. P02 native shell and Home repair released in #120 and #121. P03 workbench in review.**
 
 ## Radar programme
 
-| Phase   | Scope                                                                          | State                                                                                                | PRs / merge                       |
-| ------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------- |
-| P00     | Baseline, release identity, smoke check                                        | Merged, partial                                                                                      | #109, #118 · `ee960a7`            |
-| P01     | Progress, rewards, erasure, queues, purchases, two tabs, cloud-boundary checks | Released. Migrations `0018`, `0019` applied to production. Hosted staging run still open.            | #110–112, #119 · `83464f2`        |
-| P02     | Design system and shell                                                        | Two sample routes, responsive device, variants and detail sheets. Full parity remains open.          | #113, #114 · `02371a2`, `3189bcf` |
-| P03     | Experiment workbench and fixture clock                                         | First slice released: scenario model, public presets, `/lab/it`, `/lab/in`. Most switches not built. | #115 · `ae6b3c3`                  |
-| P04     | Acquisition, first launch and identity                                         | First slice released: sample-lesson shortcut, first-run checks                                       | PR #116                           |
-| P05     | Academy, home path, streaks and unlock                                         | First slice: lesson resume, Radar unlock rule (flag off), fraud path without hearts stop             | PR #117 · `09631c8`               |
-| P06–P20 | See the brief                                                                  | Not started                                                                                          | —                                 |
+| Phase   | Scope                                                                          | State                                                                                       | PRs / merge                    |
+| ------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------ |
+| P00     | Baseline, release identity, smoke check                                        | Merged, partial                                                                             | #109, #118 · `ee960a7`         |
+| P01     | Progress, rewards, erasure, queues, purchases, two tabs, cloud-boundary checks | Released. Migrations `0018`, `0019` applied to production. Hosted staging run still open.   | #110–112, #119 · `83464f2`     |
+| P02     | Design system and shell                                                        | Two sample routes, responsive device, variants and detail sheets. Full parity remains open. | #113–114, #120–121 · `c98c25d` |
+| P03     | Experiment workbench and fixture clock                                         | Live phone and scenario controls in review. Later product flows use sample previews.        | #115 · `ae6b3c3`               |
+| P04     | Acquisition, first launch and identity                                         | First slice released: sample-lesson shortcut, first-run checks                              | PR #116                        |
+| P05     | Academy, home path, streaks and unlock                                         | First slice: lesson resume, Radar unlock rule (flag off), fraud path without hearts stop    | PR #117 · `09631c8`            |
+| P06–P20 | See the brief                                                                  | Not started                                                                                 | —                              |
 
 Production deployments: each merge has its own `READY` deployment, recorded in the private release ledger and on each PR.
 
@@ -76,11 +76,8 @@ Everything below is not done. Each item is tied to the phase that owns it.
 
 **P03 (lab)**
 
-- Most switches: tax A and B, simple and full Radar, profile modes, Radar alone or with check-up, drawer samples, call and funnel switches, replay controls.
-- Navigators, tutorial and first-run replay.
-- Interaction census of every control.
-- Narrow-screen layout of the panel and drawer.
-- LATAM and US simulations.
+- Replace scenario previews with the destination journeys in P04 through P16.
+- Full recommendation decisions and deck in P09. Finished expression artwork in P11.
 
 **P04 (acquisition and identity)**
 

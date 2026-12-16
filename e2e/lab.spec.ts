@@ -36,7 +36,10 @@ test("a switch changes the address bar, and the preset survives it", async ({ pa
 test("a conflicting switch is turned off and the reason is shown", async ({ page }) => {
   await page.goto("/lab/in?preset=in-first-salary");
   await page.getByLabel("Debt over 40% of income").check();
-  await page.getByLabel("Simulated call (never a real call)").check();
+  const call = page.getByLabel("Simulated call (never a real call)");
+  await expect(call).not.toBeChecked();
+  // A conflicting action is rejected synchronously. check() requires it to become checked.
+  await call.click();
   await expect(page.getByLabel("Simulated call (never a real call)")).not.toBeChecked();
   await expect(page.getByText("cannot be on together")).toBeVisible();
 });

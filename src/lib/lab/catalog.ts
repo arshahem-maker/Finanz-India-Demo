@@ -1,0 +1,57 @@
+// Short, fictional case labels. Product rules and personal eligibility belong to the decision engine.
+const rows = [
+  ["C1", 0, "Taglio dei tassi e conto deposito", "Deposit rates fall"],
+  ["C2*", 0, "Tassi in calo e liquidità ferma", "Idle salary balance after a rate cut"],
+  ["C3*", 0, "Tassi in aumento e conto invariato", "Rates rise, account yield unchanged"],
+  ["C4", 0, "Inflazione sopra il rendimento", "Inflation outpaces deposit interest"],
+  ["C5*", 2, "Inflazione sotto il rendimento", "Inflation drops below interest"],
+  ["C6", 3, "Nuova emissione di titoli pubblici", "Government bond issue explained"],
+  ["C7", 3, "Spread e rating sovrano", "Sovereign credit risk"],
+  ["M1", 0, "Tasso fisso sopra il mercato", "Fixed home loan above comparable rates"],
+  ["M2", 0, "Indice variabile in aumento", "Floating home loan benchmark rises"],
+  ["M3*", 2, "Indice variabile in calo", "Floating home loan benchmark falls"],
+  ["M4*", 0, "Rialzo dei tassi e mutuo variabile", "Policy rate rise and a floating EMI"],
+  ["M5*", 2, "Taglio dei tassi e mutuo variabile", "Policy rate cut and a floating EMI"],
+  ["M6", 3, "Spread e costo del mutuo", "Loan spread explained"],
+  ["B1", 0, "Prezzo del gas in aumento", "Cooking gas price rise"],
+  ["B2", 0, "Prezzo luce fisso e indice in calo", "Power bill and changing tariff"],
+  ["B3*", 0, "Prezzo gas fisso e indice in calo", "Gas contract and falling costs"],
+  ["B4", 2, "Ondata di freddo e consumi", "Heatwave and electricity use"],
+  ["B5", 0, "Provvedimento sul fornitore", "Provider notice to review"],
+  ["B6", 3, "Dazi e prezzo dell’energia", "Tariffs and energy prices"],
+  ["A1", 2, "Grandine e copertura meteo", "Flood damage and motor cover"],
+  ["A2*", 0, "Provvedimento sulla compagnia", "Insurer notice before renewal"],
+  ["A3", 2, "Costo del tragitto in auto", "Commute and fuel costs"],
+  ["A4*", 2, "Accise sui carburanti", "Fuel duty changes"],
+  ["I1", 3, "Indice in calo del 5%", "Index falls 5%"],
+  ["I2", 3, "Indice in calo del 10%", "Index falls 10%"],
+  ["I3", 3, "Picco di volatilità", "Market volatility spikes"],
+  ["I4", 3, "Annuncio sui tassi USA", "US rate announcement"],
+  ["N1", 1, "Verifica bonus bollette", "Check energy subsidy eligibility"],
+  ["N2", 1, "Volo cancellato", "Cancelled flight"],
+  ["N3", 0, "Cambio euro e dollaro", "Exchange cost before travel"],
+  ["N4", 1, "Rinnovo del contratto di lavoro", "Salary revision and arrears"],
+  ["N5", 2, "Nuovo massimo dell’oro", "Gold price alert"],
+  ["P1*", 1, "Contributo del datore", "Employer retirement contribution"],
+  ["P2*", 1, "Versamenti di fine anno", "Retirement contributions at year end"],
+  ["P3*", 2, "Costi del fondo pensione", "Retirement account fees"],
+  ["D1*", 2, "Rata con tasso sconosciuto", "EMI with an unknown rate"],
+  ["S1*", 2, "Uscite sopra le entrate", "Spending exceeds income"],
+  ["N6", 4, "Salvadanaio virtuale", "Simulated savings jar"],
+] as const;
+export const categories = {
+  it: ["Cambia", "Riscuoti", "Controlla", "Capisci", "Eccezione"],
+  in: ["Change", "Claim", "Check", "Understand", "Exception"],
+};
+export const areas = {
+  it: ["Conto", "Mutuo", "Bollette", "Auto", "Investimenti", "Fase 2"],
+  in: ["Account", "Home loan", "Bills", "Motor", "Investing", "Phase 2"],
+};
+export const catalog = rows.map(([id, kind, it, india]) => ({
+  id,
+  kind,
+  it,
+  in: india,
+  area: "CMBAI".includes(id[0]) ? "CMBAI".indexOf(id[0]) : 5,
+}));
+export type SampleCard = (typeof catalog)[number];

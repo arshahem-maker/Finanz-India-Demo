@@ -1,39 +1,50 @@
 "use client";
-
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { RadarPhone } from "@/features/radar/phone";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { startTransition, useOptimistic } from "react";
-
 import { SegmentedControl } from "@/components/fz/segmented-control";
 import {
+  defaultScenario,
   encodeScenario,
+  parseScenario,
   PRESETS,
   SWITCHES,
   type LabMarket,
   type ParseIssue,
-  type PresetId,
   type Scenario,
+  type PresetId,
   type SwitchId,
 } from "@/lib/lab/scenario";
+import {
+  groups,
+  flags,
+  actions,
+  destinations,
+  start,
+  snapshot,
+  transition,
+  target,
+  type ExperimentEvent,
+} from "@/lib/lab/experiment";
+import { english } from "@/lib/lab/english";
+import { Bank } from "./bank";
+import { categories, type SampleCard } from "@/lib/lab/catalog";
+import { Preview } from "./preview";
+import s from "./workbench.module.css";
 
-const describeIssue = (issue: ParseIssue): string => {
+const keys = <T extends object>(o: T) => Object.keys(o) as (keyof T)[];
+function explain(issue: ParseIssue) {
   switch (issue.kind) {
     case "unknown_preset":
-      return `"${issue.value}" is not a lab preset. The default is shown.`;
+      return "This is not a lab preset. The local default is shown.";
     case "invalid_clock":
-      return `"${issue.value}" is not a calendar date. The default clock is used.`;
+      return "Invalid date. The sample date is shown.";
     case "invalid_seed":
-      return `"${issue.value}" is not a valid seed. The default is used.`;
+      return "Invalid seed. The sample seed is used.";
     case "conflict":
-      return `${SWITCHES[issue.switches[0]].label} and ${SWITCHES[issue.switches[1]].label} cannot be on together. The second is turned off.`;
+      return "Debt over 40% and the sample call cannot be on together. The call was turned off.";
   }
-};
-
-/**
- * The lab workbench. Every control only changes the scenario in the URL. Nothing here reads or writes a learner's
- * record, calls a provider, or places a call. The banner says so on every screen.
- */
+}
 export function LabWorkbench({
   market,
   scenario,
@@ -43,108 +54,319 @@ export function LabWorkbench({
   scenario: Scenario;
   issues: ParseIssue[];
 }) {
-  const router = useRouter();
-  const phone = useSearchParams().get("view") === "phone";
-  // Show the change at once. The address bar and the server render catch up a moment later.
-  const [shown, showNext] = useOptimistic(scenario, (_current: Scenario, next: Scenario) => next);
-  const go = (next: Scenario) =>
-    startTransition(() => {
-      showNext(next);
-      router.replace(`?${encodeScenario(next).toString()}`, { scroll: false });
-    });
-  const presets = (Object.keys(PRESETS) as PresetId[]).filter(
-    (id) => PRESETS[id].market === market,
+  const query = useSearchParams(),
+    it = market === "it";
+  const copy = it ? { groups, flags, actions, destinations } : english;
+  const initial = it ? "it-complete" : "in-first-salary";
+  const [shown, setShown] = useState(scenario);
+  const [warnings, setWarnings] = useState(issues);
+  const [x, setX] = useState(() => start(scenario));
+  const [filter, setFilter] = useState("");
+  const [panel, setPanel] = useState(query.get("view") !== "phone");
+  const [reset, setReset] = useState(0);
+  const [bank, setBank] = useState(false);
+  const [card, setCard] = useState<SampleCard | null>(null);
+  const [copied, setCopied] = useState("");
+  const audio = useRef<HTMLAudioElement | null>(null);
+  useEffect(
+    () => () => {
+      audio.current?.pause();
+    },
+    [],
   );
-
-  if (phone)
-    return (
-      <main>
-        <RadarPhone market={market} lab />
-      </main>
-    );
+  const presets = keys(PRESETS).filter((id) => PRESETS[id].market === market);
+  const info = snapshot(x),
+    mode = query.get("nav") === "b";
+  const matches = (text: string) => text.toLowerCase().includes(filter.trim().toLowerCase());
+  function change(next: Scenario, fresh = false) {
+    const params = encodeScenario(next);
+    const parsed = parseScenario(params);
+    setShown(parsed.scenario);
+    setWarnings(parsed.issues);
+    setCopied("");
+    if (fresh) {
+      setX(start(next));
+      setFilter("");
+      setBank(false);
+      setCard(null);
+      setReset((r) => r + 1);
+      audio.current?.pause();
+    } else {
+      setX((prev) => ({
+        ...prev,
+        selection: {
+          ...prev.selection,
+          call: parsed.scenario.switches["sample-call"]
+            ? 1
+            : prev.selection.call === 1
+              ? 0
+              : prev.selection.call,
+        },
+        enabled: { ...prev.enabled, executive: false },
+      }));
+      for (const k of ["tab", "nav"]) if (query.has(k)) params.set(k, query.get(k)!);
+    }
+    window.history.replaceState(null, "", "?" + params.toString());
+  }
+  function send(event: ExperimentEvent) {
+    setCard(null);
+    const next = transition(x, event);
+    if (
+      ((event.key === "call" && event.kind === "select" && event.index === 1) ||
+        (event.key === "executive" && next.enabled.executive)) &&
+      shown.switches["debt-over-40"]
+    ) {
+      setWarnings([{ kind: "conflict", switches: ["debt-over-40", "sample-call"] }]);
+      return;
+    }
+    if (!it && next.issue) {
+      next.issue = next.issue.includes("LATAM")
+        ? "LATAM has no connections. Choose Local to connect data."
+        : next.issue.includes("partner")
+          ? "Select a partner first."
+          : next.issue.includes("calendario")
+            ? "Calendar limit."
+            : "Nothing to optimize. Choose Local before simulating an opportunity.";
+    }
+    setX(next);
+    setCopied("");
+    if (next.issue) return;
+    const synced = {
+      ...shown,
+      switches: { ...shown.switches, "sample-call": next.selection.call === 1 },
+    };
+    setShown(synced);
+    setWarnings([]);
+    const params = encodeScenario(synced);
+    const nav = event.kind === "select" && event.key === "nav" ? event.index === 1 : mode;
+    if (nav) params.set("nav", "b");
+    params.set("tab", target(event));
+    window.history.replaceState(null, "", "?" + params.toString());
+    if (event.key === "sound") {
+      audio.current?.pause();
+      if (next.enabled.sound) {
+        const effect = new Audio("/sounds/ding.wav");
+        audio.current = effect;
+        void effect
+          .play()
+          .catch(() => setCopied(it ? "Audio non disponibile" : "Audio unavailable"));
+      }
+    }
+  }
+  async function share() {
+    const url = location.origin + "/lab/" + market + "?preset=" + shown.preset;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(it ? "Link al preset copiato" : "Preset link copied");
+    } catch {
+      setCopied(url);
+    }
+  }
   return (
-    <main className="mx-auto max-w-[720px] space-y-6 px-5 pt-6 pb-12">
-      <div
-        role="note"
-        className="rounded-card border-forest text-forest-900 border bg-lime-100 p-3 text-sm"
+    <main className={s.canvas} data-radar="" data-panel={panel}>
+      <button
+        className={s.toggle}
+        aria-expanded={panel}
+        aria-controls={panel ? "controls" : undefined}
+        onClick={() => setPanel(!panel)}
       >
-        Simulation. Sample data only. No learner record is read or changed, and nothing is sent to a
-        provider.
-      </div>
-
-      <header>
-        <h1 className="text-ink text-[24px] font-bold">
-          Lab · {market === "it" ? "Italia" : "India"}
-        </h1>
-        <p className="text-ink-500 mt-1 text-sm">
-          The scenario is kept in the address bar, so you can share it. Only public preset IDs and
-          plain values are written.
-        </p>
-        <Link
-          className="text-forest-900 inline-flex min-h-11 items-center underline"
-          href={`/lab/${market}?${encodeScenario(shown)}&view=phone`}
-        >
-          {market === "it" ? "Apri telefono" : "Open phone"}
-        </Link>
-      </header>
-
-      <section aria-labelledby="preset-heading" className="space-y-2">
-        <h2 id="preset-heading" className="text-ink text-[18px] font-bold">
-          Preset
-        </h2>
-        <SegmentedControl
-          label="Preset"
-          options={presets.map((id) => ({ value: id, label: PRESETS[id].label }))}
-          value={shown.preset}
-          onChange={(preset) => go({ ...shown, preset, market: PRESETS[preset].market })}
-        />
-      </section>
-
-      <section aria-labelledby="switch-heading" className="space-y-2">
-        <h2 id="switch-heading" className="text-ink text-[18px] font-bold">
-          Switches
-        </h2>
-        <ul className="space-y-2">
-          {(Object.keys(SWITCHES) as SwitchId[]).map((id) => (
-            <li key={id}>
-              <label className="text-ink flex min-h-11 items-center gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  className="size-5"
-                  checked={shown.switches[id]}
-                  onChange={(event) =>
-                    go({
-                      ...shown,
-                      switches: { ...shown.switches, [id]: event.target.checked },
-                    })
-                  }
-                />
-                {SWITCHES[id].label}
-              </label>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {issues.length > 0 ? (
-        <section aria-labelledby="issue-heading" className="space-y-2">
-          <h2 id="issue-heading" className="text-ink text-[18px] font-bold">
-            Notes on this scenario
-          </h2>
-          <ul className="text-ink-500 list-disc space-y-1 pl-5 text-sm">
-            {issues.map((issue, index) => (
-              <li key={index}>{describeIssue(issue)}</li>
+        {panel ? (it ? "Apri telefono" : "Open phone") : it ? "Controlli" : "Show controls"}
+      </button>
+      {panel && (
+        <aside id="controls" className={s.controls} lang={it ? "it" : "en-IN"}>
+          <header>
+            <h1>
+              Finanz Radar <span>· {it ? "Italia" : "India"}</span>
+            </h1>
+            <p role="note" lang="en">
+              Simulation. Sample data only. No learner record is read or changed, and nothing is
+              sent to a provider.
+            </p>
+            <div className={s.row}>
+              <a
+                href={"/lab/" + market}
+                onClick={(e) => {
+                  e.preventDefault();
+                  change(defaultScenario(initial), true);
+                }}
+              >
+                Reset to defaults
+              </a>
+              <button onClick={share}>{it ? "Copia preset" : "Copy preset"}</button>
+              <a href={it ? "/lab/in" : "/lab/it"}>{it ? "India" : "Italia"}</a>
+            </div>
+            <output>{copied || x.date + " · " + shown.seed}</output>
+            <input
+              type="search"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder={it ? "Cerca un controllo" : "Find a control"}
+              aria-label={it ? "Cerca un controllo" : "Find a control"}
+            />
+          </header>
+          {(warnings.length > 0 || x.issue) && (
+            <p role="alert">{x.issue || warnings.map(explain).join(" ")}</p>
+          )}
+          <button aria-expanded={bank} onClick={() => setBank(!bank)}>
+            {it ? "Banco consigli" : "Recommendation bank"}
+          </button>
+          {bank && (
+            <Bank
+              market={market}
+              display={(choice) => {
+                send({ kind: "jump", key: "home" });
+                setCard(choice);
+              }}
+            />
+          )}
+          {!filter && (
+            <>
+              <SegmentedControl<PresetId>
+                label="Preset"
+                options={presets.map((id) => ({ value: id, label: PRESETS[id].label }))}
+                value={shown.preset}
+                onChange={(id) => change(defaultScenario(id), true)}
+              />
+              <div className={s.row}>
+                {keys(SWITCHES).map((id) => (
+                  <label key={id}>
+                    <input
+                      type="checkbox"
+                      checked={shown.switches[id]}
+                      onChange={(e) =>
+                        change({
+                          ...shown,
+                          switches: { ...shown.switches, [id as SwitchId]: e.target.checked },
+                        })
+                      }
+                    />
+                    {SWITCHES[id].label}
+                  </label>
+                ))}
+              </div>
+            </>
+          )}
+          {keys(groups)
+            .filter((key) => matches(copy.groups[key].join(" ")))
+            .map((key) => (
+              <fieldset key={key}>
+                <legend>{copy.groups[key][0]}</legend>
+                <div className={s.row}>
+                  {copy.groups[key].slice(1).map((text, index) => (
+                    <button
+                      key={text}
+                      data-control={key + "-" + index}
+                      aria-pressed={(key === "nav" ? Number(mode) : x.selection[key]) === index}
+                      onClick={() => send({ kind: "select", key, index })}
+                    >
+                      {key === "region" && !index
+                        ? it
+                          ? "Italia completo"
+                          : "India · first salary"
+                        : text}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
             ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <footer className="flex flex-wrap items-center gap-4 text-sm">
-        <Link href={`/lab/${market}`} className="text-forest-900 font-semibold underline">
-          Reset to defaults
-        </Link>
-        <span className="text-ink-500 break-all">?{encodeScenario(shown).toString()}</span>
-      </footer>
+          <div className={s.row}>
+            {keys(destinations)
+              .filter((k) => matches(copy.destinations[k]))
+              .map((key) => (
+                <button
+                  data-control={"jump-" + key}
+                  key={key}
+                  onClick={() => send({ kind: "jump", key })}
+                >
+                  {copy.destinations[key]}
+                </button>
+              ))}
+          </div>
+          <fieldset>
+            <legend>{it ? "Stati da provare" : "Sample states"}</legend>
+            <div className={s.row}>
+              {keys(flags)
+                .filter((k) => matches(copy.flags[k]))
+                .map((key) => (
+                  <button
+                    data-control={"toggle-" + key}
+                    key={key}
+                    aria-pressed={x.enabled[key]}
+                    onClick={() => send({ kind: "toggle", key })}
+                  >
+                    {copy.flags[key]}
+                  </button>
+                ))}
+            </div>
+          </fieldset>
+          <div className={s.row}>
+            {keys(actions)
+              .filter((k) => matches(copy.actions[k]))
+              .map((key) => (
+                <button
+                  key={key}
+                  data-control={"run-" + key}
+                  onClick={() => send({ kind: "run", key })}
+                >
+                  {copy.actions[key]}
+                </button>
+              ))}
+          </div>
+        </aside>
+      )}
+      <div className={s.device}>
+        <RadarPhone
+          key={reset}
+          market={market}
+          lab
+          unlocked={info.unlocked}
+          revision={x.revision}
+          limited={x.selection.region >= 2}
+          preview={
+            <>
+              {card && (
+                <div className={s.preview}>
+                  <b>
+                    {card.id} · {categories[market][card.kind]}
+                  </b>
+                  <p>{card[market]}</p>
+                  <button onClick={() => setCard(null)}>{it ? "Chiudi" : "Close"}</button>
+                </div>
+              )}
+              {x.event && !card && (
+                <Preview x={x} scenario={shown} dismiss={() => setX({ ...x, event: null })} />
+              )}
+              {x.selection.version === 1 && (
+                <div className={s.discover}>
+                  {(["radar", "feed", "invest", "ai"] as const).map((key) => (
+                    <button key={key} onClick={() => send({ kind: "jump", key })}>
+                      {copy.destinations[key]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {x.enabled.headlines && (
+                <p className={s.notice}>
+                  {copy.groups.news[x.selection.news + 1]} · {it ? "Esempio" : "Sample"}
+                </p>
+              )}
+              {shown.switches["tax-season"] && (
+                <p className={s.notice}>
+                  {copy.groups.tax[x.selection.tax + 1]} · {it ? "730 in stagione" : "Tax season"}
+                </p>
+              )}
+              {shown.switches["debt-over-40"] && (
+                <p className={s.notice}>{it ? "Rate oltre il 40%" : "EMIs above 40%"} · 42%</p>
+              )}
+              {x.selection.call > 0 && (
+                <p className={s.notice}>
+                  {copy.groups.call[x.selection.call + 1]} · {it ? "Simulazione" : "Simulation"}
+                </p>
+              )}
+            </>
+          }
+        />
+      </div>
     </main>
   );
 }
