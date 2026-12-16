@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Concurrency checks for path rewards and shop purchases on a real Postgres 17 container (local only).
 # Each run creates a throwaway database, loads the Supabase stub and every migration, runs the races with two
-# sessions at once, checks the outcome, and drops the database. It refuses to run against anything but a local container,
-# because it creates and drops databases.
+# sessions at once, checks the outcome, and drops the database. It reaches Postgres only through `docker exec`, so it can
+# only touch a container on this machine. Do not point it at a shared project: it creates and drops databases.
 # Usage: scripts/race-postgres.sh [container]   (default: radar-pg; start it with the postgres:17 image)
 set -euo pipefail
 
