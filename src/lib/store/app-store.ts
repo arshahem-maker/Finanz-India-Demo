@@ -194,6 +194,10 @@ const INITIAL = {
   frame: "none" as FrameId,
 };
 
+function onLabPage() {
+  return typeof window !== "undefined" && window.location.pathname.startsWith("/lab/");
+}
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
@@ -386,6 +390,8 @@ export const useAppStore = create<AppState>()(
       version: 1,
       // Old records have no checklist evidence. Never infer answers from lesson completion.
       migrate: (state) => ({ ...(state as AppState), checklists: {} }),
+      // Even hydration writes defaults back through setHydrated. A fixture must never touch that record.
+      skipHydration: onLabPage(),
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({
         answers: s.answers,
@@ -427,7 +433,7 @@ export const STORE_KEY = "finanz-india-v1";
 
 export function attachCrossTabSync(target: Pick<Window, "addEventListener">): void {
   target.addEventListener("storage", (event: StorageEvent) => {
-    if (event.key === STORE_KEY) void useAppStore.persist.rehydrate();
+    if (event.key === STORE_KEY && !onLabPage()) void useAppStore.persist.rehydrate();
   });
 }
 
