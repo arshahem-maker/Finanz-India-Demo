@@ -26,3 +26,4 @@ export { Emoji } from "./emoji";
 export type { QuizState } from "./quiz-option";
 export type { StoryTint } from "./story-bubble";
 export { LessonTitle } from "./lesson-title";
+export { SegmentedControl } from "./segmented-control";

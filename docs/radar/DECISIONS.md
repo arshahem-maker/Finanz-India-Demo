@@ -96,3 +96,11 @@ Each entry: conflict, evidence, decision, rejected alternative, user impact, rev
 - **Why not a recovery code.** A code is a secret the learner must store, and a lost code means lost progress. It also needs its own redemption endpoint and its own abuse controls. The upgrade reuses the auth system already in use.
 - **Why it is not built in this phase.** Adding an email collects personal data. The upgrade needs a consent notice, a privacy-page change and product sign-off on the wording, and each of those is a decision for the product owner. Building it now would collect data the brief has not approved.
 - **Until then.** Browser-only clear stays withheld. Once the upgrade ships, offering a browser-only clear becomes safe, because the progress is recoverable by signing in.
+
+## D-014 · The first P02 slice builds only what a test can check
+
+- **Conflict.** The brief asks for the full reference design system and shell. The reference could not be captured in this session, so visual tokens would be unverified.
+- **Decision.** Build the segmented control, and browser checks for the shell's keyboard reach, active state and navigation. Record the reference tokens, scroll restoration, back-action rules and screenshot comparison as open work in `P02-shell.md`.
+- **Segmented control.** A radio group with one tab stop, the WAI pattern for choosing one option from a set.
+- **Shell checks** start from an onboarded stored record. A fresh desktop visitor sees the public landing page at `/home`, which has no tab bar.
+- **Reversible.** Each item is independent. The control can be removed without touching the shell.

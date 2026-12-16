@@ -34,15 +34,41 @@
         "link work started before an account existed to its learner, after the email upgrade ships (D-010)"
       ]
     },
-    { "id": "P02", "title": "Design system and live phone shell", "state": "not-started" },
+    {
+      "id": "P02",
+      "title": "Design system and live phone shell",
+      "state": "in-progress-partial",
+      "branch": "radar/p02-shell",
+      "pr": null,
+      "mergeSha": null,
+      "openItems": [
+        "reference capture and token derivation (blocked on reference)",
+        "per-tab scroll restoration and one back action per layer",
+        "stray-lock, focus-trap and timer checks across route changes",
+        "variant-aware tab order (after P03)",
+        "screenshot comparison (blocked on reference)"
+      ]
+    },
     {
       "id": "P03",
       "title": "Complete experiment workbench and fixture clock",
       "state": "not-started"
     },
-    { "id": "P04", "title": "Acquisition, first launch and Kiwi identity", "state": "not-started" },
-    { "id": "P05", "title": "Academy, home path, streaks and unlock", "state": "not-started" },
-    { "id": "P06", "title": "Personal, family and group Radar", "state": "not-started" },
+    {
+      "id": "P04",
+      "title": "Acquisition, first launch and Kiwi identity",
+      "state": "not-started"
+    },
+    {
+      "id": "P05",
+      "title": "Academy, home path, streaks and unlock",
+      "state": "not-started"
+    },
+    {
+      "id": "P06",
+      "title": "Personal, family and group Radar",
+      "state": "not-started"
+    },
     {
       "id": "P07",
       "title": "Connections and financial record normalization",
@@ -73,13 +99,21 @@
       "title": "Preferences, spaces, automations and communication",
       "state": "not-started"
     },
-    { "id": "P13", "title": "Utilities, motor cover and insurance", "state": "not-started" },
+    {
+      "id": "P13",
+      "title": "Utilities, motor cover and insurance",
+      "state": "not-started"
+    },
     {
       "id": "P14",
       "title": "Debt, mortgages, payslips, taxation and pension",
       "state": "not-started"
     },
-    { "id": "P15", "title": "Investi, broker views and market behavior", "state": "not-started" },
+    {
+      "id": "P15",
+      "title": "Investi, broker views and market behavior",
+      "state": "not-started"
+    },
     {
       "id": "P16",
       "title": "Check-up, calls, expert assistance and partner journeys",
@@ -100,6 +134,10 @@
       "title": "Hardening, accessibility and parity correction",
       "state": "not-started"
     },
-    { "id": "P20", "title": "Final cutover, cleanup and release proof", "state": "not-started" }
+    {
+      "id": "P20",
+      "title": "Final cutover, cleanup and release proof",
+      "state": "not-started"
+    }
   ]
 }
