@@ -6,10 +6,10 @@
     {
       "id": "P00",
       "title": "Baseline, capture and release harness",
-      "state": "in-progress",
+      "state": "merged-partial",
       "branch": "radar/p00-reference-and-release",
-      "pr": null,
-      "mergeSha": null,
+      "pr": 109,
+      "mergeSha": "6d262293927157e3d5d42424fab07517570dd682",
       "openItems": [
         "ownership map",
         "machine-readable parity board",
@@ -21,7 +21,18 @@
     {
       "id": "P01",
       "title": "Recover trust in existing progress, rewards and erasure",
-      "state": "not-started"
+      "state": "in-progress-partial",
+      "branch": "radar/p01-state-integrity",
+      "pr": null,
+      "mergeSha": null,
+      "openItems": [
+        "concurrent path-claim behaviour on staging",
+        "purchase race test",
+        "two tabs and stale acknowledgement (needs server revision)",
+        "browser tests: disconnected erase, failed sign-out, late login",
+        "UI for quarantined items and clearing this browser vs deleting server records",
+        "null-owner recovery policy confirmation"
+      ]
     },
     { "id": "P02", "title": "Design system and live phone shell", "state": "not-started" },
     {
