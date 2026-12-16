@@ -15,6 +15,7 @@
     "scan:leaks": "node scripts/scan-leaks.mjs",
     "smoke:release": "node scripts/smoke-release.mjs",
     "e2e": "playwright test --pass-with-no-tests",
+    "e2e:cloud": "bash scripts/e2e-cloud.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "contrast:check": "node scripts/contrast-check.mjs",
