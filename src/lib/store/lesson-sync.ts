@@ -100,6 +100,7 @@ export async function flushLessonSync(): Promise<void> {
   const { signal } = controller;
   let transient: { retryAfterMs: number | null } | null = null;
   let newest: Stats | null = null;
+  let newestSentAt = 0;
   try {
     const userId = await currentLessonOwner();
     if (!userId || signal.aborted) return;
@@ -110,12 +111,15 @@ export async function flushLessonSync(): Promise<void> {
 
     for (const action of pendingFor(userId)) {
       if (!(await stillOwned(action.operationId))) return;
+      const sentAt = Date.now();
       const result = await sendLesson(action, signal);
       if (signal.aborted || !(await stillOwned(action.operationId))) return;
 
       if (result.kind === "ok") {
         useAppStore.getState().ackLesson(action.operationId);
-        newest = result.stats; // the server replies in order for one owner, so the last reply is the newest balance
+        // The server replies in order for one owner, so the last reply is the newest balance.
+        newest = result.stats;
+        newestSentAt = sentAt;
         continue;
       }
       if (result.kind === "quarantine") {
@@ -129,7 +133,8 @@ export async function flushLessonSync(): Promise<void> {
     }
 
     // Reconcile the balance only when nothing sendable is left, so an optimistic reward still waiting in the queue is not wiped.
-    if (newest && pendingFor(userId).length === 0) useAppStore.getState().reconcile(newest);
+    if (newest && pendingFor(userId).length === 0)
+      useAppStore.getState().reconcile(newest, newestSentAt);
     failures = 0;
   } catch (error) {
     if (signal.aborted) return;

@@ -84,6 +84,8 @@ export interface AppState {
   mode: DataMode;
   pending: SyncAction[];
   pendingLessons: PendingLesson[];
+  /** When the last server-confirmed balance arrived (epoch ms). Shared across tabs through storage. */
+  confirmedAt: number;
   leads: Record<string, LocalLead>;
   /** The salary split the learner saved in the splitter tool (whole percentages, sum 100). */
   savedSplit: { needs: number; family: number; invest: number; wants: number } | null;
@@ -108,11 +110,20 @@ export interface AppState {
   setHapticsOn: (on: boolean) => void;
   ackSync: (ids: string[]) => void;
   quarantineSync: (id: string, code: string) => void;
+  /** Remove every action the service rejected. Their work is then gone from this device. */
+  discardRejectedWork: () => void;
   bindSyncOwner: (id: string, ownerId: string) => void;
   queueLesson: (lesson: PendingLesson) => void;
   ackLesson: (operationId: string) => void;
   quarantineLesson: (operationId: string, code: string) => void;
-  reconcile: (stats: { kiwis: number; hearts: number; streak?: StreakState }) => void;
+  /**
+   * Apply a server balance. `sentAt` is when the request that produced it was sent. A reply is ignored if the balance
+   * was confirmed after that moment (by another request or another tab), because the reply is then older.
+   */
+  reconcile: (
+    stats: { kiwis: number; hearts: number; streak?: StreakState },
+    sentAt?: number,
+  ) => void;
   setMode: (mode: DataMode) => void;
   /** A wrong quiz answer: one heart less, refill clock started. */
   loseHeart: (now: number) => void;
@@ -154,6 +165,8 @@ const INITIAL = {
   mode: "cloud" as DataMode,
   pending: [] as SyncAction[],
   pendingLessons: [] as PendingLesson[],
+  /** When the last server-confirmed balance arrived (epoch ms). Shared across tabs through storage. */
+  confirmedAt: 0,
   leads: {} as Record<string, LocalLead>,
   savedSplit: null as { needs: number; family: number; invest: number; wants: number } | null,
   soundOn: true,
@@ -200,6 +213,11 @@ export const useAppStore = create<AppState>()(
         })),
 
       ackSync: (ids) => set((s) => ({ pending: s.pending.filter((a) => !ids.includes(a.id)) })),
+      discardRejectedWork: () =>
+        set((s) => ({
+          pendingLessons: s.pendingLessons.filter((item) => !item.quarantine),
+          pending: s.pending.filter((action) => !action.quarantine),
+        })),
       quarantineSync: (id, code) =>
         set((s) => ({
           pending: s.pending.map((a) =>
@@ -229,12 +247,16 @@ export const useAppStore = create<AppState>()(
               : item,
           ),
         })),
-      reconcile: (stats) =>
+      reconcile: (stats, sentAt) => {
+        // A balance confirmed after this request was sent is newer than this reply. Keep it.
+        if (sentAt !== undefined && get().confirmedAt > sentAt) return;
         set({
           kiwis: stats.kiwis,
           hearts: stats.hearts,
           ...(stats.streak ? { streak: stats.streak } : {}),
-        }),
+          confirmedAt: Date.now(),
+        });
+      },
       setMode: (mode) => set({ mode }),
 
       loseHeart: (now) => {
@@ -351,6 +373,7 @@ export const useAppStore = create<AppState>()(
         mode: s.mode,
         pending: s.pending,
         pendingLessons: s.pendingLessons,
+        confirmedAt: s.confirmedAt,
         leads: s.leads,
         savedSplit: s.savedSplit,
         soundOn: s.soundOn,
@@ -366,3 +389,16 @@ export const useAppStore = create<AppState>()(
     },
   ),
 );
+
+// Two tabs share one localStorage record. Each tab writes its whole state on every change, so a tab holding an older
+// copy would overwrite the other tab's newer balance or queued work on its next write. Reloading the stored state
+// first, whenever another tab writes, keeps every tab on the newest record.
+export const STORE_KEY = "finanz-india-v1";
+
+export function attachCrossTabSync(target: Pick<Window, "addEventListener">): void {
+  target.addEventListener("storage", (event: StorageEvent) => {
+    if (event.key === STORE_KEY) void useAppStore.persist.rehydrate();
+  });
+}
+
+if (typeof window !== "undefined") attachCrossTabSync(window);

@@ -12,6 +12,24 @@ import { useHydrated } from "@/lib/store/use-hydrated";
 import { cn } from "@/lib/utils";
 import { currentLessonOwner } from "@/lib/store/lesson-sync";
 
+/**
+ * Sends one practice result. The send time is taken here, outside the component, so the reply can be checked
+ * against it: a reply older than a balance confirmed in the meantime (for example by another tab) is ignored.
+ */
+async function sendPractice(body: {
+  operationId: string;
+  expectedUserId: string;
+  answers: { lessonId: string; questionId: string; choiceId: string }[];
+}): Promise<{ res: Response; sentAt: number }> {
+  const sentAt = Date.now();
+  const res = await fetch("/api/hearts/practice", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return { res, sentAt };
+}
+
 interface Answered {
   item: PracticeItem;
   choiceId: string;
@@ -37,8 +55,13 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
 
   useEffect(() => {
     let active = true;
-    if (mode === "cloud" && process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE !== "true") void currentLessonOwner().then((id) => { if (active) setOwner(id); });
-    return () => { active = false; };
+    if (mode === "cloud" && process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE !== "true")
+      void currentLessonOwner().then((id) => {
+        if (active) setOwner(id);
+      });
+    return () => {
+      active = false;
+    };
   }, [mode]);
 
   if (!hydrated) return <div aria-hidden="true" className="bg-surface-2 min-h-dvh" />;
@@ -71,22 +94,18 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
       setSaveError(false);
       try {
         if (!owner || (await currentLessonOwner()) !== owner) throw new Error("session changed");
-        const res = await fetch("/api/hearts/practice", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            operationId: operationId.current ??= crypto.randomUUID(),
-            expectedUserId: owner,
-            answers: all.map((a) => ({
-              lessonId: a.item.lessonId,
-              questionId: a.item.quiz.id,
-              choiceId: a.choiceId,
-            })),
-          }),
+        const { res, sentAt } = await sendPractice({
+          operationId: (operationId.current ??= crypto.randomUUID()),
+          expectedUserId: owner,
+          answers: all.map((a) => ({
+            lessonId: a.item.lessonId,
+            questionId: a.item.quiz.id,
+            choiceId: a.choiceId,
+          })),
         });
         if (res.ok) {
           const body = (await res.json()) as { stats: { kiwis: number; hearts: number } };
-          reconcile(body.stats);
+          reconcile(body.stats, sentAt);
         } else {
           showToast("Could not save your practice. Try again.");
           setSaveError(true);
@@ -134,9 +153,7 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
           Each right answer gave you a heart back, up to five.
         </p>
         {backLessonId ? (
-          <FzButton onClick={() => router.push(`/lesson/${backLessonId}`)}>
-            Back to lesson
-          </FzButton>
+          <FzButton onClick={() => router.push(`/lesson/${backLessonId}`)}>Back to lesson</FzButton>
         ) : (
           <FzButton onClick={() => router.push("/home")}>Back to Home</FzButton>
         )}
@@ -144,7 +161,18 @@ export function PracticeSession({ backLessonId }: { backLessonId: string | null 
     );
   }
 
-  if (!current) return <Shell><p role="status">{saving ? "Saving your practice…" : "Your practice has not been saved."}</p>{saveError && <FzButton onClick={() => void finish(answered)}>Retry saving</FzButton>}<Link className="underline" href="/home">Back to Home</Link></Shell>;
+  if (!current)
+    return (
+      <Shell>
+        <p role="status">
+          {saving ? "Saving your practice…" : "Your practice has not been saved."}
+        </p>
+        {saveError && <FzButton onClick={() => void finish(answered)}>Retry saving</FzButton>}
+        <Link className="underline" href="/home">
+          Back to Home
+        </Link>
+      </Shell>
+    );
   const chosen = current.quiz.options.find((o) => o.id === pick);
   const isLast = index === items.length - 1;
 
