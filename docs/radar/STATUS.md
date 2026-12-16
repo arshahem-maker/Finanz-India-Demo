@@ -5,27 +5,27 @@ Authoritative per-phase evidence lives in each phase's pull request and in the r
 
 ## Phase state
 
-| Phase   | Scope                                          | State                                                                                                                        | Branch                            | PR                     |
-| ------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------- |
-| P00     | Baseline, release identity and smoke harness   | Merged, partial (see open items in `progress.json`)                                                                          | `radar/p00-reference-and-release` | #109 (merge `6d26229`) |
-| P01     | Recover trust in progress, rewards and erasure | Code complete locally. Partial until the items below are closed. Migrations `0018` and `0019` are not applied to production. | `radar/p01-state-integrity`       | pending                |
-| P02–P20 | See the brief                                  | Not started                                                                                                                  | —                                 | —                      |
+| Phase   | Scope                                          | State                                                                                                                                                                                                   | Branch                            | PR                     |
+| ------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------- |
+| P00     | Baseline, release identity and smoke harness   | Merged, partial (see open items in `progress.json`)                                                                                                                                                     | `radar/p00-reference-and-release` | #109 (merge `6d26229`) |
+| P01     | Recover trust in progress, rewards and erasure | Code complete and verified locally and at the cloud boundary. Migrations `0018` and `0019` applied to production. Open: hosted staging concurrency, and the purchase flag switch (see `progress.json`). | `radar/p01-state-integrity`       | #110, #111             |
+| P02–P20 | See the brief                                  | Not started                                                                                                                                                                                             | —                                 | —                      |
 
 ## Current flag state
 
 - No Radar feature flag exists yet. The live site serves the existing India experience.
-- `RADAR_ATOMIC_SHOP` (server, default off): when `true`, purchases run as one transaction through migration `0019`. Leave it off until `0019` is applied.
+- `RADAR_ATOMIC_SHOP` (server, default off): when `true`, purchases run as one transaction through migration `0019`, which is already applied. Leave it off until a separate decision turns it on.
 - P01 changes learner-visible behaviour (path bonus, queue, export, erase messages, Profile section, cross-tab sync) without a flag. Each one fixes a defect rather than adding a feature.
 
 ## Database state
 
-| Migration                     | Purpose                                     | Applied to production (`finanz-india`)                            |
-| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------------- |
-| `0017_path_completion_reward` | Original path bonus                         | Yes                                                               |
-| `0018_path_reward_claims`     | Path bonus paid once; claim table; backfill | **No.** The double-award defect stays live until this is applied. |
-| `0019_atomic_shop_purchase`   | Transactional purchase function             | **No.** Not needed while `RADAR_ATOMIC_SHOP` is off.              |
+| Migration                     | Purpose                                     | Applied to production (`finanz-india`)                                          |
+| ----------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------- |
+| `0017_path_completion_reward` | Original path bonus                         | Yes                                                                             |
+| `0018_path_reward_claims`     | Path bonus paid once; claim table; backfill | Yes. Applied with the owner's authorization: 40 events kept, 39 claims written. |
+| `0019_atomic_shop_purchase`   | Transactional purchase function             | Yes. Applied. Nothing calls it while `RADAR_ATOMIC_SHOP` is off.                |
 
-The app code in this phase works with the current database. `0018` and `0019` both need explicit authorization before they are applied.
+The production app and database now match. `RADAR_ATOMIC_SHOP` stays off until a separate decision turns it on.
 
 ## P01 · what changed
 
@@ -56,10 +56,9 @@ The app code in this phase works with the current database. `0018` and `0019` bo
 
 ## Open risks
 
-- **Production has the double-award defect until `0018` is applied.** Applying it needs explicit authorization.
-- **Shop route not live until `0019` and the flag.** Without them, the old two-step purchase remains, and its orphan-row window is still open.
-- **No recovery path for anonymous progress.** A browser-only clear is withheld for that reason. D-013 needs a product decision.
-- **P01 is partial.** Several exit items need a Supabase staging project or a cloud session. Neither is available here, so they are not claimed.
+- **Shop route still on the two-step path.** The atomic purchase path is live in the database but off in the app until the flag is turned on.
+- **No recovery path for anonymous progress yet.** The recommended design (email upgrade of the anonymous session) needs consent wording and sign-off before it is built (D-013).
+- **Hosted staging is not used.** The concurrency and cloud checks run on a local Postgres and against a network double. Nothing has been run on a hosted staging project.
 - **Reference artifact not captured.** No pixel or interaction parity is claimed. See `PARITY.md`.
 - **Scope.** The brief describes 21 sequential phases. Each needs its own branch, PR, merge commit and verified deployment.
 - **Old spec in Git.** `MASTER_PROMPT.md` is tracked and describes the earlier product. The precedence note in `CLAUDE.md` and `AGENTS.md` is not yet updated.

@@ -15,6 +15,40 @@ Environment for every run below: macOS (Darwin 25.6.0), Node v22.23.5 (CI uses N
 | Real Postgres 17 race checks                | `scripts/race-postgres.sh radar-pg` | All checks passed (see below)                                     |
 | Leak scan, history and staged               | `scan-leaks.mjs`                    | OK                                                                |
 
+## Cloud-mode browser checks (network-boundary double)
+
+Run with `npm run e2e:cloud`. The app is built with cloud mode on, and the Supabase URL is `https://cloud-double.test`. Playwright answers its auth and data calls (`e2e-cloud/double.ts`), so the cloud code paths run in a real browser. **No request reaches the hosted project, and nothing is written there.** These checks prove the app's own handling of each reply. They do not prove how the hosted service behaves.
+
+| Check                                              | What it proves                                                                                                             | Result |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Disconnected erase                                 | A network failure during the erase keeps the device copy and says nothing was confirmed                                    | Pass   |
+| Refused erase (500)                                | A server refusal keeps the device copy and says nothing was deleted                                                        | Pass   |
+| Confirmed erase                                    | A 204 clears the device copy and returns the learner to `/start`                                                           | Pass   |
+| Late login                                         | Queued work of an earlier learner is not sent when the session belongs to someone else                                     | Pass   |
+| Positive control                                   | The same queued work is sent once the session belongs to its learner, and leaves the queue                                 | Pass   |
+| Sign-out failure (unit, `erase-sign-out.test.tsx`) | When the server erases but sign-out fails, the learner is told the data is erased and that this browser is still signed in | Pass   |
+
+Three runs of the cloud suite in a row: 5 of 5 each time.
+
+Two defects were found and fixed while writing these checks:
+
+- The positive control failed on a real race. Queued work flushed only when Home mounted. If the anonymous session was not ready then, nothing flushed when it arrived. The boot component now flushes once the session exists.
+- The sign-out failure cannot be produced in a browser. The client library swallows storage errors during sign-out, so the test is a unit test with sign-out rejected, not a browser test.
+
+The cloud suite runs in CI after the local suite. It rebuilds the app in cloud mode, so a local run after it needs `npm run build` first.
+
+## Final gates for this phase
+
+| Gate                                      | Result                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------ |
+| `npm run check`                           | 60 files, 377 tests passed. Lint and typecheck clean. Contrast 13 pairs. |
+| `npm run db:test`                         | 15 files, 36 tests passed                                                |
+| `npm run content:check`                   | 6 files, 108 tests passed                                                |
+| `npm run build` and `npm run e2e` (local) | 151 passed, 25 skipped (deliberate)                                      |
+| `npm run e2e:cloud`                       | 5 passed, three runs in a row                                            |
+| Real Postgres 17 race checks              | All passed                                                               |
+| Leak scan, history                        | OK                                                                       |
+
 ## Real concurrency: Postgres 17 in a container
 
 PGlite runs one connection, so it cannot test concurrency. The checks below run on `postgres:17` in a local container, with two `psql` sessions running at the same time. Session A holds its transaction open for two seconds, and session B starts half a second later.
@@ -47,7 +81,7 @@ The e2e specs seed stored state directly. That is a setup shortcut, labelled in 
 ## Not yet run
 
 - **Staging and cloud.** Nothing in P01 has run against the hosted Supabase project. That covers RLS on `path_reward_claims`, the export against real row counts, and the cloud erase path.
-- **Browser flows still open.** Disconnected erase, failed sign-out after a successful erase, and late login have no browser test. Those paths need a cloud session.
+- **Hosted staging.** The cloud checks use a network double, not the hosted project. A run against a real staging project is still needed, and it needs a decision on which project to use.
 - **Purchase route end to end.** `shop-atomic` tests the function, and the race checks run on Postgres. The HTTP route is not tested with the flag on, because the flag is off until 0019 is applied.
 - Lighthouse CI (runs on the PR in CI), WebKit and Firefox.
 
