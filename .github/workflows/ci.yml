@@ -32,6 +32,9 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Require learner and lab isolation coverage
+        run: node scripts/check-radar-suites.mjs
+
       - name: Lint, typecheck and unit tests
         run: npm run check
 

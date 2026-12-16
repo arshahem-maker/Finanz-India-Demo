@@ -1,3 +1,5 @@
+> Historical snapshot. Use the [current Radar release index](../PROGRESS.md) for phase status, deployment and open work.
+
 # India implementation progress
 
 Working baseline c5d17ab. The current master prompt and plan are in the Codex outputs/Finanz-India-Plan folder. Migrations 0006 to 0016 were applied to the live Supabase project after explicit approval (13 Dec 2026); advisors show no ERROR findings. Application changes ship in the pull request that follows this note. Root PROGRESS.md describes an older development phase and should not be used as current status.

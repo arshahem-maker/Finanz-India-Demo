@@ -1,3 +1,5 @@
+> Historical snapshot. Use the [current Radar release index](../PROGRESS.md) for phase status, deployment and open work.
+
 # Progress log
 
 Repo: https://github.com/arshahem-maker/Finanz-India-Demo

@@ -11,6 +11,9 @@ export function ThemeSync() {
     const root = document.documentElement;
     if (theme === "lime") delete root.dataset.theme;
     else root.dataset.theme = theme;
+    return () => {
+      delete root.dataset.theme;
+    };
   }, [theme]);
   return null;
 }

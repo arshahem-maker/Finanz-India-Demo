@@ -1,11 +1,9 @@
+import { SurfaceBoundary } from "@/components/session/surface-boundary";
 import { BRAND } from "@/lib/brand-colors";
-import { ThemeSync } from "@/components/shop/theme-sync";
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Passion_One } from "next/font/google";
 import { LazyToaster } from "@/components/ui/lazy-toaster";
-import { PresenterShell } from "@/components/presenter/presenter-shell";
-import { AnonSessionBoot } from "@/components/session/anon-session-boot";
 import "./globals.css";
 
 // Passion One has no U+20B9 (₹) glyph in any subset: never put ₹ in Passion One text (MASTER_PROMPT_V2 §6.1).
@@ -40,11 +38,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${passionOne.variable} ${inter.variable} h-full`}>
       <body className="min-h-full">
-        <AnonSessionBoot />
         {/* Suspense lets the presenter read the URL during prerender of dynamic routes (lesson player). */}
-        <ThemeSync />
         <Suspense fallback={null}>
-          <PresenterShell>{children}</PresenterShell>
+          <SurfaceBoundary>{children}</SurfaceBoundary>
         </Suspense>
         <LazyToaster position="top-center" />
       </body>

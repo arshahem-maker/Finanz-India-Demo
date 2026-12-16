@@ -1,0 +1,104 @@
+[
+  {
+    "key": "it-first-run",
+    "route": "/it",
+    "observation": "Observed Kiwi, Fin, Zeno, custom nickname, then first money question. Inter 14/20.3, quick replies 13/18 weight 600, 38px high.",
+    "status": "pending implementation"
+  },
+  {
+    "key": "it-home",
+    "route": "/it/home",
+    "observation": "Complete experiment adds a four-item discovery banner. Sample counters 5, 5 and 18,000.",
+    "status": "pending implementation"
+  },
+  {
+    "key": "it-radar",
+    "route": "/it/radar",
+    "observation": "390x844 logical frame, radius 46. Personal, family and group scopes. Annual 40/42 weight 700. Yellow opportunity count 38/34.",
+    "status": "pending implementation"
+  },
+  {
+    "key": "it-radar-family",
+    "route": "/it/radar",
+    "observation": "Family control observed. Membership and privacy details require review.",
+    "status": "needs active capture"
+  },
+  {
+    "key": "it-radar-group",
+    "route": "/it/radar",
+    "observation": "Group control observed. Member transitions require review.",
+    "status": "needs active capture"
+  },
+  {
+    "key": "it-intro",
+    "route": "/it/radar",
+    "observation": "Monitoring, alert, choice, ongoing savings and autopilot introduction.",
+    "status": "needs active capture"
+  },
+  {
+    "key": "it-wallet",
+    "route": "/it/money",
+    "observation": "Connected example 16,659.71 EUR and four checked sources. Empty setup has four actions.",
+    "status": "pending implementation"
+  },
+  {
+    "key": "it-tips",
+    "route": "/lab/it",
+    "observation": "Two placements and 38 recommendations across five categories.",
+    "status": "pending implementation"
+  },
+  {
+    "key": "it-kiwi",
+    "route": "/it/ai",
+    "observation": "Conversation history, suggestions and microphone controls.",
+    "status": "pending implementation"
+  },
+  {
+    "key": "it-map",
+    "route": "/it/academy",
+    "observation": "Numbered nodes through 22 and 0/10 progression.",
+    "status": "needs active capture"
+  },
+  {
+    "key": "it-lesson",
+    "route": "/it/academy",
+    "observation": "Derived lesson card",
+    "status": "needs active capture"
+  },
+  {
+    "key": "it-quiz",
+    "route": "/it/academy",
+    "observation": "Derived answer feedback",
+    "status": "needs active capture"
+  },
+  {
+    "key": "it-streak",
+    "route": "/it/academy",
+    "observation": "Derived streak sheet",
+    "status": "needs active capture"
+  },
+  {
+    "key": "it-disconnected",
+    "route": "/it/radar",
+    "observation": "Missing-data prompt in all six product scenarios before connecting.",
+    "status": "pending implementation"
+  },
+  {
+    "key": "it-error",
+    "route": "/it/radar",
+    "observation": "Derived recoverable connector error",
+    "status": "needs active capture"
+  },
+  {
+    "key": "it-lab",
+    "route": "/lab/it",
+    "observation": "Experiment panel, phone and advice workbench.",
+    "status": "partial controls"
+  },
+  {
+    "key": "in-lab",
+    "route": "/lab/in",
+    "observation": "Derived India first salary fixture",
+    "status": "partial controls"
+  }
+]

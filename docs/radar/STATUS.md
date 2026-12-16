@@ -1,19 +1,10 @@
-# Finanz Radar v100 · release status
+# Radar release notes
 
-Single current index for the rebuild programme. Machine-readable mirror: `docs/radar/progress.json`.
-Authoritative per-phase evidence lives in each phase's pull request and in the release ledger kept outside Git.
-
-## Phase state
-
-| Phase | Scope                                          | State                                                                                                                                                                                                   | Branch                            | PR                     |
-| ----- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------- |
-| P00   | Baseline, release identity and smoke harness   | Merged, partial (see open items in `progress.json`)                                                                                                                                                     | `radar/p00-reference-and-release` | #109 (merge `6d26229`) |
-| P01   | Recover trust in progress, rewards and erasure | Code complete and verified locally and at the cloud boundary. Migrations `0018` and `0019` applied to production. Open: hosted staging concurrency, and the purchase flag switch (see `progress.json`). | `radar/p01-state-integrity`       | #110, #111             |
-| P02   | Design system and live phone shell             | Partial: scroll restored per tab, stray-state checks, segmented control. Reference capture blocked.                                                                                                     | `radar/p02-shell`                 | #113, #114             |
+See [the current phase index](../../PROGRESS.md) and [machine-readable status](progress.json). The sections below preserve P01 engineering evidence.
 
 ## Current flag state
 
-- No Radar feature flag exists yet. The live site serves the existing India experience.
+- NEXT_PUBLIC_RADAR_UNLOCK defaults off. The live site serves the existing India experience.
 - `RADAR_ATOMIC_SHOP` (server, default off): when `true`, purchases run as one transaction through migration `0019`, which is already applied. Leave it off until a separate decision turns it on.
 - P01 changes learner-visible behaviour (path bonus, queue, export, erase messages, Profile section, cross-tab sync) without a flag. Each one fixes a defect rather than adding a feature.
 
@@ -61,8 +52,6 @@ The production app and database now match. `RADAR_ATOMIC_SHOP` stays off until a
 - **Hosted staging is not used.** The concurrency and cloud checks run on a local Postgres and against a network double. Nothing has been run on a hosted staging project.
 - **Reference artifact not captured.** No pixel or interaction parity is claimed. See `PARITY.md`.
 - **Scope.** The brief describes 21 sequential phases. Each needs its own branch, PR, merge commit and verified deployment.
-- **Old spec in Git.** `MASTER_PROMPT.md` is tracked and describes the earlier product. The precedence note in `CLAUDE.md` and `AGENTS.md` is not yet updated.
-- **Two progress logs.** `PROGRESS.md` (root), `docs/PROGRESS.md` and `docs/IMPLEMENTATION_PROGRESS.md` still disagree. This file is the new index.
 - **Health is cloud-only.** `/api/health` returns 503 in local mode by design.
 
 ## Tests

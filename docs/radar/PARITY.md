@@ -1,22 +1,28 @@
-# Parity manifest
+# Radar evidence and engineering ownership
 
-Records what the reference looks like, where that knowledge came from, and what is not yet verified. Each row needs an observation source, an implementation status and an exception or disposition.
+The [state register](parity.json) distinguishes interactive observations from inferred screens. On 16 December 2026 the interactive viewer exposed a logical 390 × 844 phone with 46 px corners and an Inter base. The first-run assistant offered three names and custom entry. Six product shortcuts showed missing-data prompts, then example comparisons after sample connection. The separate automated capture client reached a verification page. No stored screenshot match or measured visual score is claimed.
 
-## Evidence status (P00)
+## Private comparison
 
-**No reference screen has been captured or compared in this phase.** The interactive reference lives at a share link that an automated browser was not used to open during P00. Nothing below is a measured match. The rows list what the brief asserts so that later phases can verify or reject each assertion.
+Run `node scripts/radar-board.mjs /absolute/private/directory` outside the public output tree with a dedicated existing evidence folder. The script writes its index.html there. For each register key, supply phone-interior PNGs named KEY.reference.png, KEY.build.png and KEY.diff.png. Regenerate after adding evidence. Select a state to inspect the images and vary the overlay. Missing evidence is reported directly.
 
-| Key   | Route                                      | Observed or derived               | Source                    | Implementation evidence                                   | Exception or disposition      |
-| ----- | ------------------------------------------ | --------------------------------- | ------------------------- | --------------------------------------------------------- | ----------------------------- |
-| R-000 | `/api/version`                             | Derived (engineering requirement) | Brief §4 release protocol | `src/app/api/version/route.ts`, `src/lib/release.test.ts` | Done in P00                   |
-| R-001 | Italian reference at `/it`                 | Observed in brief, not verified   | Brief §1                  | None                                                      | Open: needs capture           |
-| R-002 | Lab at `/lab/it` and `/lab/in`             | Derived (brief §1.2)              | Brief §1                  | None                                                      | Not started (P03)             |
-| R-003 | India default at `/` and `/in`             | Derived (brief §1.2)              | Brief §1                  | `/` exists; `/in` does not                                | Not started (P04 onward)      |
-| R-004 | Phone frame 390 × 844 CSS px, 46 px radius | Observed in brief, not verified   | Brief §5 table            | None                                                      | Open: needs capture           |
-| R-005 | Passion One display font, Inter base       | Observed in brief, not verified   | Brief §5 table            | Existing design lint restricts display font               | Open: check against reference |
+Store alongside each capture its state key, market, route, fixture and seed, clock, viewport, capture timestamp, build revision and observed action. Confirm active screens after transitions settle. Normalize font loading, scale and device chrome before comparison. Do not mask content. Record intentional departures and unresolved differences. Keep captures private.
 
-## Required capture (before P02 can claim parity)
+## Ownership and migration map
 
-- Screens: default first-run, Home, Radar in each scope, Radar introduction, I miei soldi, Smart Tips, Kiwi chat, Academy map, lesson card, quiz, streak sheet, and the disconnected and error states.
-- Each capture needs: market, route, state, fixture, test clock, viewport and evidence timestamp.
-- Captures of the reference must be kept out of Git unless the owner authorises them.
+| Domain | Responsible module | Contract and disposition |
+|---|---|---|
+| Entry and navigation | src/app/layout.tsx, src/components/session/surface-boundary.tsx, src/proxy.ts | Separate public and learner boot. Lab never mounts presenter shortcuts, account theme or sign-in. Preserve legacy links through cutover. |
+| Experiment workbench | src/app/lab, src/components/lab, src/lib/lab | Input from allowlisted public scenarios, output to URL and isolated fixtures. Expand presets in P03. |
+| Identity and private state | src/lib/store, src/lib/supabase, src/components/profile | Keep device ownership and queued operations separate from lab. Check export and deletion with P01. |
+| Brand and interaction | src/components/fz, src/app/globals.css, src/lib/brand-colors.ts | Migrate shell and components against measured evidence in P02. |
+| Learning | src/content/lessons, src/components/lesson, src/lib/learning-journey.ts | Preserve lesson IDs and progress. P04 and P05 rebuild first launch and the learning graph. |
+| Money and opportunities | src/components/tools, src/lib/money.ts | Keep calculators and replace fixture-only routes with typed financial workflows in P06–P15. |
+| Conversation | src/components/ask, src/app/api/ask | Reviewed answers and consent-scoped context for P11–P12. |
+| Partner simulation | src/lib/lead-client.ts, src/app/api/leads, src/app/api/partner | Keep idempotent demo receipts and explicit consent. P16 adds appointment states. |
+| Database | supabase/migrations, supabase/tests | Additive schema changes and isolated rollback checks. Never test using live learner records. |
+| Reporting and operations | src/components/engine, src/lib/forecast.ts, scripts/smoke-release.mjs | Separate aggregates and synthetic cohorts. P18 reconciles economics, P19–P20 verify cutover. |
+
+## Baseline gates
+
+Run `node scripts/check-radar-suites.mjs` to check Playwright discovery in both modes and the register. CI then executes both suites. The local suite exercises scenario persistence and the cloud-boundary suite blocks provider calls while checking both markets. Public build identity remains at /api/version.

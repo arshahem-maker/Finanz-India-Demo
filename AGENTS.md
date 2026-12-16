@@ -1,3 +1,5 @@
+The current Radar v100 brief supersedes conflicting legacy product directions in MASTER_PROMPT.md. See PROGRESS.md for current scope. Keep the private brief and reference imagery outside Git.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
