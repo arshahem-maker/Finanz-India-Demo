@@ -13,6 +13,7 @@
     "content:check": "vitest run --passWithNoTests src/content",
     "db:test": "vitest run --passWithNoTests supabase/tests",
     "scan:leaks": "node scripts/scan-leaks.mjs",
+    "smoke:release": "node scripts/smoke-release.mjs",
     "e2e": "playwright test --pass-with-no-tests",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
