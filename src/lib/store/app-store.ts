@@ -1,5 +1,6 @@
 "use client";
 
+import type { RadarChoice } from "@/lib/radar-unlock";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -69,6 +70,14 @@ export interface LocalLead {
   createdAt: string;
 }
 
+export interface LessonDraft {
+  index: number;
+  attempts: { questionId: string; choiceId: string }[];
+  polls: Record<string, string>;
+}
+
+export const EMPTY_DRAFT: LessonDraft = { index: 0, attempts: [], polls: {} };
+
 export interface AppState {
   hydrated: boolean;
   answers: OnboardingAnswers;
@@ -78,6 +87,10 @@ export interface AppState {
   hearts: number;
   heartsRefillAt: number | null;
   progress: Record<string, LessonProgress>;
+  /** Where the learner stopped in an unfinished lesson. Kept on this device until the lesson is finished. */
+  lessonDrafts: Record<string, LessonDraft>;
+  /** The learner's answer to the Radar unlock offer. Null until they choose. */
+  radarChoice: RadarChoice | null;
   activePath: PathId | null;
   checklists: Record<string, Record<string, ChecklistStatus>>;
   activities: { operationId: string; kind: "exercise_completed"; at: string }[];
@@ -136,6 +149,8 @@ export interface AppState {
   /** Apply the refill rule. Call on mount and before showing hearts. */
   tickHearts: (now: number) => void;
   /** Local record of a finished lesson. The server recomputes the same numbers in cloud mode. */
+  saveLessonDraft: (lessonId: string, patch: (prev: LessonDraft) => Partial<LessonDraft>) => void;
+  setRadarChoice: (choice: RadarChoice) => void;
   recordLesson: (lessonId: string, scorePercent: number | null, kiwis: number) => void;
   /** Local mode only: store a new lead (status created, then handed off in one step). */
   addLocalLead: (lead: LocalLead) => void;
@@ -159,6 +174,8 @@ const INITIAL = {
   hearts: 5,
   heartsRefillAt: null as number | null,
   progress: {} as Record<string, LessonProgress>,
+  lessonDrafts: {} as Record<string, LessonDraft>,
+  radarChoice: null as RadarChoice | null,
   activePath: null as PathId | null,
   checklists: {} as Record<string, Record<string, ChecklistStatus>>,
   activities: [] as { operationId: string; kind: "exercise_completed"; at: string }[],
@@ -299,7 +316,10 @@ export const useAppStore = create<AppState>()(
       recordLesson: (lessonId, scorePercent, kiwis) =>
         set((s) => {
           const prev = s.progress[lessonId] ?? { completed: false, bestScore: null, attempts: 0 };
+          const lessonDrafts = { ...s.lessonDrafts };
+          delete lessonDrafts[lessonId];
           return {
+            lessonDrafts,
             kiwis: s.kiwis + kiwis,
             streak: touchStreak(s.streak, istDayKey()),
             progress: {
@@ -315,6 +335,14 @@ export const useAppStore = create<AppState>()(
             },
           };
         }),
+
+      saveLessonDraft: (lessonId, patch) =>
+        set((s) => {
+          const prev = s.lessonDrafts[lessonId] ?? EMPTY_DRAFT;
+          return { lessonDrafts: { ...s.lessonDrafts, [lessonId]: { ...prev, ...patch(prev) } } };
+        }),
+
+      setRadarChoice: (radarChoice) => set({ radarChoice }),
 
       addLocalLead: (lead) => set((s) => ({ leads: { ...s.leads, [lead.ref]: lead } })),
 
@@ -367,6 +395,8 @@ export const useAppStore = create<AppState>()(
         hearts: s.hearts,
         heartsRefillAt: s.heartsRefillAt,
         progress: s.progress,
+        lessonDrafts: s.lessonDrafts,
+        radarChoice: s.radarChoice,
         activePath: s.activePath,
         checklists: s.checklists,
         activities: s.activities,

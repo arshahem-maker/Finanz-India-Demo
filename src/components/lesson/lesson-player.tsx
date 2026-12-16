@@ -30,18 +30,13 @@ import { playSound } from "@/lib/sound";
 import { shareImage } from "@/lib/share";
 import { inrWords, formatINR } from "@/lib/money";
 import { sipFutureValue, SIP_RATE_CHIPS } from "@/lib/sip";
-import { useAppStore } from "@/lib/store/app-store";
+import { useAppStore, EMPTY_DRAFT, type LessonDraft } from "@/lib/store/app-store";
 import { currentLessonOwner, queueLessonSync } from "@/lib/store/lesson-sync";
 import { ensureAnonymousSession } from "@/lib/supabase/anonymous";
 import { useHydrated } from "@/lib/store/use-hydrated";
 import { cn } from "@/lib/utils";
 import { CardTransition } from "@/components/lesson/card-transition";
 import { HeartLossBadge } from "@/components/lesson/heart-loss";
-
-interface Attempt {
-  questionId: string;
-  choiceId: string;
-}
 
 /** Stories reuse the player but record nothing: no progress, no kiwis, no server call. */
 export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?: boolean }) {
@@ -58,9 +53,20 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
   const mode = useAppStore((s) => s.mode);
   const progress = useAppStore((s) => s.progress);
 
-  const [index, setIndex] = useState(0);
-  const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [polls, setPolls] = useState<Record<string, string>>({});
+  // The lesson position lives in the store, so leaving or reloading resumes on the same card with the same
+  // answers. A story is never resumed.
+  const savedDraft = useAppStore((s) => s.lessonDrafts[lesson.id]);
+  const saveLessonDraft = useAppStore((s) => s.saveLessonDraft);
+  const [storyDraft, setStoryDraft] = useState<LessonDraft>(EMPTY_DRAFT);
+  const draft = story ? storyDraft : (savedDraft ?? EMPTY_DRAFT);
+  const updateDraft = (patch: (prev: LessonDraft) => Partial<LessonDraft>) => {
+    if (story) setStoryDraft((prev) => ({ ...prev, ...patch(prev) }));
+    else saveLessonDraft(lesson.id, patch);
+  };
+  // Content can change between visits: stay inside the lesson and drop answers to questions that are gone.
+  const index = Math.min(draft.index, lesson.cards.length - 1);
+  const attempts = draft.attempts.filter((a) => lesson.cards.some((c) => c.type === "quiz" && c.id === a.questionId));
+  const polls = draft.polls;
   const [results, setResults] = useState<{ accuracy: number | null; kiwis: number } | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [continueWithoutHearts, setContinueWithoutHearts] = useState(false);
@@ -96,7 +102,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
       void finish();
       return;
     }
-    setIndex((i) => i + 1);
+    updateDraft(() => ({ index: index + 1 }));
   }
 
   async function finish() {
@@ -149,7 +155,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
   }
 
   function answerQuiz(questionId: string, choiceId: string) {
-    setAttempts((prev) => [...prev, { questionId, choiceId }]);
+    updateDraft((prev) => ({ attempts: [...prev.attempts, { questionId, choiceId }] }));
     if (isCorrect(lesson, questionId, choiceId)) {
       haptic(12);
       playSound("ding");
@@ -162,7 +168,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
   }
 
   // Lesson 1 opens on a dark "Ready to begin?" moment (MASTER_PROMPT_V2 §9.3).
-  if (lesson.id === "welcome-to-finanz" && !introDone) {
+  if (lesson.id === "welcome-to-finanz" && !introDone && !savedDraft && !results) {
     return (
       <FullScreenMoment
         headline="Ready to begin?"
@@ -190,7 +196,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
           <X aria-hidden="true" className="size-4.5" />
         </button>
         <div className="flex-1 px-2">
-          <ProgressBar value={(index + (results ? 1 : 0)) / total} label="Lesson progress" />
+          <ProgressBar value={results ? 1 : index / total} label="Lesson progress" />
         </div>
         <div className="relative">
           {/* Re-mounted on every lost heart, so the flash and the floating badge play again. */}
@@ -226,7 +232,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
             kiwis={results.kiwis}
             onContinue={() => router.push("/home")}
           />
-        ) : hearts === 0 && !continueWithoutHearts && card?.type === "quiz" && !answeredQuizIds.has(card.id) ? (
+        ) : hearts === 0 && !continueWithoutHearts && lesson.pathId !== "shield-path" && card?.type === "quiz" && !answeredQuizIds.has(card.id) ? (
           <OutOfHearts
             heartsRefillAt={heartsRefillAt}
             practiceAvailable={Object.values(progress).some((p) => p.completed)}
@@ -240,7 +246,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
             card={card}
             lessonId={lesson.id}
             pollChoice={card?.type === "poll" ? polls[card.id] : undefined}
-            onPollAnswer={(optionId) => { if (card?.type === "poll") setPolls((current) => ({ ...current, [card.id]: optionId })); }}
+            onPollAnswer={(optionId) => { if (card?.type === "poll") updateDraft((prev) => ({ polls: { ...prev.polls, [card.id]: optionId } })); }}
             displayName={displayName}
             answered={card?.type === "quiz" ? answeredQuizIds.has(card.id) : false}
             chosen={
@@ -267,7 +273,7 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
             <h2 id="leave-title" className="text-2xl font-bold uppercase">
               Leave the lesson?
             </h2>
-            <p className="text-ink-500 mt-2 text-sm">Your progress in this lesson will be lost.</p>
+            <p className="text-ink-500 mt-2 text-sm">{story ? "Your place in this story will be lost." : "Your place is saved on this device. You can carry on later."}</p>
             <div className="mt-6 flex gap-3">
               <button
                 type="button"
