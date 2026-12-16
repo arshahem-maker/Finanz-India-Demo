@@ -145,3 +145,7 @@ The rebuild requires transactional rewards and purchases. The production migrati
 ## D-021 · Receipt replay and browser data
 
 Operation receipts remain immutable. Completion and onboarding responses now include a fresh owner-scoped balance read, including on replay. The browser ignores a reply predating a confirmed purchase. The client timestamp remains a heuristic across simultaneous tabs. Exports distinguish browser and service copies. On a service-enabled build, temporary offline mode never substitutes local-only deletion for a failed remote erase.
+
+## Native shell and release boundary
+
+The normal mobile viewport omits pretend system chrome. Larger displays fit a 390 by 844 mock phone. Home and path share illustrative topics. The native sample routes and lab comparison are intentionally isolated from learner storage and auth refresh. Only public navigation IDs enter history. A simulation notice takes space above the content. Press and sheet timings of 120 and 280 ms are proposed. A reduced-motion preference disables both. Tip saves last for the current mounted sample only until the recommendation phase.

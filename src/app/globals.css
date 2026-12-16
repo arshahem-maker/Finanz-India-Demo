@@ -265,3 +265,23 @@
     transform: translateX(6px);
   }
 }
+
+/* Radar v100. Scoped to sample surfaces until cutover. */
+[data-radar] {
+  --r-ink: #0e0f0c;
+  --r-forest: #17380e;
+  --r-dark: #061700;
+  --r-pale: #f2f7ee;
+  --r-accent: #88e649;
+  --r-count: #ffc400;
+  --r-alert: #ff8a80;
+  --r-muted: #98a692;
+  --r-soft: #f0f1ee;
+  --r-paper: #fff;
+  --r-device: #12150f;
+  --r-glow: #00b100;
+  --r-edge: #041d04;
+  --r-map: #507c39;
+  --r-shadow: #29431b;
+  --r-secondary: #50574a;
+}

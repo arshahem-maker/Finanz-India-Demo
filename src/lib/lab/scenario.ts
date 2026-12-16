@@ -94,7 +94,7 @@ export function parseScenario(
   const rawPreset = get("preset");
   let preset: PresetId = "it-complete";
   if (rawPreset !== undefined) {
-    if (rawPreset in PRESETS) preset = rawPreset as PresetId;
+    if (Object.hasOwn(PRESETS, rawPreset)) preset = rawPreset as PresetId;
     else issues.push({ kind: "unknown_preset", value: rawPreset });
   }
   const scenario = defaultScenario(preset);
@@ -114,7 +114,7 @@ export function parseScenario(
 
   const on = get("switches")?.split(",").filter(Boolean) ?? [];
   for (const id of on) {
-    if (id in SWITCHES) scenario.switches[id as SwitchId] = true;
+    if (Object.hasOwn(SWITCHES, id)) scenario.switches[id as SwitchId] = true;
   }
 
   for (const [first, second] of CONFLICTS) {

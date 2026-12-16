@@ -1,5 +1,6 @@
 "use client";
 
+import { isSampleSurface } from "@/lib/lab/surface";
 import type { RadarChoice } from "@/lib/radar-unlock";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -195,7 +196,7 @@ const INITIAL = {
 };
 
 function onLabPage() {
-  return typeof window !== "undefined" && window.location.pathname.startsWith("/lab/");
+  return typeof window !== "undefined" && isSampleSurface(window.location.pathname);
 }
 
 export const useAppStore = create<AppState>()(

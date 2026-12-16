@@ -1,3 +1,4 @@
+import { isSampleSurface } from "@/lib/lab/surface";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getOffer } from "@/content/offers";
@@ -17,7 +18,8 @@ export async function proxy(request: NextRequest) {
   if (lab && !(LAB_MARKETS as readonly string[]).includes(lab[1])) {
     return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
   }
-  if (!supabaseConfigured()) return NextResponse.next();
+  if (isSampleSurface(request.nextUrl.pathname) || !supabaseConfigured())
+    return NextResponse.next();
   return refreshSupabaseSession(request);
 }
 

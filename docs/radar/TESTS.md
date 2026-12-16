@@ -134,3 +134,7 @@ The e2e specs seed stored state directly. That is a setup shortcut, labelled in 
 Reproduced four failures before correction. The store suites cover stale shop and freeze replies, closed-over queue snapshots and retry loops after session changes. The cloud browser suite covers mixed device and service exports, previous offline mode and session cleanup failure. The shop handler test uses a stubbed identity with the actual SQL function in PGlite. scripts/ci-races.sh uses a network-isolated disposable Postgres 17 instance with 19 migrations.
 
 A dropped cosmetic purchase response triggers a read-only ownership check. Browser coverage verifies one spend and a usable frame after recovery.
+
+## P02 native shell follow-up
+
+The model tests lock v100 palette measurements, variant ordering, isolated routes and currency handling. The browser suite covers both markets, keyboard, native dialogs, device rotation, scroll restoration, reload, focus, repeated dismissal and axe. The cloud-boundary suite rejects attempted writes, service traffic or learner storage on sample routes. Negative controls found a progress button name mismatch and a 42px device overrun after rotation at 1280 by 720.

@@ -55,3 +55,10 @@ built and checked without the reference capture, and records everything else as 
 3. Timer checks across route changes (P19 hardening).
 4. Variant-aware tab order and labels, when P03 provides variants.
 5. The §5 screenshot comparison, once the capture exists.
+
+## Native follow-up superseding the first slice
+
+- Inter, status row and counters, one scroll container, separate Radar button and variant-aware bar. The default width is 390 with a 46px desktop corner radius. The 291 by 71 bar floats 35px above the edge. Variant B inserts Smart Tips between money and space. My space switches variants.
+- Lab phone comparison uses view=phone. Native /it and /in have no operator panel. Small screens use the native viewport. An explicit simulation notice and accessible buttons are intentional deviations.
+- The sample map, money breakdown, saved tip and Radar lock demonstrate navigation. Full curricular content, unlock, wallet and recommendation decisions belong to later phases. The legacy learner routes keep their own records.
+- Browser tests cover the back action, focus, rotation and scroll restoration. Interactive measurements and private implementation screenshots are distinct from reference pixel comparison, which remains open.
