@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { BookOpen, House, ShoppingBag, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
 
-const TABS: { href: string; label: string; icon: LucideIcon; centre?: boolean }[] = [
+import { readScroll, rememberTabScroll } from "@/lib/tab-scroll";
+
+export const TABS: { href: string; label: string; icon: LucideIcon; centre?: boolean }[] = [
   { href: "/home", label: "Home", icon: House },
   { href: "/academy", label: "Academy", icon: BookOpen },
   { href: "/ai", label: "Finanz AI", icon: Sparkles, centre: true },
@@ -24,7 +26,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 bg-surface pb-[env(safe-area-inset-bottom)] shadow-tab"
+      className="bg-surface shadow-tab fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto grid h-16 max-w-[430px] grid-cols-5 items-center">
         {TABS.map((tab) => {
@@ -35,9 +37,10 @@ export function TabBar() {
               <li key={tab.href} className="flex justify-center">
                 <Link
                   href={tab.href}
+                  onClick={() => rememberTabScroll(pathname, readScroll())}
                   aria-label={tab.label}
                   aria-current={active ? "page" : undefined}
-                  className="-mt-2.5 grid size-[60px] place-items-center rounded-full border-4 border-surface bg-grass-dark text-surface transition-transform active:scale-[0.94]"
+                  className="border-surface bg-grass-dark text-surface -mt-2.5 grid size-[60px] place-items-center rounded-full border-4 transition-transform active:scale-[0.94]"
                 >
                   <Icon className="size-7" strokeWidth={1.75} aria-hidden />
                 </Link>
@@ -48,14 +51,15 @@ export function TabBar() {
             <li key={tab.href} className="flex justify-center">
               <Link
                 href={tab.href}
+                onClick={() => rememberTabScroll(pathname, readScroll())}
                 aria-label={tab.label}
                 aria-current={active ? "page" : undefined}
-                className="relative grid size-12 place-items-center rounded-full text-forest"
+                className="text-forest relative grid size-12 place-items-center rounded-full"
               >
                 {active ? (
                   <motion.span
                     layoutId="tab-active"
-                    className="absolute inset-0 rounded-full bg-lime"
+                    className="bg-lime absolute inset-0 rounded-full"
                     transition={{ type: "spring", stiffness: 500, damping: 38 }}
                   />
                 ) : null}
