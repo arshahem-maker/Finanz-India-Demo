@@ -62,3 +62,9 @@ See `TESTS.md`.
 P01 recovery released via [#119](https://github.com/arshahem-maker/Finanz-India-Demo/pull/119#issuecomment-7778926079) at 83464f2. Both CI runs passed. The two-parent release served the verified version and healthy cloud mode.
 
 The new sample entry points are /it and /in. Lab reviewers can open the same component with view=phone. The existing learner root stays in service until cutover. No schema or flag changes.
+
+## P03 workbench follow-up
+
+P02 [native shell](https://github.com/arshahem-maker/Finanz-India-Demo/pull/120#issuecomment-7779561676) and [paint repair](https://github.com/arshahem-maker/Finanz-India-Demo/pull/121#issuecomment-7779766088) shipped. Main at c98c25d passed with retained Lighthouse reports and a Home LCP of 1285 ms in CI.
+
+Both labs mount the shared phone. The searchable panel controls the active sample and supports a public preset link. A 38-item catalog previews the selected subject. Product-specific eligibility, recommendations, first launch and downstream partner experiences are separate phases.

@@ -50,3 +50,7 @@ fixture clock and deterministic replay. This slice builds the core that the rest
 | An unknown preset falls back and says so                                                                         | same                           | Passed                |
 | An unknown market is 404                                                                                         | same                           | Passed                |
 | The stored learner record is unchanged after lab use                                                             | same                           | Passed                |
+
+## Follow-up replacing the initial control list
+
+The responsive comparison canvas combines a searchable control drawer, a shared live phone, and an optional recommendation bank. Select the full version for four additional shortcuts. The display is a simulation. The phone renders the latest experiment preview. Missing product panels use sample descriptions until their owning phases ship. The icons preview the nine expression states. The recommendation bank contains all 38 short bilingual topics, grouped by type and area. Its selection and Home preview are implemented. The five-field detail, queue and lifecycle belong to P09.

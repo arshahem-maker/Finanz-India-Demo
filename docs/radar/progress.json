@@ -32,9 +32,9 @@
       "id": "P02",
       "title": "Design system and live phone shell",
       "state": "released-partial",
-      "branch": "radar/p02-shell",
-      "pr": 114,
-      "mergeSha": "3189bcf83cc2ddcbcd849ceeb0663ef733169cd8",
+      "branch": "radar/p02-home-paint",
+      "pr": 121,
+      "mergeSha": "c98c25dabeeb7fdc2769bc1a31dd52b0eec5556f",
       "openItems": [
         "Full private visual comparison across reference states",
         "Audit timers when animation and audio are wired in P19",
@@ -49,11 +49,9 @@
       "pr": 115,
       "mergeSha": "ae6b3c366b7bb92b7216ced42da794013d835b75",
       "openItems": [
-        "the remaining switches and profile modes",
-        "navigators and tutorial replay",
-        "interaction census of every control",
-        "narrow-screen layout of the panel and drawer",
-        "LATAM and US simulations"
+        "Route scenario previews into product journeys as P04 to P16 ship",
+        "Full recommendation decisions and deck in P09",
+        "Replace expression icons with finished assistant art in P11"
       ]
     },
     {

@@ -62,3 +62,23 @@ test("a tab comes back at the scroll position it was left at", async ({ page }) 
   await expect(page).toHaveURL(/\/home$/);
   await expect.poll(() => scrollY(page)).toBe(left);
 });
+
+test("the presenter reserves QR space before the image arrives and keeps it after loading", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "The presenter rail is desktop only.");
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const box = document.querySelector('[data-testid="presenter-qr"]');
+      if (!box || box.querySelector("img") || !box.clientHeight) return;
+      sessionStorage.setItem("test-qr-height", String(box.clientHeight));
+      observer.disconnect();
+    });
+    observer.observe(document, { subtree: true, childList: true, attributes: true });
+  });
+  await page.goto("/home");
+  await expect(page.getByAltText("QR code to open this prototype on a phone")).toBeVisible();
+  const initial = await page.evaluate(() => Number(sessionStorage.getItem("test-qr-height")));
+  expect(initial).toBe(96);
+  expect((await page.getByTestId("presenter-qr").boundingBox())?.height).toBe(initial);
+});

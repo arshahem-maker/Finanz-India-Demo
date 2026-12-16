@@ -142,3 +142,9 @@ The model tests lock v100 palette measurements, variant ordering, isolated route
 ## P02 Home performance repair
 
 The first main run of #120 failed the Home LCP limit at 2809 ms. Three local repeat measurements gave 1292, 2565 and 2573 ms. Lighthouse identified open-book.webp as the largest element, discoverable only after hydration. The repair preloads that 2258-byte illustration on Home. With identical settings, three local runs gave 1283, 2187 and 2191 ms. The latter two still warned about script transfer at 275446 bytes versus 271360. The independent gzip check passed at 261.1 KB of 265 KB. These are lab measurements, not field performance. Report upload now explicitly includes only Lighthouse reports and assertion results in the hidden output directory. No thresholds changed.
+
+## P03 controls
+
+The lab tests check 98 selectable experiment controls on mobile and desktop, both version modes, a second independent ordinary tab, calendar arithmetic, conflicting combinations, reset, the full category totals and a filtered recommendation preview. The previous checkbox test now clicks the conflicting switch and verifies it remains off because the reducer rejects the choice synchronously. A check action requires a successful toggle, which would violate this assertion. The short-screen toggle was moved outside the drawer scroll area after visual inspection.
+
+Under load the presenter QR appeared between a wheel scroll and tab activation, growing the page by 116px. Reserve the 96px row and its 20px spacing. An observer checks the empty row and compares the loaded height. Five repeat runs of both desktop checks passed.
