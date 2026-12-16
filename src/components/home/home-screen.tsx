@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { RadarUnlockCard } from "@/components/home/radar-unlock-card";
 import { StreakSheet } from "@/components/home/streak-sheet";
 import { useRouter } from "next/navigation";
 
@@ -120,6 +121,8 @@ export function HomeScreen() {
         buttonLabel={buttonLabel}
         href={journey.nextHref}
       />
+
+      <RadarUnlockCard />
 
       <div className="flex gap-3">
         <motion.div className="flex flex-1" initial={reduced ? false : { y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: reduced ? 0 : 0.3, duration: 0.25 }}>

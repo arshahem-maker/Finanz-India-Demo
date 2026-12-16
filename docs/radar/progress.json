@@ -80,11 +80,6 @@
       ]
     },
     {
-      "id": "P05",
-      "title": "Academy, home path, streaks and unlock",
-      "state": "not-started"
-    },
-    {
       "id": "P06",
       "title": "Personal, family and group Radar",
       "state": "not-started"
@@ -158,6 +153,18 @@
       "id": "P20",
       "title": "Final cutover, cleanup and release proof",
       "state": "not-started"
+    },
+    {
+      "id": "P05",
+      "title": "Academy, home path, streaks and unlock",
+      "state": "in-progress",
+      "branch": "radar/p05-learning",
+      "openItems": [
+        "path map and numbered nodes",
+        "ten-lesson browser journey",
+        "shield path zero-hearts test",
+        "midnight, offline and age-status checks"
+      ]
     }
   ]
 }
