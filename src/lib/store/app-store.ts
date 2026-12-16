@@ -34,6 +34,8 @@ export type SyncAction = {
   ownerId?: string | null;
   allowInitialBinding?: boolean;
   answers: OnboardingAnswers & { isAdult: true; onboardedAt: string };
+  /** Set when the server rejected this action for a reason a retry cannot fix. It stays on the device with its reason. */
+  quarantine?: { code: string; at: string };
 };
 
 export interface PendingLesson {
@@ -43,6 +45,8 @@ export interface PendingLesson {
   attempts: { questionId: string; choiceId: string }[];
   polls?: { id: string; optionId: string }[];
   checklists?: { id: string; version: 1; items: { id: string; status: ChecklistStatus }[] }[];
+  /** Set when the server rejected this completion for a reason a retry cannot fix. The item stays on the device. */
+  quarantine?: { code: string; at: string };
 }
 
 export interface LessonProgress {
@@ -103,9 +107,11 @@ export interface AppState {
   setSoundOn: (on: boolean) => void;
   setHapticsOn: (on: boolean) => void;
   ackSync: (ids: string[]) => void;
+  quarantineSync: (id: string, code: string) => void;
   bindSyncOwner: (id: string, ownerId: string) => void;
   queueLesson: (lesson: PendingLesson) => void;
   ackLesson: (operationId: string) => void;
+  quarantineLesson: (operationId: string, code: string) => void;
   reconcile: (stats: { kiwis: number; hearts: number; streak?: StreakState }) => void;
   setMode: (mode: DataMode) => void;
   /** A wrong quiz answer: one heart less, refill clock started. */
@@ -168,8 +174,19 @@ export const useAppStore = create<AppState>()(
       setAdult: (value) => set({ isAdult: value }),
       setAnswer: (patch) => set((s) => ({ answers: { ...s.answers, ...patch } })),
       setActivePath: (activePath) => set({ activePath }),
-      setChecklistItem: (key, itemId, status) => set((s) => ({ checklists: { ...s.checklists, [key]: { ...s.checklists[key], [itemId]: status } } })),
-      recordExercise: (operationId) => set((s) => ({ activities: s.activities.some((activity) => activity.operationId === operationId) ? s.activities : [...s.activities, { operationId, kind: "exercise_completed", at: new Date().toISOString() }] })),
+      setChecklistItem: (key, itemId, status) =>
+        set((s) => ({
+          checklists: { ...s.checklists, [key]: { ...s.checklists[key], [itemId]: status } },
+        })),
+      recordExercise: (operationId) =>
+        set((s) => ({
+          activities: s.activities.some((activity) => activity.operationId === operationId)
+            ? s.activities
+            : [
+                ...s.activities,
+                { operationId, kind: "exercise_completed", at: new Date().toISOString() },
+              ],
+        })),
       setPayday: (payday) => set((s) => ({ answers: { ...s.answers, payday } })),
       setSoundOn: (soundOn) => set({ soundOn }),
       setHapticsOn: (hapticsOn) => set({ hapticsOn }),
@@ -183,9 +200,35 @@ export const useAppStore = create<AppState>()(
         })),
 
       ackSync: (ids) => set((s) => ({ pending: s.pending.filter((a) => !ids.includes(a.id)) })),
-      bindSyncOwner: (id, ownerId) => set((s) => ({ pending: s.pending.map((action) => action.id === id && !action.ownerId && action.allowInitialBinding ? { ...action, ownerId, allowInitialBinding: false } : action) })),
+      quarantineSync: (id, code) =>
+        set((s) => ({
+          pending: s.pending.map((a) =>
+            a.id === id && !a.quarantine
+              ? { ...a, quarantine: { code, at: new Date().toISOString() } }
+              : a,
+          ),
+        })),
+      bindSyncOwner: (id, ownerId) =>
+        set((s) => ({
+          pending: s.pending.map((action) =>
+            action.id === id && !action.ownerId && action.allowInitialBinding
+              ? { ...action, ownerId, allowInitialBinding: false }
+              : action,
+          ),
+        })),
       queueLesson: (lesson) => set((s) => ({ pendingLessons: [...s.pendingLessons, lesson] })),
-      ackLesson: (operationId) => set((s) => ({ pendingLessons: s.pendingLessons.filter((item) => item.operationId !== operationId) })),
+      ackLesson: (operationId) =>
+        set((s) => ({
+          pendingLessons: s.pendingLessons.filter((item) => item.operationId !== operationId),
+        })),
+      quarantineLesson: (operationId, code) =>
+        set((s) => ({
+          pendingLessons: s.pendingLessons.map((item) =>
+            item.operationId === operationId && !item.quarantine
+              ? { ...item, quarantine: { code, at: new Date().toISOString() } }
+              : item,
+          ),
+        })),
       reconcile: (stats) =>
         set({
           kiwis: stats.kiwis,
@@ -241,7 +284,10 @@ export const useAppStore = create<AppState>()(
               ...s.progress,
               [lessonId]: {
                 completed: true,
-                bestScore: scorePercent === null ? prev.bestScore : Math.max(prev.bestScore ?? 0, scorePercent),
+                bestScore:
+                  scorePercent === null
+                    ? prev.bestScore
+                    : Math.max(prev.bestScore ?? 0, scorePercent),
                 attempts: prev.attempts + 1,
               },
             },

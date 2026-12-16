@@ -3,11 +3,17 @@
 import { useAppStore, type PendingLesson } from "./app-store";
 import type { StreakState } from "@/lib/gamification";
 
+type Stats = { kiwis: number; hearts: number; streak?: StreakState };
+
 let flushing = false;
 let retry: ReturnType<typeof setTimeout> | null = null;
 let failures = 0;
 let controller: AbortController | null = null;
 let sealed = false;
+
+/** Statuses a retry cannot fix. The item is quarantined on the device and the rest of the queue carries on. */
+const PERMANENT = new Set([400, 403, 404, 422]);
+const MAX_RETRY_AFTER_MS = 60_000;
 
 /** Read the existing session only. Never create or switch an identity for queued work. */
 export async function currentLessonOwner(): Promise<string | null> {
@@ -37,34 +43,111 @@ export function cancelLessonSync(): void {
   retry = null;
 }
 
+type SendResult =
+  | { kind: "ok"; stats: Stats }
+  | { kind: "quarantine"; code: string }
+  | { kind: "session" }
+  | { kind: "retry"; retryAfterMs: number | null };
+
+async function sendLesson(action: PendingLesson, signal: AbortSignal): Promise<SendResult> {
+  let response: Response;
+  try {
+    response = await fetch("/api/lessons/complete", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        lessonId: action.lessonId,
+        expectedUserId: action.userId,
+        attempts: action.attempts,
+        polls: action.polls ?? [],
+        checklists: action.checklists ?? [],
+        operationId: action.operationId,
+      }),
+      signal,
+    });
+  } catch (error) {
+    if (signal.aborted) throw error; // the caller stops quietly on an aborted flush
+    return { kind: "retry", retryAfterMs: null }; // offline or the network dropped: the same operation id is safe to resend
+  }
+
+  if (response.ok) {
+    const body = (await response.json().catch(() => null)) as { stats?: Stats } | null;
+    // A success without stats is treated as transient: the server is idempotent per operation id, so a resend is safe.
+    if (!body?.stats) return { kind: "retry", retryAfterMs: null };
+    return { kind: "ok", stats: body.stats };
+  }
+  if (response.status === 401) return { kind: "session" };
+  if (PERMANENT.has(response.status)) {
+    const body = (await response.json().catch(() => null)) as { error?: { code?: string } } | null;
+    return { kind: "quarantine", code: body?.error?.code ?? `http_${response.status}` };
+  }
+  const header = Number(response.headers.get("retry-after"));
+  const retryAfterMs =
+    Number.isFinite(header) && header > 0 ? Math.min(header * 1000, MAX_RETRY_AFTER_MS) : null;
+  return { kind: "retry", retryAfterMs };
+}
+
+function pendingFor(userId: string): PendingLesson[] {
+  return useAppStore
+    .getState()
+    .pendingLessons.filter((item) => item.userId === userId && !item.quarantine);
+}
+
 export async function flushLessonSync(): Promise<void> {
   if (sealed || flushing || process.env.NEXT_PUBLIC_FORCE_LOCAL_MODE === "true") return;
   flushing = true;
   controller = new AbortController();
+  const { signal } = controller;
+  let transient: { retryAfterMs: number | null } | null = null;
+  let newest: Stats | null = null;
   try {
     const userId = await currentLessonOwner();
-    if (!userId || controller.signal.aborted) return;
-    const actions = useAppStore.getState().pendingLessons.filter((item) => item.userId === userId);
-    for (const action of actions) {
-      if (controller.signal.aborted || (await currentLessonOwner()) !== userId || !useAppStore.getState().pendingLessons.some((item) => item.operationId === action.operationId)) return;
-      const response = await fetch("/api/lessons/complete", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ lessonId: action.lessonId, expectedUserId: action.userId, attempts: action.attempts, polls: action.polls ?? [], checklists: action.checklists ?? [], operationId: action.operationId }),
-        signal: controller.signal,
-      });
-      if (!response.ok) throw new Error(`Completion sync failed (${response.status})`);
-      const body = await response.json() as { stats: { kiwis: number; hearts: number; streak?: StreakState } };
-      if (controller.signal.aborted || (await currentLessonOwner()) !== userId || !useAppStore.getState().pendingLessons.some((item) => item.operationId === action.operationId)) return;
-      useAppStore.getState().ackLesson(action.operationId);
-      useAppStore.getState().reconcile(body.stats);
+    if (!userId || signal.aborted) return;
+    const stillOwned = async (operationId: string) =>
+      !signal.aborted &&
+      (await currentLessonOwner()) === userId &&
+      pendingFor(userId).some((item) => item.operationId === operationId);
+
+    for (const action of pendingFor(userId)) {
+      if (!(await stillOwned(action.operationId))) return;
+      const result = await sendLesson(action, signal);
+      if (signal.aborted || !(await stillOwned(action.operationId))) return;
+
+      if (result.kind === "ok") {
+        useAppStore.getState().ackLesson(action.operationId);
+        newest = result.stats; // the server replies in order for one owner, so the last reply is the newest balance
+        continue;
+      }
+      if (result.kind === "quarantine") {
+        // One bad item must not hold up the others. It stays on the device with its reason.
+        useAppStore.getState().quarantineLesson(action.operationId, result.code);
+        continue;
+      }
+      if (result.kind === "session") return; // not signed in for this owner: keep everything and wait for a session
+      transient = { retryAfterMs: result.retryAfterMs };
+      break;
     }
+
+    // Reconcile the balance only when nothing sendable is left, so an optimistic reward still waiting in the queue is not wiped.
+    if (newest && pendingFor(userId).length === 0) useAppStore.getState().reconcile(newest);
     failures = 0;
   } catch (error) {
-    if (controller?.signal.aborted) return;
-    failures += 1;
+    if (signal.aborted) return;
+    transient = { retryAfterMs: null };
     console.warn("Lesson sync deferred", error instanceof Error ? error.message : error);
-    if (!retry) retry = setTimeout(() => { retry = null; void flushLessonSync(); }, Math.min(30000, 2000 * 2 ** Math.min(failures - 1, 4)) + Math.random() * 500);
-  } finally { flushing = false; controller = null; }
+  } finally {
+    flushing = false;
+    controller = null;
+    if (transient && !retry && !signal.aborted) {
+      failures += 1;
+      const backoff = Math.min(30000, 2000 * 2 ** Math.min(failures - 1, 4)) + Math.random() * 500;
+      const delay = transient.retryAfterMs ?? backoff;
+      retry = setTimeout(() => {
+        retry = null;
+        void flushLessonSync();
+      }, delay);
+    }
+  }
 }
 
 export function queueLessonSync(action: PendingLesson): void {
