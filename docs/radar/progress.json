@@ -67,7 +67,17 @@
     {
       "id": "P04",
       "title": "Acquisition, first launch and Kiwi identity",
-      "state": "not-started"
+      "state": "in-progress-partial",
+      "branch": "radar/p04-first-run",
+      "pr": null,
+      "mergeSha": null,
+      "openItems": [
+        "India first-job choices and wording review",
+        "assistant naming",
+        "skip and return, resume",
+        "screen-reader and identity checks",
+        "consent-step measurement"
+      ]
     },
     {
       "id": "P05",

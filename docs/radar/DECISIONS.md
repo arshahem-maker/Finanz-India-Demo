@@ -120,3 +120,9 @@ Each entry: conflict, evidence, decision, rejected alternative, user impact, rev
 
 - **Conflict.** A controlled checkbox does not change until the server round trip finishes, so a check in a browser test fails.
 - **Decision.** React's optimistic state shows the change at once, and the address bar follows.
+
+## D-018 · The sample lesson is a shortcut, not a replacement for onboarding
+
+- **Conflict.** The brief wants useful content within three taps, with a sample, and without asking personal questions first. The questionnaire took six or more taps.
+- **Decision.** The first screen offers "Show me a sample lesson first". Lessons do not need onboarding, and the sample collects nothing personal. The questionnaire stays available.
+- **Reversible.** Yes: remove the button.

@@ -1,99 +1,109 @@
-# Finanz India: progress
+# Finanz Radar v100 · progress
 
-Live: https://finanz-india-demo.vercel.app
-Repo: https://github.com/arshahem-maker/Finanz-India-Demo
-Spec: [MASTER_PROMPT.md](MASTER_PROMPT.md). Detailed phase log: [docs/PROGRESS.md](docs/PROGRESS.md). Decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
+Single current progress index. Each phase's full evidence lives in its PR and in `docs/radar/`.
 
-Last updated: 12 Dec 2026.
+- Live site: https://finanz-india-demo.vercel.app
+- Repository: https://github.com/arshahem-maker/Finanz-India-Demo
+- Brief: `MASTER_PROMPT.md` (older product spec, still in Git) and the Radar v100 execution brief kept outside Git.
+- Machine-readable mirror: `docs/radar/progress.json`.
+- Detailed indexes: `docs/radar/STATUS.md`, `docs/radar/TESTS.md`, `docs/radar/DECISIONS.md`, `docs/PROGRESS.md` (legacy app log).
+
+Last updated: 16 December 2026.
 
 ## Where we are
 
-**Current stage: Phase 4 is done and verified on production. Next: Phase 5 (offer, handoff, partner simulator, signed postback, done screen).**
+**Radar P04 (first run) first slice is in review. Production is at the last merged `main` (P03 lab, `ae6b3c3`).**
 
-Phases 0 to 4 are merged to `main`. Each has passed CI, and the cloud-facing parts have been checked against the live site.
+## Radar programme
 
-## Phase status
+| Phase   | Scope                                                                          | State                                                                                                | PRs / merge                             |
+| ------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| P00     | Baseline, release identity, smoke check                                        | Merged, partial                                                                                      | #109 · `6d26229`                        |
+| P01     | Progress, rewards, erasure, queues, purchases, two tabs, cloud-boundary checks | Released. Migrations `0018`, `0019` applied to production. Hosted staging run still open.            | #110, #111, #112 · `35dc952`, `075d194` |
+| P02     | Design system and shell                                                        | Partial: segmented control, shell checks, per-tab scroll. Reference capture blocked.                 | #113, #114 · `02371a2`, `3189bcf`       |
+| P03     | Experiment workbench and fixture clock                                         | First slice released: scenario model, public presets, `/lab/it`, `/lab/in`. Most switches not built. | #115 · `ae6b3c3`                        |
+| P04     | Acquisition, first launch and identity                                         | First slice in review: sample-lesson shortcut, first-run checks                                      | branch `radar/p04-first-run`            |
+| P05–P20 | See the brief                                                                  | Not started                                                                                          | —                                       |
 
-| Phase | What it covers                                                                    | Status                       | PRs        |
-| ----- | --------------------------------------------------------------------------------- | ---------------------------- | ---------- |
-| 0     | Preflight, scaffold, tooling, CI                                                  | Done                         | #1         |
-| 1     | Supabase schema, RLS, anonymous auth, health and keep-alive routes, Vercel deploy | Done, verified on production | #2, #3     |
-| 2     | Design tokens, brand components, presenter shell, app chrome, 404, kitchen sink   | Done                         | #4         |
-| 3     | Onboarding, Home, local-first store, sync with backoff, sync route                | Done, verified on production | #5, #6, #7 |
-| 4     | Lesson engine, showcase lesson, gamification, lesson completion route             | Done, verified on production | #10        |
-| 5     | Offer, consent handoff, partner simulator, signed postback, done screen           | Next                         |            |
-| 6     | All lesson content, stories, tools, Ask, Profile, Privacy                         | Not started                  |            |
-| 7     | Finanz Engine India console                                                       | Not started                  |            |
-| 8     | Polish, Lighthouse, axe, reduced-motion pass                                      | Not started                  |            |
-| 9     | Hardening, security review, independent review, deck kit                          | Not started                  |            |
-| 10    | Bonus: promo film, listen mode, README visuals                                    | Optional                     |            |
+Production deployments: each merge has its own `READY` deployment, recorded in the private release ledger and on each PR.
 
-Also merged: #8 (editor warnings in the presenter and logo), #9 (this file).
+## Production state
 
-## What works now
+- Production runs the last merged `main`.
+- Database migrations applied: `0001` to `0019` (the last two on 16 December, with the owner's authorization).
+- Feature flags: `RADAR_ATOMIC_SHOP` is off. No other Radar flag exists.
 
-- Anonymous sign-in on first load. No login wall.
-- Onboarding (`/start`), in about 4 seconds, saved to the database.
-- Home (`/home`): greeting, journey card with real lesson progress, payday countdown, readiness meter, myth card.
-- Lessons (`/lesson/sip-habit-not-hype` and `/lesson/sip-first-checklist`): eight card types, hearts, the out-of-hearts state, and results with accuracy and kiwis.
-- The completion route recomputes correctness, kiwis, hearts and the streak on the server. Verified on production: the lesson progress, quiz answers and kiwis were all written.
-- Sync queue with retry. If the stored session is rejected, a fresh anonymous session is created and the queue is retried.
-- Health check (`/api/health`) and daily keep-alive cron (`/api/cron/keepalive`).
-- Presenter view on laptops: 390×844 phone frame, seven-step panel, QR code, keyboard shortcuts.
-- Checks in CI: 66 unit tests (SIP maths, gamification, content, compliance, personalisation, readiness, dates, money), 12 database checks, 4 end-to-end specs on mobile and desktop, and a contrast check on 13 colour pairs.
+## Legacy app phases (before the Radar rebuild)
 
-## Phase 4: checklist
+These phases came from the original app plan. The Radar programme now sets the order of work. Items that are still
+wanted are listed under "To do later".
 
-- [x] Lesson player: intro, concept, slider, quiz, poll, myth/fact, checklist, summary
-- [x] Hearts: a wrong quiz answer costs one heart, refills every 30 minutes
-- [x] Showcase lesson `sip-habit-not-hype`, copy as in spec §9.3
-- [x] Lesson `sip-first-checklist`
-- [x] Results screen with accuracy and kiwis
-- [x] `POST /api/lessons/complete` recomputes rewards on the server; `path_completed` is written only when a path is finished
-- [x] SIP maths and gamification rules, unit-tested
-- [x] e2e: a wrong answer costs a heart (mobile and desktop)
-- [ ] Animation check at 60 fps on a mid-range profile (not measured yet)
+| Phase                                                             | Status                                           |
+| ----------------------------------------------------------------- | ------------------------------------------------ |
+| 0–4                                                               | Done and verified on production                  |
+| 5 Offer, handoff, partner simulator, signed postback, done screen | Not done. Superseded in part by Radar P16.       |
+| 6 Lesson content, stories, tools, Ask, profile, privacy           | Partly done. Radar P05 to P12 cover the content. |
+| 7 Finanz Engine India console                                     | Not done. Radar P18 covers it.                   |
+| 8 Polish, Lighthouse, axe, reduced motion                         | Partly done. Radar P19 covers it.                |
+| 9 Hardening and handover                                          | Not done. Radar P19 and P20 cover it.            |
+| 10 Bonus                                                          | Not started. Optional.                           |
 
-## Things to do later
+## To do later
 
-Open items, carried forward. They are not blockers for Phase 5 unless noted.
+Everything below is not done. Each item is tied to the phase that owns it.
 
-**Before Phase 5 (the demo checkpoint)**
+**Blocked on someone else**
 
-- [ ] Phase 5 includes the production smoke test (`e2e/prod-smoke.spec.ts`), which has not been written yet.
-- [ ] After Phase 5: send the production URL to the user with a five-line status.
-- [ ] Partner names: Peepal Invest and Nilgiri Markets were checked with one web search each, and no clash surfaced. Kesar Bank was swapped for Tulsi Bank (ADR-016).
+- Reference capture or an authorised export of the interactive reference (P02, P06, all visual parity).
+- Decision: the email upgrade of anonymous sessions, with consent wording and sign-off (P01 D-013, and P04 identity).
+- Decision: which Supabase project to use for a staging concurrency run (P01).
+- Decision: turn on `RADAR_ATOMIC_SHOP` after its separate review (P01).
 
-**Known weaknesses to fix**
+**P00 (baseline)**
 
-- [ ] Lesson completion is posted directly, not queued. If the device is offline when a lesson finishes, the server never gets the completion. Queue it like onboarding.
-- [ ] Wrong-answer hearts are verified in unit tests and in the completion route, but a cloud run with a wrong answer has not been checked against production.
-- [ ] `/api/sync` adds welcome kiwis with a read-then-write, which can race. Use an atomic database update instead.
-- [ ] `/api/sync` is not idempotent per action id. A resent batch could double-apply. Track processed action ids.
-- [ ] Reduced motion has not been tested with an emulated browser setting (`prefers-reduced-motion`).
-- [ ] `cacheComponents` is still on from the scaffold (ADR-006). Re-verify it once the auth flows are complete.
-- [ ] The shadcn default `AGENTS.md` from the scaffold is still in the repo. Decide whether to keep it.
-- [ ] Readiness checklist input is hard-coded to 0 on Home. Store checklist answers from `sip-first-checklist`.
-- [ ] The lesson player uses one attempt per quiz question. The spec's "retry until right" is not built.
+- Ownership map (sanitised).
+- Machine-readable parity board.
+- Lab and learner isolation CI check that fails if the suite disappears.
+- Reconcile the four older progress logs into one (this file replaces the root log; `docs/IMPLEMENTATION_PROGRESS.md` and `docs/RELEASE_DECISION.md` still need review).
+- Update the precedence note in `CLAUDE.md` and `AGENTS.md` (the brief supersedes `MASTER_PROMPT.md`).
 
-**Content and features still stubbed**
+**P01 (progress, rewards, erasure)**
 
-- [ ] Story bubbles on Home show a placeholder message (Phase 6).
-- [ ] Links to `/tools` (payday splitter) return 404 until Phase 6.
-- [ ] Only two lessons exist. The SIP path needs five, so it cannot complete yet (ADR-022). The other sip-path lessons, and every other path, are Phase 6.
-- [ ] The 60 fps check needs a mid-range device or a throttled CPU profile.
-- [ ] Ask Finanz AI, Profile, Privacy centre, kiwi shop (Phase 6).
-- [ ] Finanz Engine console `/engine` (Phase 7).
+- Hosted staging concurrency run (the local Postgres 17 run and cloud-boundary checks are done).
+- Email upgrade of the anonymous session, and linking of work started before an account existed (D-010, D-013).
+- Purchase route with the flag on, tested end to end.
 
-**Decisions waiting on you**
+**P02 (shell and design system)**
 
-- [ ] Optional Gemini key for smarter Ask answers (spec Part 15.3). Ask once, or skip.
-- [ ] A Semgrep login is optional. HawkScan is skipped unless Docker and a key are available (Part 2B.1). Confirm in Phase 9.
-- [ ] Deck kit: Arsh's deck is due the same day (spec Phase 9). Confirm the slide template.
+- Reference tokens derived from measured screens.
+- One back action per layer (needs a sub-flow, P04 onward).
+- Timer checks across route changes (P19).
+- Variant-aware tab order (P03 variants).
+- Screenshot comparison against the reference (§5 of the brief).
 
-**Phase 9 and later**
+**P03 (lab)**
 
-- [ ] Security headers and rate limits on the API routes.
-- [ ] Independent review of the live URL by a fresh subagent.
-- [ ] Final report (spec Part 18).
-- [ ] Remind Arsh: upgrade Next.js after the 15 Dec 2026 security release, and keep the cron so Supabase does not pause.
+- Most switches: tax A and B, simple and full Radar, profile modes, Radar alone or with check-up, drawer samples, call and funnel switches, replay controls.
+- Navigators, tutorial and first-run replay.
+- Interaction census of every control.
+- Narrow-screen layout of the panel and drawer.
+- LATAM and US simulations.
+
+**P04 (acquisition and identity)**
+
+- India first-job problem choices (salary, first SIP, suspicious message, repayments) with a content review of the wording.
+- Assistant naming (Kiwi, Fin, Zeno, custom).
+- Skip and return, and resuming the right state.
+- Screen-reader announcements, long names and punctuation, identity changes.
+- Measure the full path separately from required consent steps.
+
+**P05 to P20 (not started)**
+
+- All phases as set in the brief, starting with P05 (academy, home path, streaks, unlock).
+
+**Legacy app phases**
+
+- Phase 5 offer and partner handoff, including the signed postback and the done screen (Radar P16 covers the partner journeys).
+- Phase 7 Finanz Engine console (Radar P18).
+- Phase 8 and 9 polish, accessibility and handover (Radar P19 and P20).
+- Phase 10 optional bonus content.
