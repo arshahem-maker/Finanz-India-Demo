@@ -25,7 +25,6 @@ import { getFact } from "@/content/facts";
 import type { Lesson, LessonCard } from "@/content/schema";
 import { awardForLessonCompletion, HEART_REFILL_MS, pathCompletionBonus } from "@/lib/gamification";
 import { PATH_LESSONS } from "@/content/lessons/paths";
-import { currentPath } from "@/lib/learning-journey";
 import { haptic } from "@/lib/haptics";
 import { playSound } from "@/lib/sound";
 import { shareImage } from "@/lib/share";
@@ -122,7 +121,8 @@ export function LessonPlayer({ lesson, story = false }: { lesson: Lesson; story?
     const pathBonus = pathCompletionBonus({
       isFirstCompletion,
       lessonId: lesson.id,
-      pathLessonIds: PATH_LESSONS[currentPath(storeNow.answers, storeNow.activePath)] ?? [],
+      // The bonus belongs to the lesson's own path, not to whichever path the learner has active now.
+      pathLessonIds: PATH_LESSONS[lesson.pathId] ?? [],
       isCompleted: (id) => storeNow.progress[id]?.completed === true,
     });
     const kiwisEarned = reward.kiwis + pathBonus;

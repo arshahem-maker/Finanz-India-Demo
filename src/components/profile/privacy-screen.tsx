@@ -30,7 +30,24 @@ export function PrivacyScreen() {
   const exportData = async () => {
     setMessage(null);
     if (isLocalMode()) {
-      const { answers, progress, kiwis, hearts, leads, onboardedAt, checklists, activities, pendingLessons, pending, activePath, savedSplit, streak, owned, theme, frame } = state;
+      const {
+        answers,
+        progress,
+        kiwis,
+        hearts,
+        leads,
+        onboardedAt,
+        checklists,
+        activities,
+        pendingLessons,
+        pending,
+        activePath,
+        savedSplit,
+        streak,
+        owned,
+        theme,
+        frame,
+      } = state;
       downloadText(
         "finanz-my-data.json",
         JSON.stringify(
@@ -42,7 +59,17 @@ export function PrivacyScreen() {
             kiwis,
             hearts,
             progress,
-            leads, checklists, activities, pendingLessons, pending, activePath, savedSplit, streak, owned, theme, frame,
+            leads,
+            checklists,
+            activities,
+            pendingLessons,
+            pending,
+            activePath,
+            savedSplit,
+            streak,
+            owned,
+            theme,
+            frame,
           },
           null,
           2,
@@ -76,13 +103,32 @@ export function PrivacyScreen() {
           );
           return;
         }
-        await resetAnonymousSession();
       }
+      // The server has erased the data (or this is local demo mode). Clear this device before anything else can fail,
+      // so no queued or cached copy survives a later sign-out error.
       state.resetAll();
       erased = true;
+      if (!isLocalMode()) {
+        try {
+          await resetAnonymousSession();
+        } catch (error) {
+          // The data is gone. Only the browser session remains, so say that rather than report a failed erase.
+          console.warn(
+            "Sign-out after erase failed",
+            error instanceof Error ? error.message : error,
+          );
+          setMessage(
+            "Your data is erased. We could not sign this browser out. Close this window or clear the site's data to finish.",
+          );
+          return;
+        }
+      }
       router.replace("/start");
     } catch {
-      setMessage("We could not erase your data. Nothing was deleted on this device. Please try again.");
+      // The request failed, so we cannot tell whether the server erased anything. Say that, and leave the device as it was.
+      if (!erased) {
+        setMessage("We could not confirm the erase. Please try again.");
+      }
     } finally {
       unsealSync();
       if (!erased) {
@@ -97,7 +143,7 @@ export function PrivacyScreen() {
   return (
     <div className="space-y-6 px-4 pt-4 pb-8">
       <header>
-        <h1 className="text-[28px] font-bold leading-8.5 tracking-[-0.01em] text-ink">Your data</h1>
+        <h1 className="text-ink text-[28px] leading-8.5 font-bold tracking-[-0.01em]">Your data</h1>
         <p className="text-forest-600 mt-1 text-sm">
           {isLocalMode()
             ? "Local demo mode: your data is kept on this device only."
@@ -105,8 +151,8 @@ export function PrivacyScreen() {
         </p>
       </header>
 
-      <section className="rounded-card bg-surface p-5 shadow-soft">
-        <h2 className="text-[20px] font-bold text-ink">Download a copy</h2>
+      <section className="rounded-card bg-surface shadow-soft p-5">
+        <h2 className="text-ink text-[20px] font-bold">Download a copy</h2>
         <p className="text-forest-600 mt-1 text-sm">
           A JSON file with your answers, progress, leads and consents.
         </p>
@@ -115,8 +161,8 @@ export function PrivacyScreen() {
         </FzButton>
       </section>
 
-      <section className="rounded-card bg-surface p-5 shadow-soft">
-        <h2 className="text-[20px] font-bold text-ink">Erase everything</h2>
+      <section className="rounded-card bg-surface shadow-soft p-5">
+        <h2 className="text-ink text-[20px] font-bold">Erase everything</h2>
         <p className="text-forest-600 mt-1 text-sm">
           This removes your profile, progress, leads and consent records. It cannot be undone. Type
           DELETE to confirm.
@@ -135,7 +181,7 @@ export function PrivacyScreen() {
           variant="secondary"
           onClick={erase}
           disabled={confirmText !== "DELETE" || busy}
-          className="mt-3 w-full text-bad!"
+          className="text-bad! mt-3 w-full"
         >
           {busy ? "Erasing..." : "Erase my data"}
         </FzButton>

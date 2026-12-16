@@ -3,20 +3,21 @@
 Repo: https://github.com/arshahem-maker/Finanz-India-Demo
 Production URL: https://finanz-india-demo.vercel.app (placeholder page; health at /api/health)
 
-| Phase                                            | Status                                                                                                       | Branch / PR                                                   |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| 0 · Preflight and scaffold                       | Done, merged (#1)                                                                                            | `phase-0-scaffold`                                            |
-| 1 · Backend foundation                           | Done, merged (#2)                                                                                            | `phase-1-backend`                                             |
-| 2 · Design system and shell                      | Done, merged (#4)                                                                                            | `phase-2-design-system`                                       |
-| 3 · Onboarding, Home, store and sync             | Done, merged (#5, #6)                                                                                        | `phase-3-onboarding-home`                                     |
-| 4 · Lesson engine and showcase lesson            | Done, merged (#10, #11)                                                                                      | `phase-4-lessons`                                             |
-| 5 · Offer, handoff, partner sim, postback, done  | Done, merged (#12–#21). Engine acceptance moved to Phase 7                                                   | `phase-5-journey-spec` and follow-ups                         |
-| 6 · All content, Tools, Ask, Profile and Privacy | Mostly done. Open: Gemini layer, Profile edits and streak/badges, kiwi shop, cloud check of export and erase | PRs #13–#27                                                   |
-| 7 · Finanz Engine India console                  | Not started                                                                                                  |                                                               |
-| 8 · Polish                                       | Done, merged (#31–#34). Full editorial copy read still to do                                                 | `feat/pwa-about-security`, `perf/home-bundle`                 |
-| 9 · Hardening and handover                       | Not started                                                                                                  |                                                               |
-| 10 · Bonus (optional)                            | Not started                                                                                                  |                                                               |
-| Radar v100 · P00 baseline and release identity   | In progress                                                                                                  | `radar/p00-reference-and-release`, see `docs/radar/STATUS.md` |
+| Phase                                                            | Status                                                                                                       | Branch / PR                                             |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| 0 · Preflight and scaffold                                       | Done, merged (#1)                                                                                            | `phase-0-scaffold`                                      |
+| 1 · Backend foundation                                           | Done, merged (#2)                                                                                            | `phase-1-backend`                                       |
+| 2 · Design system and shell                                      | Done, merged (#4)                                                                                            | `phase-2-design-system`                                 |
+| 3 · Onboarding, Home, store and sync                             | Done, merged (#5, #6)                                                                                        | `phase-3-onboarding-home`                               |
+| 4 · Lesson engine and showcase lesson                            | Done, merged (#10, #11)                                                                                      | `phase-4-lessons`                                       |
+| 5 · Offer, handoff, partner sim, postback, done                  | Done, merged (#12–#21). Engine acceptance moved to Phase 7                                                   | `phase-5-journey-spec` and follow-ups                   |
+| 6 · All content, Tools, Ask, Profile and Privacy                 | Mostly done. Open: Gemini layer, Profile edits and streak/badges, kiwi shop, cloud check of export and erase | PRs #13–#27                                             |
+| 7 · Finanz Engine India console                                  | Not started                                                                                                  |                                                         |
+| 8 · Polish                                                       | Done, merged (#31–#34). Full editorial copy read still to do                                                 | `feat/pwa-about-security`, `perf/home-bundle`           |
+| 9 · Hardening and handover                                       | Not started                                                                                                  |                                                         |
+| 10 · Bonus (optional)                                            | Not started                                                                                                  |                                                         |
+| Radar v100 · P00 baseline and release identity (merged, partial) | Merged #109 (`6d26229`), production verified                                                                 | see `docs/radar/STATUS.md`                              |
+| Radar v100 · P01 state integrity (partial)                       | In progress                                                                                                  | `radar/p01-state-integrity`, see `docs/radar/STATUS.md` |
 
 ## Phase 0 · Preflight and scaffold
 
