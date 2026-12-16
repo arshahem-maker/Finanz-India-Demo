@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getOffer } from "@/content/offers";
+import { LAB_MARKETS } from "@/lib/lab/scenario";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import { refreshSupabaseSession } from "@/lib/supabase/session";
 
@@ -9,6 +10,11 @@ export async function proxy(request: NextRequest) {
   // Unknown offers get a real 404 status. Streamed pages can only send 200 once rendering has started.
   const offer = /^\/offer\/([^/]+)\/?$/.exec(request.nextUrl.pathname);
   if (offer && !getOffer(decodeURIComponent(offer[1]))) {
+    return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
+  }
+  // Lab markets are fixed. Any other market gets a real 404 status, as unknown offers do.
+  const lab = /^\/lab\/([^/]+)\/?$/.exec(request.nextUrl.pathname);
+  if (lab && !(LAB_MARKETS as readonly string[]).includes(lab[1])) {
     return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
   }
   if (!supabaseConfigured()) return NextResponse.next();
