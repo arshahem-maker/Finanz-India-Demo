@@ -43,16 +43,26 @@
       "mergeSha": null,
       "openItems": [
         "reference capture and token derivation (blocked on reference)",
-        "per-tab scroll restoration and one back action per layer",
-        "stray-lock, focus-trap and timer checks across route changes",
-        "variant-aware tab order (after P03)",
+        "one back action per layer (needs a sub-flow, P04)",
+        "timer checks (P19)",
+        "variant-aware tab order (P03 variants)",
         "screenshot comparison (blocked on reference)"
       ]
     },
     {
       "id": "P03",
       "title": "Complete experiment workbench and fixture clock",
-      "state": "not-started"
+      "state": "in-progress-partial",
+      "branch": "radar/p03-lab",
+      "pr": null,
+      "mergeSha": null,
+      "openItems": [
+        "the remaining switches and profile modes",
+        "navigators and tutorial replay",
+        "interaction census of every control",
+        "narrow-screen layout of the panel and drawer",
+        "LATAM and US simulations"
+      ]
     },
     {
       "id": "P04",

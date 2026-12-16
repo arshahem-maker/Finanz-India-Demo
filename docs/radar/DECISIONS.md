@@ -104,3 +104,19 @@ Each entry: conflict, evidence, decision, rejected alternative, user impact, rev
 - **Segmented control.** A radio group with one tab stop, the WAI pattern for choosing one option from a set.
 - **Shell checks** start from an onboarded stored record. A fresh desktop visitor sees the public landing page at `/home`, which has no tab bar.
 - **Reversible.** Each item is independent. The control can be removed without touching the shell.
+
+## D-015 · Lab scenarios live in the address bar, not in storage
+
+- **Conflict.** A lab state could be kept in storage or in the URL.
+- **Decision.** The URL. A shared link then carries the whole scenario and nothing about a learner. Storage would tie the state to one browser, and a reset would need to clear it.
+- **Reversible.** Yes: storage could be added later without changing the scenario model.
+
+## D-016 · Unknown lab markets are a 404 at the proxy
+
+- **Conflict.** The page cannot return 404 once streaming has started, and `dynamicParams` is not allowed with `cacheComponents`.
+- **Decision.** `src/proxy.ts` answers unknown markets with a real 404, as it already does for unknown offers.
+
+## D-017 · Lab controls show the change before the server confirms
+
+- **Conflict.** A controlled checkbox does not change until the server round trip finishes, so a check in a browser test fails.
+- **Decision.** React's optimistic state shows the change at once, and the address bar follows.
