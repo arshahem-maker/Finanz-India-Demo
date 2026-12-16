@@ -12,7 +12,7 @@ Last updated: 16 December 2026.
 
 ## Where we are
 
-**Radar P04 (first run) first slice is in review. Production is at the last merged `main` (P03 lab, `ae6b3c3`).**
+**Radar P04 (first run) first slice is released (`4541261`). P05 (learning) first slice is in progress.**
 
 ## Radar programme
 
@@ -22,8 +22,9 @@ Last updated: 16 December 2026.
 | P01     | Progress, rewards, erasure, queues, purchases, two tabs, cloud-boundary checks | Released. Migrations `0018`, `0019` applied to production. Hosted staging run still open.            | #110, #111, #112 · `35dc952`, `075d194` |
 | P02     | Design system and shell                                                        | Partial: segmented control, shell checks, per-tab scroll. Reference capture blocked.                 | #113, #114 · `02371a2`, `3189bcf`       |
 | P03     | Experiment workbench and fixture clock                                         | First slice released: scenario model, public presets, `/lab/it`, `/lab/in`. Most switches not built. | #115 · `ae6b3c3`                        |
-| P04     | Acquisition, first launch and identity                                         | First slice in review: sample-lesson shortcut, first-run checks                                      | branch `radar/p04-first-run`            |
-| P05–P20 | See the brief                                                                  | Not started                                                                                          | —                                       |
+| P04     | Acquisition, first launch and identity                                         | First slice released: sample-lesson shortcut, first-run checks                                       | PR #116                                 |
+| P05     | Academy, home path, streaks and unlock                                         | First slice: lesson resume, Radar unlock rule (flag off), fraud path without hearts stop             | branch `radar/p05-learning`             |
+| P06–P20 | See the brief                                                                  | Not started                                                                                          | —                                       |
 
 Production deployments: each merge has its own `READY` deployment, recorded in the private release ledger and on each PR.
 
@@ -97,9 +98,11 @@ Everything below is not done. Each item is tied to the phase that owns it.
 - Screen-reader announcements, long names and punctuation, identity changes.
 - Measure the full path separately from required consent steps.
 
-**P05 to P20 (not started)**
+**P05 (first slice only) and P06 to P20 (not started)**
 
-- All phases as set in the brief, starting with P05 (academy, home path, streaks, unlock).
+- P05 open: winding path map with locked and mystery states, the numbered Italian map (to 22), reviewed content for placeholder nodes, streak and midnight checks, offline replay, underage and unknown-status runs, shield path hearts test.
+
+- All later phases as set in the brief, starting with P06 (Radar).
 
 **Legacy app phases**
 

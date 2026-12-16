@@ -126,3 +126,15 @@ Each entry: conflict, evidence, decision, rejected alternative, user impact, rev
 - **Conflict.** The brief wants useful content within three taps, with a sample, and without asking personal questions first. The questionnaire took six or more taps.
 - **Decision.** The first screen offers "Show me a sample lesson first". Lessons do not need onboarding, and the sample collects nothing personal. The questionnaire stays available.
 - **Reversible.** Yes: remove the button.
+
+## D-019 · Radar unlock is built but off until the Radar screen exists
+
+- **Decision.** The count and the activate-or-later choice ship behind `NEXT_PUBLIC_RADAR_UNLOCK` (default off).
+- **Reason.** Activating a screen that does not exist would be a false success.
+- **Reversible.** Set the variable and redeploy.
+
+## D-020 · Lesson position is stored on the device
+
+- **Decision.** Card index and answers persist in the local record; nothing new is sent to the server.
+- **Trade-off.** Resume does not follow the learner to another device.
+
