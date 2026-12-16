@@ -31,7 +31,10 @@ async function seedOnboarded(page: Page) {
 
 test("initial JavaScript on /home is within the revised budget", async ({ page }, testInfo) => {
   // One profile is enough: the bundle is the same on both, and the mobile profile is the one the spec measures.
-  test.skip(testInfo.project.name !== "mobile", "the bundle is measured once, on the mobile profile");
+  test.skip(
+    testInfo.project.name !== "mobile",
+    "the bundle is measured once, on the mobile profile",
+  );
   await seedOnboarded(page);
 
   const gzipped: number[] = [];
@@ -53,7 +56,28 @@ test("initial JavaScript on /home is within the revised budget", async ({ page }
   await page.waitForLoadState("networkidle");
 
   const totalKb = gzipped.reduce((sum, bytes) => sum + bytes, 0) / 1024;
-  test.info().annotations.push({ type: "bundle", description: `${totalKb.toFixed(1)} KB gzipped (budget ${BUDGET_KB} KB)` });
-  console.log(`Initial JavaScript on /home: ${totalKb.toFixed(1)} KB gzipped (budget ${BUDGET_KB} KB)`);
+  test
+    .info()
+    .annotations.push({
+      type: "bundle",
+      description: `${totalKb.toFixed(1)} KB gzipped (budget ${BUDGET_KB} KB)`,
+    });
+  console.log(
+    `Initial JavaScript on /home: ${totalKb.toFixed(1)} KB gzipped (budget ${BUDGET_KB} KB)`,
+  );
   expect(totalKb, "initial JavaScript on /home, gzipped (KB)").toBeLessThanOrEqual(BUDGET_KB);
+});
+
+test("Home discovers its journey image before learner hydration", async ({ request }) => {
+  const response = await request.get("/home");
+  expect(response.ok()).toBe(true);
+  const html = await response.text();
+  const links = html.match(/<link [^>]+>/g) ?? [];
+  expect(
+    links.filter((link) =>
+      ['rel="preload"', 'as="image"', 'href="/emoji/open-book.webp"', 'fetchPriority="high"'].every(
+        (part) => link.toLowerCase().includes(part.toLowerCase()),
+      ),
+    ),
+  ).toHaveLength(1);
 });
