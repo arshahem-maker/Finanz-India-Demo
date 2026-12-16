@@ -11,14 +11,28 @@ it("pays the path reward on the completion that finishes the path, and never aga
   const db = new PGlite();
   try {
     await db.exec(read("./stub.sql"));
-    for (const name of ["0001_init", "0002_engine_functions", "0003_seed_demo_partners", "0004_harden_trigger_grants", "0005_shop_and_engine_daily", "0006_restrict_legacy_engine", "0007_atomic_lesson_completion", "0017_path_completion_reward"]) {
+    for (const name of [
+      "0001_init",
+      "0002_engine_functions",
+      "0003_seed_demo_partners",
+      "0004_harden_trigger_grants",
+      "0005_shop_and_engine_daily",
+      "0006_restrict_legacy_engine",
+      "0007_atomic_lesson_completion",
+      "0017_path_completion_reward",
+      "0018_path_reward_claims",
+    ]) {
       await db.exec(read(`../migrations/${name}.sql`));
     }
-    await db.exec("insert into auth.users(id, is_anonymous) values ('11111111-1111-4111-8111-111111111111', true)");
+    await db.exec(
+      "insert into auth.users(id, is_anonymous) values ('11111111-1111-4111-8111-111111111111', true)",
+    );
     const user = "11111111-1111-4111-8111-111111111111";
     const path = ["lesson-a", "lesson-b"];
     const complete = (operation: string, lesson: string) =>
-      db.query<{ result: { stats: { kiwis: number }; awarded: { kiwis: number; pathBonus: number } } }>(
+      db.query<{
+        result: { stats: { kiwis: number }; awarded: { kiwis: number; pathBonus: number } };
+      }>(
         "select public.complete_lesson_atomic($1,$2,$3,'sip-path',$4::text[],80,1,1,0,'[]'::jsonb,'[]'::jsonb,'[]'::jsonb) as result",
         [user, operation, lesson, path],
       );
@@ -31,7 +45,10 @@ it("pays the path reward on the completion that finishes the path, and never aga
     // Lesson reward for a perfect one-question lesson (10 + 5 + 5 = 20) plus the path bonus.
     expect(last.rows[0].result.awarded.kiwis).toBe(20 + 50);
 
-    const stats = await db.query<{ kiwis: number }>("select kiwis from public.user_stats where user_id = $1", [user]);
+    const stats = await db.query<{ kiwis: number }>(
+      "select kiwis from public.user_stats where user_id = $1",
+      [user],
+    );
     expect(stats.rows[0].kiwis).toBe(20 + 20 + 50);
 
     // A retry of the same operation returns the stored response and pays nothing more.
@@ -41,10 +58,15 @@ it("pays the path reward on the completion that finishes the path, and never aga
     // Practising a finished lesson again does not pay the bonus a second time.
     const again = await complete("cccccccc-cccc-4ccc-8ccc-cccccccccccc", "lesson-b");
     expect(again.rows[0].result.awarded.pathBonus).toBe(0);
-    const after = await db.query<{ kiwis: number }>("select kiwis from public.user_stats where user_id = $1", [user]);
+    const after = await db.query<{ kiwis: number }>(
+      "select kiwis from public.user_stats where user_id = $1",
+      [user],
+    );
     expect(after.rows[0].kiwis).toBe(90);
 
-    const events = await db.query<{ n: number }>("select count(*)::int as n from public.events where name = 'path_completed'");
+    const events = await db.query<{ n: number }>(
+      "select count(*)::int as n from public.events where name = 'path_completed'",
+    );
     expect(events.rows[0].n).toBe(1);
   } finally {
     await db.close();
