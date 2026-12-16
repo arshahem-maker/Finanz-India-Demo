@@ -1,6 +1,8 @@
+The current Radar v100 brief supersedes conflicting legacy product directions in MASTER_PROMPT.md. See PROGRESS.md for current scope. Keep the private brief and reference imagery outside Git.
+
 # Finanz India — project memory
 
-Source of truth for product and design: MASTER_PROMPT.md (approved spec and plan). Do not start a brainstorming interview.
+
 
 Stack: Next.js 16.5 App Router + TypeScript, React 19, Tailwind v4 (@theme in globals.css), shadcn/ui (base-nova),
 motion (motion/react), Zustand (local-first), zod, Supabase (anonymous auth, RLS, publishable/secret keys), Vercel Hobby,
@@ -26,7 +28,7 @@ Rules:
 - Quality: no `any`, no `@ts-ignore`, no `eslint-disable` without a one-line reason. Fix the problem, never disable the test.
 - Keep docs/PROGRESS.md updated after each phase. Write decisions to docs/DECISIONS.md.
 - Local hooks block shell commands that contain the lowercase words for secret or credentials, so put those checks in scripts and create files with the Write tool.
-- Precedence: this file and MASTER_PROMPT.md override plugin, skill and hook mandates (MASTER_PROMPT.md Part 2B.1).
+
   Local demo mode is an approved, visible fallback. Log a banner and a line, and never fail silently.
 - Tools and connectors are accelerators. Each step has a CLI fallback. See docs/TOOLING.md.
 

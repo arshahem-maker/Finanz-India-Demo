@@ -6,26 +6,25 @@
     {
       "id": "P00",
       "title": "Baseline, capture and release harness",
-      "state": "merged-partial",
+      "state": "released-partial",
       "branch": "radar/p00-reference-and-release",
       "pr": 109,
       "mergeSha": "6d262293927157e3d5d42424fab07517570dd682",
       "openItems": [
-        "ownership map",
-        "machine-readable parity board",
-        "lab and learner isolation CI check",
-        "reconcile four progress logs",
-        "reference capture"
+        "Private reference captures and visual comparison"
       ]
     },
     {
       "id": "P01",
       "title": "Recover trust in existing progress, rewards and erasure",
-      "state": "in-progress-partial",
+      "state": "released-partial",
       "branch": "radar/p01-state-integrity",
-      "pr": null,
-      "mergeSha": null,
-      "migrationsAppliedToProduction": ["0018_path_reward_claims", "0019_atomic_shop_purchase"],
+      "pr": 112,
+      "mergeSha": "075d194eeac4a7b9a044e6b710ba870ff6471900",
+      "migrationsAppliedToProduction": [
+        "0018_path_reward_claims",
+        "0019_atomic_shop_purchase"
+      ],
       "migrationsPendingOnProduction": [],
       "openItems": [
         "set RADAR_ATOMIC_SHOP=true, after a separate decision, then test the purchase route end to end",
@@ -37,12 +36,12 @@
     {
       "id": "P02",
       "title": "Design system and live phone shell",
-      "state": "in-progress-partial",
+      "state": "released-partial",
       "branch": "radar/p02-shell",
-      "pr": null,
-      "mergeSha": null,
+      "pr": 114,
+      "mergeSha": "3189bcf83cc2ddcbcd849ceeb0663ef733169cd8",
       "openItems": [
-        "reference capture and token derivation (blocked on reference)",
+        "Complete visual comparison beyond measured tokens",
         "one back action per layer (needs a sub-flow, P04)",
         "timer checks (P19)",
         "variant-aware tab order (P03 variants)",
@@ -52,10 +51,10 @@
     {
       "id": "P03",
       "title": "Complete experiment workbench and fixture clock",
-      "state": "in-progress-partial",
+      "state": "released-partial",
       "branch": "radar/p03-lab",
-      "pr": null,
-      "mergeSha": null,
+      "pr": 115,
+      "mergeSha": "ae6b3c366b7bb92b7216ced42da794013d835b75",
       "openItems": [
         "the remaining switches and profile modes",
         "navigators and tutorial replay",
@@ -67,10 +66,10 @@
     {
       "id": "P04",
       "title": "Acquisition, first launch and Kiwi identity",
-      "state": "in-progress-partial",
+      "state": "released-partial",
       "branch": "radar/p04-first-run",
-      "pr": null,
-      "mergeSha": null,
+      "pr": 116,
+      "mergeSha": "45412617dbc5df9d58a06a9ae287f065a3c07a69",
       "openItems": [
         "India first-job choices and wording review",
         "assistant naming",
@@ -78,6 +77,20 @@
         "screen-reader and identity checks",
         "consent-step measurement"
       ]
+    },
+    {
+      "id": "P05",
+      "title": "Academy, home path, streaks and unlock",
+      "state": "released-partial",
+      "branch": "radar/p05-learning",
+      "openItems": [
+        "path map and numbered nodes",
+        "ten-lesson browser journey",
+        "shield path zero-hearts test",
+        "midnight, offline and age-status checks"
+      ],
+      "pr": 117,
+      "mergeSha": "09631c8837f30848f260f7dea54c53edb03fd8f9"
     },
     {
       "id": "P06",
@@ -153,18 +166,6 @@
       "id": "P20",
       "title": "Final cutover, cleanup and release proof",
       "state": "not-started"
-    },
-    {
-      "id": "P05",
-      "title": "Academy, home path, streaks and unlock",
-      "state": "in-progress",
-      "branch": "radar/p05-learning",
-      "openItems": [
-        "path map and numbered nodes",
-        "ten-lesson browser journey",
-        "shield path zero-hearts test",
-        "midnight, offline and age-status checks"
-      ]
     }
   ]
 }

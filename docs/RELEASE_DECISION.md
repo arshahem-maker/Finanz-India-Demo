@@ -1,3 +1,5 @@
+> Historical snapshot. Use the [current Radar release index](../PROGRESS.md) for phase status, deployment and open work.
+
 # Release decision
 
 Written for: the team deciding whether to show this demo, run a pilot, or launch commercially.

@@ -122,3 +122,9 @@ The e2e specs seed stored state directly. That is a setup shortcut, labelled in 
 - `GET /api/version` returned `{"sha":"6e07743…","shortSha":"6e07743","environment":"production"}` with `Cache-Control: no-store`.
 - `node scripts/smoke-release.mjs --expect-sha <wrong SHA>` exited 1 and reported the mismatch.
 - A matching SHA run exited 1 only because `/api/health` returns 503 in local mode. This is expected (see `DECISIONS.md` D-002).
+
+## P00 follow-up
+
+- scripts/check-radar-suites.mjs checks discovery of the local lab suite and cloud-boundary isolation cases before CI builds.
+- e2e-cloud/lab-isolation.spec.ts exercises both markets, scenario changes, keyboard reset isolation, navigation, reload, no provider or API calls and preservation of seeded learner storage.
+- The cloud suite uses a network double. Hosted staging coverage is a separate open item.
