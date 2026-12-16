@@ -3,19 +3,20 @@
 Repo: https://github.com/arshahem-maker/Finanz-India-Demo
 Production URL: https://finanz-india-demo.vercel.app (placeholder page; health at /api/health)
 
-| Phase                                            | Status                | Branch / PR               |
-| ------------------------------------------------ | --------------------- | ------------------------- |
-| 0 · Preflight and scaffold                       | Done, merged (#1)     | `phase-0-scaffold`        |
-| 1 · Backend foundation                           | Done, merged (#2)     | `phase-1-backend`         |
-| 2 · Design system and shell                      | Done, merged (#4)     | `phase-2-design-system`   |
-| 3 · Onboarding, Home, store and sync             | Done, merged (#5, #6) | `phase-3-onboarding-home` |
-| 4 · Lesson engine and showcase lesson            | Done, merged (#10, #11) | `phase-4-lessons`         |
-| 5 · Offer, handoff, partner sim, postback, done  | Done, merged (#12–#21). Engine acceptance moved to Phase 7 | `phase-5-journey-spec` and follow-ups |
-| 6 · All content, Tools, Ask, Profile and Privacy | Mostly done. Open: Gemini layer, Profile edits and streak/badges, kiwi shop, cloud check of export and erase | PRs #13–#27 |
-| 7 · Finanz Engine India console                  | Not started           |                           |
-| 8 · Polish                                       | Done, merged (#31–#34). Full editorial copy read still to do | `feat/pwa-about-security`, `perf/home-bundle` |
-| 9 · Hardening and handover                       | Not started           |                           |
-| 10 · Bonus (optional)                            | Not started           |                           |
+| Phase                                            | Status                                                                                                       | Branch / PR                                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| 0 · Preflight and scaffold                       | Done, merged (#1)                                                                                            | `phase-0-scaffold`                                            |
+| 1 · Backend foundation                           | Done, merged (#2)                                                                                            | `phase-1-backend`                                             |
+| 2 · Design system and shell                      | Done, merged (#4)                                                                                            | `phase-2-design-system`                                       |
+| 3 · Onboarding, Home, store and sync             | Done, merged (#5, #6)                                                                                        | `phase-3-onboarding-home`                                     |
+| 4 · Lesson engine and showcase lesson            | Done, merged (#10, #11)                                                                                      | `phase-4-lessons`                                             |
+| 5 · Offer, handoff, partner sim, postback, done  | Done, merged (#12–#21). Engine acceptance moved to Phase 7                                                   | `phase-5-journey-spec` and follow-ups                         |
+| 6 · All content, Tools, Ask, Profile and Privacy | Mostly done. Open: Gemini layer, Profile edits and streak/badges, kiwi shop, cloud check of export and erase | PRs #13–#27                                                   |
+| 7 · Finanz Engine India console                  | Not started                                                                                                  |                                                               |
+| 8 · Polish                                       | Done, merged (#31–#34). Full editorial copy read still to do                                                 | `feat/pwa-about-security`, `perf/home-bundle`                 |
+| 9 · Hardening and handover                       | Not started                                                                                                  |                                                               |
+| 10 · Bonus (optional)                            | Not started                                                                                                  |                                                               |
+| Radar v100 · P00 baseline and release identity   | In progress                                                                                                  | `radar/p00-reference-and-release`, see `docs/radar/STATUS.md` |
 
 ## Phase 0 · Preflight and scaffold
 
@@ -246,7 +247,6 @@ Phase 9 · Hardening and handover (branch `docs/phase-9-final`):
 - Final production smoke test passes.
 - Open: the copy was checked for banned phrases but not read in full for editorial quality; the kiwi shop (a cut line) is not built; the profile route's cloud write is not yet verified; Gemini is wired but not exercised live (no key); unknown offers return HTTP 200 (ADR-026).
 
-
 ## Pending-items close-out (branch `feat/practice-to-refill`)
 
 Done in this pass:
@@ -323,6 +323,7 @@ Not done, and why:
 ## Batch 5 verification (MASTER_PROMPT, 13 December 2026)
 
 Automated, on this branch in local demo mode:
+
 - `npm run check`: 275 unit tests, lint, typecheck, contrast. Passed.
 - `npm run content:check`: 79 tests. Passed.
 - `npm run db:test`: 24 PGlite tests. Passed.
@@ -330,11 +331,13 @@ Automated, on this branch in local demo mode:
 - `CI=1 npm run e2e` with 2 workers: 112 passed, 4 skipped (the production smoke test, which is gated on a live URL), exit 0.
 
 Browser, production build on a local port, emulated viewports:
+
 - 320, 360, 390, 430 and 1440 pixels: no horizontal overflow on the start page; 390 on the preview and splitter; 1440 on the Engine.
 - Touch targets: the "Try the two-minute demo" link and the "Why?" button were under 44 pixels high at 320. Both now have a 44-pixel minimum height (fix in this PR). The "Why?" button is 37 pixels wide, its label width; it meets WCAG 2.2's 24-pixel minimum.
 - Console: one error on each page, a 503 from /api/health. This is expected in demo mode, where the database is intentionally absent.
 
 Not checked, and not claimed:
+
 - Reduced motion, slow-connection loading, 200 percent zoom in a real browser (the 320-pixel reflow check stands in for it), real devices and screen readers. These need a person with the device.
 
 ## Remaining items, attempted again (13 December 2026)
@@ -422,11 +425,11 @@ Branch `rebuild/p9-finish`. The numbers below are measured, not estimated. Measu
 
 Lighthouse 12, mobile, Moto-class CPU throttling (4× slowdown), simulated network, production build in local mode. Learner state seeded (onboarded, Lesson 1 path complete). Run with `npm run lhci` (Lighthouse CI, `lighthouserc.json`), which is also a CI step.
 
-| Route | Performance | LCP | CLS | TBT |
-| --- | --- | --- | --- | --- |
-| /home | 100 | 1.3 s | 0.034 | 40 ms |
-| /academy (what /learn redirects to) | 100 | 0.7 s | 0.038 | 0 ms |
-| /lesson/welcome-to-finanz | 100 | 0.6 s | 0.001 | 10 ms |
+| Route                               | Performance | LCP   | CLS   | TBT   |
+| ----------------------------------- | ----------- | ----- | ----- | ----- |
+| /home                               | 100         | 1.3 s | 0.034 | 40 ms |
+| /academy (what /learn redirects to) | 100         | 0.7 s | 0.038 | 0 ms  |
+| /lesson/welcome-to-finanz           | 100         | 0.6 s | 0.001 | 10 ms |
 
 Targets: performance ≥ 90, LCP ≤ 2.5 s, CLS ≤ 0.05, TBT ≤ 200 ms. **All met on the three routes.**
 
@@ -501,13 +504,13 @@ Branch `rebuild/p9-complete`. Each number below is measured in this round unless
 
 Source-map attribution of the Home chunks (gzip, 14 Dec 2026):
 
-| Part | KB gzipped |
-| --- | --- |
-| React DOM (react-dom, compiled) | 67 |
-| Next.js client runtime (router, RSC client, React) | about 80 |
-| motion (motion-dom and framer-motion) | about 52 |
-| tailwind-merge (our `cn` helper) | 9.5 |
-| Everything else (app code, content, icons) | about 45 |
+| Part                                               | KB gzipped |
+| -------------------------------------------------- | ---------- |
+| React DOM (react-dom, compiled)                    | 67         |
+| Next.js client runtime (router, RSC client, React) | about 80   |
+| motion (motion-dom and framer-motion)              | about 52   |
+| tailwind-merge (our `cn` helper)                   | 9.5        |
+| Everything else (app code, content, icons)         | about 45   |
 
 Framework (React and Next.js) alone is about 147 KB. Adding the class-merge helper brings it to about 157 KB. The app code and motion add about 100 KB. Reaching 180 KB would mean removing motion from Home (its animations are in the spec) and cutting the app code by about 20 KB more. That trade-off is a decision for the owner. The numbers are the basis for it; no further code change is recommended before that decision.
 

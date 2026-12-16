@@ -1,0 +1,94 @@
+{
+  "programme": "Finanz Radar v100 rebuild",
+  "updated": "2026-12-16",
+  "baselineMain": "6e07743810b9ce1a6beab9b54d5fee6df0a70ebb",
+  "phases": [
+    {
+      "id": "P00",
+      "title": "Baseline, capture and release harness",
+      "state": "in-progress",
+      "branch": "radar/p00-reference-and-release",
+      "pr": null,
+      "mergeSha": null,
+      "openItems": [
+        "ownership map",
+        "machine-readable parity board",
+        "lab and learner isolation CI check",
+        "reconcile four progress logs",
+        "reference capture"
+      ]
+    },
+    {
+      "id": "P01",
+      "title": "Recover trust in existing progress, rewards and erasure",
+      "state": "not-started"
+    },
+    { "id": "P02", "title": "Design system and live phone shell", "state": "not-started" },
+    {
+      "id": "P03",
+      "title": "Complete experiment workbench and fixture clock",
+      "state": "not-started"
+    },
+    { "id": "P04", "title": "Acquisition, first launch and Kiwi identity", "state": "not-started" },
+    { "id": "P05", "title": "Academy, home path, streaks and unlock", "state": "not-started" },
+    { "id": "P06", "title": "Personal, family and group Radar", "state": "not-started" },
+    {
+      "id": "P07",
+      "title": "Connections and financial record normalization",
+      "state": "not-started"
+    },
+    {
+      "id": "P08",
+      "title": "I miei soldi, wallet, budget, Passport and projections",
+      "state": "not-started"
+    },
+    {
+      "id": "P09",
+      "title": "Recommendation engine, all 38 cards and workbench",
+      "state": "not-started"
+    },
+    {
+      "id": "P10",
+      "title": "Feed, Smart Tips, editorial news and re-engagement",
+      "state": "not-started"
+    },
+    {
+      "id": "P11",
+      "title": "Kiwi assistant, conversations and contextual actions",
+      "state": "not-started"
+    },
+    {
+      "id": "P12",
+      "title": "Preferences, spaces, automations and communication",
+      "state": "not-started"
+    },
+    { "id": "P13", "title": "Utilities, motor cover and insurance", "state": "not-started" },
+    {
+      "id": "P14",
+      "title": "Debt, mortgages, payslips, taxation and pension",
+      "state": "not-started"
+    },
+    { "id": "P15", "title": "Investi, broker views and market behavior", "state": "not-started" },
+    {
+      "id": "P16",
+      "title": "Check-up, calls, expert assistance and partner journeys",
+      "state": "not-started"
+    },
+    {
+      "id": "P17",
+      "title": "India release and cross-market content integrity",
+      "state": "not-started"
+    },
+    {
+      "id": "P18",
+      "title": "Engine, commercial truth and presenter walkthrough",
+      "state": "not-started"
+    },
+    {
+      "id": "P19",
+      "title": "Hardening, accessibility and parity correction",
+      "state": "not-started"
+    },
+    { "id": "P20", "title": "Final cutover, cleanup and release proof", "state": "not-started" }
+  ]
+}
