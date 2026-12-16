@@ -25,14 +25,13 @@
       "branch": "radar/p01-state-integrity",
       "pr": null,
       "mergeSha": null,
-      "migrationsPendingOnProduction": ["0018_path_reward_claims", "0019_atomic_shop_purchase"],
+      "migrationsAppliedToProduction": ["0018_path_reward_claims", "0019_atomic_shop_purchase"],
+      "migrationsPendingOnProduction": [],
       "openItems": [
-        "apply 0018 and 0019 to production (needs explicit authorization)",
-        "set RADAR_ATOMIC_SHOP=true after 0019 is applied, then test the purchase route end to end",
-        "concurrency checks on a staging project (local Postgres 17 is done)",
-        "browser tests: disconnected erase, failed sign-out, late login",
-        "recovery path for anonymous progress before any browser-only clear (D-013)",
-        "link work started before an account existed to its learner, once account linking exists (D-010)"
+        "set RADAR_ATOMIC_SHOP=true, after a separate decision, then test the purchase route end to end",
+        "concurrency checks on a hosted staging project (local Postgres 17 and cloud-boundary browser checks are done)",
+        "email upgrade of the anonymous session, which needs consent wording and product sign-off (D-013)",
+        "link work started before an account existed to its learner, after the email upgrade ships (D-010)"
       ]
     },
     { "id": "P02", "title": "Design system and live phone shell", "state": "not-started" },
