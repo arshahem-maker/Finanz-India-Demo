@@ -449,3 +449,54 @@
   background: var(--r-pale);
   text-decoration: underline;
 }
+.progress,
+.gift,
+.help {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--r-forest);
+  margin: 10px auto;
+  text-align: center;
+}
+.picker,
+.gift {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.picker select {
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--r-pale);
+  min-height: 44px;
+}
+.map small,
+.list small {
+  display: block;
+  color: var(--r-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+.map button[aria-current] span {
+  outline: 4px solid var(--r-accent);
+  outline-offset: 4px;
+}
+.map li[data-state="locked"] span {
+  background: var(--r-soft);
+  box-shadow: 0 6px var(--r-muted);
+}
+.map li[data-state="locked"] svg {
+  filter: none;
+}
+.map li[data-state="done"] span {
+  background: var(--r-accent);
+}
+.option {
+  padding: 10px 14px;
+  border: 1px solid var(--r-forest);
+  border-radius: 20px;
+}
+.option[aria-pressed="true"] {
+  background: var(--r-accent);
+}

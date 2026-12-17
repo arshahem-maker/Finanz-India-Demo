@@ -31,18 +31,6 @@ export const examples = {
     food: 32000,
     currency: "EUR",
     locale: "it-IT",
-    lessons: [
-      "Azioni",
-      "Obbligazioni",
-      "Fondi",
-      "Interesse composto",
-      "Rischio",
-      "Diversificazione",
-      "Open banking",
-      "Inflazione",
-      "Liquidità",
-      "Budget",
-    ],
   },
   in: {
     income: 3500000,
@@ -51,18 +39,6 @@ export const examples = {
     food: 650000,
     currency: "INR",
     locale: "en-IN",
-    lessons: [
-      "First payday",
-      "Reading a payslip",
-      "Rent and bills",
-      "UPI safety",
-      "Emergency savings",
-      "Insurance basics",
-      "Bank permissions",
-      "Inflation",
-      "Compounding",
-      "Monthly budget",
-    ],
   },
 };
 export function money(market: LabMarket, minor: number) {

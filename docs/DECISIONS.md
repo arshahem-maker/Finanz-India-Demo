@@ -382,3 +382,5 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - **Database.** The +50 kiwis reward is migration 0017, applied to the live project after tests (`supabase/tests/path-reward.test.ts`).
 
 P04 sample first-run decision and data boundaries are recorded in docs/radar/DECISIONS.md.
+
+P05 temporary course state and lab clock decisions are in docs/radar/DECISIONS.md.

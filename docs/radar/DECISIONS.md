@@ -157,3 +157,7 @@ The clipboard action shares only a public preset. Legacy allowlisted query optio
 ### P04 · Guest data
 
 The guest sample has no age-dependent features, account creation, advice, identity checks, credit eligibility, external sharing or partner permissions. The fictional Italian sign-up is labelled. Indian guests see no inferred name. The optional local sample record contains only assistant nickname, topic index and step, validated per market. Unchecking clears that record. No typed nickname enters analytics, query strings or lab exports. A lab replay always starts fresh.
+
+### P05 · Isolated learning
+
+Use session storage per market for sample course state, including in-progress answers. Temporary memory is the fallback. The optional welcome preference remains separate. Lab toggles seed an in-memory copy with the reference counters. Resetting that copy cannot affect a standalone sample. Practice and first completions reuse the existing reward, hearts and streak rules. Replays never earn currency. Lab time advances from its scenario. Standalone days follow Rome and Kolkata.

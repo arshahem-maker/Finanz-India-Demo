@@ -538,3 +538,5 @@ Framework (React and Next.js) alone is about 147 KB. Adding the class-merge help
 - **+50 kiwis path reward:** approved and built. The rule is migration 0017 (`supabase/migrations/0017_path_completion_reward.sql`), applied to the live project (finanz-india). The device pays the same amount in demo mode.
 
 P03 workbench shipped in #122. P04 adds sample exercises and assistant naming on the separate market routes. See docs/radar/STATUS.md.
+
+P04 released in #123. P05 adds two isolated courses. See docs/radar/STATUS.md.

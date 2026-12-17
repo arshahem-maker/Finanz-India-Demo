@@ -59,8 +59,8 @@
       "title": "Acquisition, first launch and Kiwi identity",
       "state": "released-partial",
       "branch": "radar/p04-first-run",
-      "pr": 116,
-      "mergeSha": "45412617dbc5df9d58a06a9ae287f065a3c07a69",
+      "pr": 123,
+      "mergeSha": "a82555c4e3cdb4e2825804ef502bce113d8c3877",
       "openItems": [
         "Visual comparison and manual screen-reader review",
         "Revisit optional storage on final cutover",
@@ -73,10 +73,9 @@
       "state": "released-partial",
       "branch": "radar/p05-learning",
       "openItems": [
-        "path map and numbered nodes",
-        "ten-lesson browser journey",
-        "shield path zero-hearts test",
-        "midnight, offline and age-status checks"
+        "Visual and editorial review of sample courses",
+        "Unify sample progress with existing learner state only at approved cutover",
+        "News and assistant integration in P10 and P11"
       ],
       "pr": 117,
       "mergeSha": "09631c8837f30848f260f7dea54c53edb03fd8f9"
