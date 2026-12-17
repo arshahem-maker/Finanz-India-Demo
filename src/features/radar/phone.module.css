@@ -500,3 +500,12 @@
 .option[aria-pressed="true"] {
   background: var(--r-accent);
 }
+.body[data-monitor="on"] {
+  background: var(--r-dark);
+}
+.body[data-monitor="on"] .sample {
+  color: var(--r-pale);
+  text-align: center;
+  padding-top: 8px;
+  margin-bottom: 0;
+}

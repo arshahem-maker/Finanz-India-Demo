@@ -22,6 +22,7 @@ import { activeTab, examples, labels, money, tabs, type Tab } from "./model";
 import { Storage, Welcome, useWelcome } from "./welcome";
 import { courses } from "./courses";
 import { CourseMap, Rewards, Study, Unlock, useAcademy } from "./academy";
+import { ScopeView, useScope, type Mode } from "./scope-view";
 import s from "./phone.module.css";
 
 const icons = {
@@ -89,6 +90,7 @@ export function RadarPhone({
   lab = false,
   unlocked: ten = false,
   date,
+  mode,
   limited = false,
   preview,
   revision = 0,
@@ -98,6 +100,7 @@ export function RadarPhone({
   lab?: boolean;
   unlocked?: boolean;
   date?: string;
+  mode?: Mode;
   limited?: boolean;
   preview?: ReactNode;
   revision?: number;
@@ -118,7 +121,8 @@ export function RadarPhone({
       : !query.has("tab") && account.p.step !== "done") || editing;
   const detail = query.get("detail");
   const academy = useAcademy(market, lab, ten, date);
-  const unlocked = academy.p.radar === "active";
+  const scope = useScope(mode?.checkup);
+  const unlocked = academy.p.radar === "active" || (lab && !!mode?.panel);
   const lesson = courses[market].find(
     (u, i) => detail === "lesson-" + u.id || detail === "lesson-" + i,
   );
@@ -256,8 +260,13 @@ export function RadarPhone({
               aria-label={t[tab]}
               tabIndex={0}
               data-tab={tab}
+              data-monitor={tab === "radar" && unlocked ? "on" : undefined}
             >
-              <h1 className={tab === "home" ? s.hidden : s.title} tabIndex={-1} ref={title}>
+              <h1
+                className={tab === "home" || (tab === "radar" && unlocked) ? s.hidden : s.title}
+                tabIndex={-1}
+                ref={title}
+              >
                 {t[tab]}
               </h1>
               <p className={s.sample}>
@@ -342,11 +351,14 @@ export function RadarPhone({
                 </>
               )}
               {tab === "radar" && unlocked && (
-                <section className={s.dark}>
-                  <Radar size={68} />
-                  <h2>{it ? "Radar acceso" : "Radar unlocked"}</h2>
-                  <p>10 / 10</p>
-                </section>
+                <ScopeView
+                  key={mode?.panel ? mode.revision : "main"}
+                  market={market}
+                  control={scope}
+                  mode={mode}
+                  lessons={academy.p.done.length}
+                  name={account.p.name}
+                />
               )}
               {tab === "radar" && !unlocked && academy.p.done.length >= 10 && (
                 <Unlock a={academy} />

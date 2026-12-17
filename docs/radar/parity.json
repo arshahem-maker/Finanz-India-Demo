@@ -13,9 +13,9 @@
   },
   {
     "key": "it-radar",
-    "route": "/it?tab=radar",
+    "route": "/lab/it?tab=radar",
     "observation": "390x844 logical frame, radius 46. Personal, family and group scopes. Annual 40/42 weight 700. Yellow opportunity count 38/34.",
-    "status": "pending implementation"
+    "status": "Select 10 completed lessons. Interactive screen in review, visual comparison pending."
   },
   {
     "key": "it-radar-family",

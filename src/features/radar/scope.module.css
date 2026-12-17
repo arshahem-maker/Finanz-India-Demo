@@ -1,0 +1,164 @@
+.root {
+  background: radial-gradient(ellipse 75% 380px at 50% 300px, var(--r-forest), var(--r-dark));
+  color: var(--r-pale);
+  margin: 0 -20px -136px;
+  padding: 8px 20px 168px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+.root header,
+.switches,
+.rows button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.root header h2 {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 700;
+}
+.root header button,
+.root .satellite {
+  background: var(--r-forest);
+  border-radius: 50%;
+  width: 44px;
+}
+.root button {
+  border-radius: 24px;
+  padding: 6px;
+  font-weight: 600;
+}
+.root button:focus-visible {
+  outline: 3px solid var(--r-count);
+}
+.switches {
+  background: color-mix(in srgb, var(--r-paper) 8%, transparent);
+  border-radius: 30px;
+  padding: 3px;
+}
+.switches button {
+  flex: 1;
+  color: var(--r-pale);
+  font-weight: 700;
+}
+.switches button[aria-pressed="true"],
+.root .action {
+  background: var(--r-accent);
+  color: var(--r-forest);
+  font-weight: 700;
+}
+.root .amount {
+  flex-wrap: wrap;
+  margin-bottom: -14px;
+}
+.amount strong {
+  font-size: 40px;
+  line-height: 42px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+.amount span {
+  color: var(--r-alert);
+  font-size: 15px;
+}
+.root p {
+  font-size: 13px;
+  line-height: 18px;
+}
+.orbit {
+  position: relative;
+  width: min(100%, 290px);
+  aspect-ratio: 1;
+  align-self: center;
+  flex: none;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(
+      circle at center,
+      transparent 0 24px,
+      color-mix(in srgb, var(--r-accent) 21%, transparent) 25px 26px
+    ),
+    radial-gradient(circle, var(--r-forest), transparent);
+}
+.orbit::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: conic-gradient(transparent 65%, color-mix(in srgb, var(--r-accent) 25%, transparent));
+  animation: sweep 10s linear infinite;
+}
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit::before {
+    animation: none;
+  }
+}
+.orbit .core,
+.orbit .satellite {
+  position: absolute;
+  translate: -50% -50%;
+}
+.orbit .core {
+  flex-direction: column;
+  left: 50%;
+  top: 50%;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: var(--r-dark);
+  font-size: 11px;
+  color: var(--r-pale);
+}
+.core b {
+  font-size: 38px;
+  line-height: 34px;
+  color: var(--r-count);
+}
+.orbit .satellite {
+  border: 1px solid var(--r-map);
+  box-shadow: 0 4px 10px var(--r-dark);
+}
+.rows {
+  display: grid;
+  gap: 2px;
+}
+.root .rows button {
+  justify-content: space-between;
+  border-radius: 0;
+  text-align: left;
+  border-bottom: 1px solid var(--r-map);
+  padding: 12px 8px;
+  gap: 12px;
+}
+.rows span,
+.rows button[aria-pressed="true"] {
+  color: var(--r-accent);
+}
+.rows button:disabled span {
+  color: var(--r-secondary);
+}
+.root article {
+  background: var(--r-pale);
+  color: var(--r-dark);
+  padding: 18px;
+  text-align: left;
+  border-radius: 22px;
+  display: grid;
+  gap: 12px;
+}
+.root h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.root article button {
+  background: var(--r-accent);
+}

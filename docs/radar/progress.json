@@ -77,13 +77,19 @@
         "Unify sample progress with existing learner state only at approved cutover",
         "News and assistant integration in P10 and P11"
       ],
-      "pr": 117,
-      "mergeSha": "09631c8837f30848f260f7dea54c53edb03fd8f9"
+      "pr": 124,
+      "mergeSha": "d8935e2ff6145c068e7e4aef366e89c7da3f6bfc"
     },
     {
       "id": "P06",
       "title": "Personal, family and group Radar",
-      "state": "not-started"
+      "state": "in-review",
+      "branch": "radar/p06-radar",
+      "openItems": [
+        "Visual comparison",
+        "Replace sample sources with P07 records and P09 card decisions",
+        "Persist only after ownership and revocation controls are available"
+      ]
     },
     {
       "id": "P07",

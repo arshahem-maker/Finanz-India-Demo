@@ -12,7 +12,7 @@ Last updated: 17 December 2026.
 
 ## Where we are
 
-**P05 first increment shipped in #117 at 09631c8. P00 lab isolation shipped in #118 at ee960a7. P01 recovery shipped in #119 at 83464f2. P02 native shell and Home repair released in #120 and #121. P03 workbench released in #122. P04 sample onboarding released in #123. P05 sample courses in review.**
+**P05 first increment shipped in #117 at 09631c8. P00 lab isolation shipped in #118 at ee960a7. P01 recovery shipped in #119 at 83464f2. P02 native shell and Home repair released in #120 and #121. P03 workbench released in #122. P04 sample onboarding released in #123. P05 sample courses released in #124. P06 Radar in review.**
 
 ## Radar programme
 
@@ -23,8 +23,9 @@ Last updated: 17 December 2026.
 | P02     | Design system and shell                                                        | Two sample routes, responsive device, variants and detail sheets. Full parity remains open. | #113–114, #120–121 · `c98c25d` |
 | P03     | Experiment workbench and fixture clock                                         | Live phone and scenario controls released. Later product flows use sample previews.         | #115, #122 · `e979472`         |
 | P04     | Acquisition, first launch and identity                                         | Sample shortcut, assistant naming, guest exercises and opt-in resume released.              | #116, #123 · `a82555c`         |
-| P05     | Academy, home path, streaks and unlock                                         | Learner resume released. Sample courses, rewards and Radar activation in review.            | PR #117 · `09631c8`            |
-| P06–P20 | See the brief                                                                  | Not started                                                                                 | —                              |
+| P05     | Academy, home path, streaks and unlock                                         | Learner resume released. Sample courses, rewards and Radar activation released.             | #117, #124 · `d8935e2`         |
+| P06     | Personal, family and group Radar                                               | In review, in-memory examples only                                                          | —                              |
+| P07–P20 | See the brief                                                                  | Not started                                                                                 | —                              |
 
 Production deployments: each merge has its own `READY` deployment, recorded in the private release ledger and on each PR.
 

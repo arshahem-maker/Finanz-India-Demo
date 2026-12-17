@@ -77,6 +77,15 @@ export function LabWorkbench({
   const presets = keys(PRESETS).filter((id) => PRESETS[id].market === market);
   const info = snapshot(x),
     mode = query.get("nav") === "b";
+  const radarEvent =
+    x.event &&
+    !x.issue &&
+    !card &&
+    (["intro", "areas", "passport"].includes(x.event.key) ||
+      (info.unlocked &&
+        ["radar", "lessons", "opportunity", "scope", "profile", "connected"].includes(x.event.key)))
+      ? x.event.key
+      : undefined;
   const matches = (text: string) => text.toLowerCase().includes(filter.trim().toLowerCase());
   function change(next: Scenario, fresh = false) {
     const params = encodeScenario(next);
@@ -141,7 +150,7 @@ export function LabWorkbench({
     const params = encodeScenario(synced);
     const nav = event.kind === "select" && event.key === "nav" ? event.index === 1 : mode;
     if (nav) params.set("nav", "b");
-    params.set("tab", target(event));
+    params.set("tab", event.key === "areas" || event.key === "passport" ? "radar" : target(event));
     window.history.replaceState(null, "", "?" + params.toString());
     if (event.key === "sound") {
       audio.current?.pause();
@@ -333,6 +342,25 @@ export function LabWorkbench({
           }
           market={market}
           lab
+          mode={{
+            event: radarEvent,
+            checkup: x.selection.product === 1,
+            full: x.selection.scope === 1,
+            investor: info.profile === 2,
+            empty: x.selection.region === 1,
+            limited: x.selection.region >= 2,
+            connected: x.enabled.connected,
+            opportunity: x.enabled.opportunity,
+            revision: x.revision,
+            panel:
+              x.event?.key === "intro"
+                ? "intro"
+                : x.event?.key === "areas"
+                  ? "areas"
+                  : x.event?.key === "passport"
+                    ? "passport"
+                    : undefined,
+          }}
           date={x.date}
           unlocked={info.unlocked}
           revision={x.revision}
@@ -348,7 +376,7 @@ export function LabWorkbench({
                   <button onClick={() => setCard(null)}>{it ? "Chiudi" : "Close"}</button>
                 </div>
               )}
-              {x.event && !card && (
+              {x.event && !card && !radarEvent && (
                 <Preview x={x} scenario={shown} dismiss={() => setX({ ...x, event: null })} />
               )}
               {x.selection.version === 1 && (
