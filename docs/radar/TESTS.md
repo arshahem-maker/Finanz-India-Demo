@@ -152,3 +152,7 @@ Under load the presenter QR appeared between a wheel scroll and tab activation, 
 ### P04
 
 welcome.spec.ts exercises four guest topics, retry feedback, two actions to first explanation, zero required consent steps, opt-in and erase, invalid names, keyboard submit, lab replay and axe. welcome-model.test.ts checks invalid snapshots and Unicode. Manual screen reader and exact visual comparison remain open.
+
+### P05
+
+learning.test.ts checks catalogue identity, shared welcome, bonus availability, path rewards, no duplicate credit, review state, fraud access with no hearts, refill timing, streaks and invalid snapshots. course.spec.ts covers the ten-lesson Italian flow, later and activation, Indian answer resume, offline completion, replay, shared paths and fraud help.

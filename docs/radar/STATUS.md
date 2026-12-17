@@ -74,3 +74,9 @@ Both labs mount the shared phone. The searchable panel controls the active sampl
 #122 merged as e979472. CI runs 49862692617 and 49864072138 passed. Production dpl_2v7Pv91Bj25AgQ5HTtz3uMzVvGbr served the expected revision. Both labs passed the month, lessons, card, reset and isolation smoke checks.
 
 P04 adds guest exercises to /in and fictional assistant naming to /it. Add ?tab=home to open the map directly. Lab First open, Replay onboarding and Onboarding use the same flow in memory. The launch route at / is unchanged.
+
+## P04 release and P05 courses
+
+#123 merged as a82555c. Runs 50015018316 and 50016074720 passed. Deployment dpl_2YRS3rnvYwTQ1LDn31W9aCfudmuz served the new welcome experience. Both markets passed a live guest exercise and returned to Home.
+
+The sample phone has 22 Italian positions and 17 Indian lesson IDs. My progress opens practice, freeze purchases and reset. The India learner experience still owns its full lesson cards, existing awards and cloud progress. The two samples never submit completions or imply partner eligibility.

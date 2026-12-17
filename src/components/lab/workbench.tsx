@@ -128,6 +128,7 @@ export function LabWorkbench({
             ? "Calendar limit."
             : "Nothing to optimize. Choose Local before simulating an opportunity.";
     }
+    if (event.key === "lessons") setReset((r) => r + 1);
     setX(next);
     setCopied("");
     if (next.issue) return;
@@ -319,6 +320,8 @@ export function LabWorkbench({
           key={
             reset +
             "-" +
+            x.selection.lessons +
+            "-" +
             (x.event && ["first", "replay", "onboarding"].includes(x.event.key) && !card
               ? x.revision
               : "main")
@@ -330,6 +333,7 @@ export function LabWorkbench({
           }
           market={market}
           lab
+          date={x.date}
           unlocked={info.unlocked}
           revision={x.revision}
           limited={x.selection.region >= 2}

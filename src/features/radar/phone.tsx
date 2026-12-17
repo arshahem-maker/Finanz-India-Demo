@@ -3,7 +3,6 @@ import { useSearchParams } from "next/navigation";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   BatteryFull,
-  BookOpen,
   ChevronRight,
   House,
   Lightbulb,
@@ -21,6 +20,8 @@ import { Emoji } from "@/components/fz/emoji";
 import type { LabMarket } from "@/lib/lab/scenario";
 import { activeTab, examples, labels, money, tabs, type Tab } from "./model";
 import { Storage, Welcome, useWelcome } from "./welcome";
+import { courses } from "./courses";
+import { CourseMap, Rewards, Study, Unlock, useAcademy } from "./academy";
 import s from "./phone.module.css";
 
 const icons = {
@@ -86,7 +87,8 @@ function Sheet({
 export function RadarPhone({
   market,
   lab = false,
-  unlocked = false,
+  unlocked: ten = false,
+  date,
   limited = false,
   preview,
   revision = 0,
@@ -95,6 +97,7 @@ export function RadarPhone({
   market: LabMarket;
   lab?: boolean;
   unlocked?: boolean;
+  date?: string;
   limited?: boolean;
   preview?: ReactNode;
   revision?: number;
@@ -114,8 +117,13 @@ export function RadarPhone({
       ? !!welcomeEvent && dismissed !== revision
       : !query.has("tab") && account.p.step !== "done") || editing;
   const detail = query.get("detail");
-  const lesson = sample.lessons.find((_, i) => detail === "lesson-" + i);
-  const panel = lesson ?? (detail === "stats" ? (it ? "I tuoi risultati" : "Your progress") : null);
+  const academy = useAcademy(market, lab, ten, date);
+  const unlocked = academy.p.radar === "active";
+  const lesson = courses[market].find(
+    (u, i) => detail === "lesson-" + u.id || detail === "lesson-" + i,
+  );
+  const panel =
+    lesson?.title ?? (detail === "stats" ? (it ? "I tuoi risultati" : "Your progress") : null);
   const [saved, setSaved] = useState(false);
   const [scale, setScale] = useState(1);
   const viewport = useRef<HTMLDivElement>(null);
@@ -185,7 +193,7 @@ export function RadarPhone({
       </button>
     </article>
   );
-  const openLesson = (i: number) => go(tab, variant, "lesson-" + i);
+  const openLesson = (id: string) => go(tab, variant, "lesson-" + id, !!lesson);
   return (
     <div data-radar="" lang={it ? "it" : "en-IN"} className={s.stage} ref={viewport}>
       <div
@@ -215,7 +223,7 @@ export function RadarPhone({
                 <Menu size={18} />
               </button>
               <span hidden id="counter-legend">
-                {it ? "Giorni di fila, gemme e kiwi" : "Streak days, gems and kiwis"}
+                {it ? "Giorni di fila, vite e kiwi" : "Streak days, hearts and kiwis"}
               </span>
               <button
                 className={s.stats}
@@ -224,13 +232,13 @@ export function RadarPhone({
               >
                 <b className="sr-only">{it ? "I tuoi risultati" : "Your progress"}</b>
                 <span>
-                  5 <Emoji name="fire" size={17} />
+                  {academy.p.count} <Emoji name="fire" size={17} />
                 </span>
                 <span>
-                  5 <Emoji name="gem" size={17} />
+                  {academy.p.hearts} <Emoji name="gem" size={17} />
                 </span>
                 <span>
-                  18,000 <Emoji name="kiwi" size={18} />
+                  {academy.p.kiwis.toLocaleString("en-IN")} <Emoji name="kiwi" size={18} />
                 </span>
               </button>
               <button
@@ -256,37 +264,8 @@ export function RadarPhone({
                 {it ? "Simulazione · Dati di esempio" : "Simulation · Sample data"}
               </p>
               {preview}
-              {tab === "home" && (
-                <>
-                  <h2 className={s.chapter}>
-                    {it ? "Fai il tuo primo investimento" : "Plan your first salary"}
-                  </h2>
-                  <ol className={s.map}>
-                    {sample.lessons.map((label, i) => (
-                      <li key={label}>
-                        <button onClick={() => openLesson(i)}>
-                          <span>
-                            <BookOpen size={48} strokeWidth={1.25} />
-                          </span>
-                          {label}
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                </>
-              )}
-              {tab === "path" && (
-                <ol className={s.list}>
-                  {sample.lessons.map((label, i) => (
-                    <li key={label}>
-                      <button onClick={() => openLesson(i)}>
-                        <b>{i + 1}</b>
-                        {label}
-                        <ChevronRight size={18} />
-                      </button>
-                    </li>
-                  ))}
-                </ol>
+              {(tab === "home" || tab === "path") && (
+                <CourseMap a={academy} map={tab === "home"} open={openLesson} />
               )}
               {tab === "money" && limited && (
                 <p>
@@ -369,7 +348,10 @@ export function RadarPhone({
                   <p>10 / 10</p>
                 </section>
               )}
-              {tab === "radar" && !unlocked && (
+              {tab === "radar" && !unlocked && academy.p.done.length >= 10 && (
+                <Unlock a={academy} />
+              )}
+              {tab === "radar" && !unlocked && academy.p.done.length < 10 && (
                 <>
                   <section className={s.dark}>
                     <Radar size={68} />
@@ -379,6 +361,7 @@ export function RadarPhone({
                         ? "Completa 10 lezioni per attivarlo."
                         : "Complete 10 lessons to unlock it."}
                     </p>
+                    <p>{academy.p.done.length} / 10</p>
                     <button className={s.primary} onClick={() => go("path")}>
                       {t.path}
                     </button>
@@ -418,33 +401,9 @@ export function RadarPhone({
             {panel && (
               <Sheet title={panel} close={close} it={it}>
                 {lesson ? (
-                  <>
-                    <p>
-                      {it ? "Lezione di esempio" : "Sample lesson"}{" "}
-                      {sample.lessons.indexOf(lesson) + 1} / {sample.lessons.length}
-                    </p>
-                    <button
-                      className={s.primary}
-                      onClick={() => go(tab === "path" ? "home" : "path", variant, undefined, true)}
-                    >
-                      {tab === "path" ? t.home : t.path}
-                    </button>
-                  </>
+                  <Study key={lesson.id} a={academy} u={lesson} close={close} open={openLesson} />
                 ) : (
-                  <dl>
-                    <div>
-                      <dt>{it ? "Giorni di fila" : "Day streak"}</dt>
-                      <dd>5</dd>
-                    </div>
-                    <div>
-                      <dt>{it ? "Gemme" : "Gems"}</dt>
-                      <dd>5</dd>
-                    </div>
-                    <div>
-                      <dt>Kiwi</dt>
-                      <dd>18,000</dd>
-                    </div>
-                  </dl>
+                  <Rewards a={academy} />
                 )}
               </Sheet>
             )}
