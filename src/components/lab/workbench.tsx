@@ -349,6 +349,13 @@ export function LabWorkbench({
             investor: info.profile === 2,
             empty: x.selection.region === 1,
             limited: x.selection.region >= 2,
+            presets: [
+              ...(x.enabled.connected ? (["bank", "bill", "broker", "cover"] as const) : []),
+              ...(x.enabled.mail ? (["mail"] as const) : []),
+              ...(x.enabled.payslip ? (["pay"] as const) : []),
+              ...(x.enabled.pension ? (["pension"] as const) : []),
+              ...(x.enabled.drawer ? (["tax"] as const) : []),
+            ],
             connected: x.enabled.connected,
             opportunity: x.enabled.opportunity,
             revision: x.revision,

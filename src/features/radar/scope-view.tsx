@@ -30,6 +30,8 @@ import {
   type Settings,
 } from "./scopes";
 import { money } from "./model";
+import { Connections } from "./connections";
+import type { Target } from "./records";
 import r from "./scope.module.css";
 
 const icons = [
@@ -49,6 +51,7 @@ type Panel =
   "main" | "intro" | "areas" | "sources" | "passport" | "members" | "amount" | "items" | "setup";
 export type Mode = {
   event?: string;
+  presets?: Target[];
   checkup?: boolean;
   full?: boolean;
   investor?: boolean;
@@ -465,34 +468,18 @@ export function ScopeView({
           <button onClick={() => visit("intro")}>{views.setup}</button>
         </>
       )}
-      {panel === "sources" && (
-        <>
-          <p>
-            {t("Solo esempi. Non colleghiamo conti.", "Sample records only. No account is linked.")}
-          </p>
-          {mode.limited ? (
-            <p>{t("Collegamenti non disponibili", "Connections unavailable")}</p>
-          ) : (
-            <div className={r.rows}>
-              {data.active.map((i) => (
-                <button
-                  key={i}
-                  disabled={
-                    !!((mode.connected && [5, 7].includes(i)) || (mode.opportunity && i === 0))
-                  }
-                  aria-pressed={data.covered.includes(i)}
-                  onClick={() => set({ ...s, sources: toggle(s.sources, i) })}
-                >
-                  {label(i)} · {topics[i][it ? 2 : 3]}
-                  <span>
-                    {data.covered.includes(i) ? t("Rimuovi", "Remove") : t("Aggiungi", "Add")}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-          <button onClick={() => visit("areas")}>{views.areas}</button>
-        </>
+      {panel === "sources" && !member && (
+        <Connections
+          market={m}
+          limited={mode.limited}
+          links={data.links}
+          update={(links) => {
+            const copy = { ...s.links };
+            for (const k of Object.keys(links) as Target[])
+              if (links[k] !== data.links[k]) copy[k] = links[k];
+            set({ ...s, links: copy });
+          }}
+        />
       )}
       {panel === "passport" && (
         <>

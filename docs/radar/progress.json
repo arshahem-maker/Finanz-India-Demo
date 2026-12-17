@@ -83,18 +83,26 @@
     {
       "id": "P06",
       "title": "Personal, family and group Radar",
-      "state": "in-review",
+      "state": "released-partial",
       "branch": "radar/p06-radar",
       "openItems": [
         "Visual comparison",
-        "Replace sample sources with P07 records and P09 card decisions",
+        "Integrate P09 decisions",
         "Persist only after ownership and revocation controls are available"
-      ]
+      ],
+      "pr": 125,
+      "mergeSha": "53b4d23d44c017b70e33349f37ae8672a3732175"
     },
     {
       "id": "P07",
       "title": "Connections and financial record normalization",
-      "state": "not-started"
+      "state": "in-review",
+      "branch": "radar/p07-connections",
+      "openItems": [
+        "Confirm source membership in reference",
+        "Wire records into wallet and six downstream flows",
+        "Separate communication preferences in P12"
+      ]
     },
     {
       "id": "P08",

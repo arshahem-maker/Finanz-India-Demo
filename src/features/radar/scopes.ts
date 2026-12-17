@@ -1,3 +1,4 @@
+import { collect, coverage, presetLinks, type Links, type Target } from "./records";
 import type { LabMarket } from "@/lib/lab/scenario";
 export const topics = [
   ["Bollette", "Bills", "Fattura", "Bill"],
@@ -20,7 +21,7 @@ export type Member = {
 };
 export type Settings = {
   area: number[];
-  sources: number[];
+  links: Links;
   scope: Scope;
   family: Member;
   group: Member;
@@ -32,7 +33,7 @@ export type Settings = {
 export function defaults(checkup = false): Settings {
   return {
     area: Array.from({ length: checkup ? 7 : 6 }, (_, i) => i),
-    sources: [],
+    links: {},
     scope: "solo",
     family: { stage: "new", fields: [] },
     group: { stage: "new", fields: [] },
@@ -80,22 +81,23 @@ export type Signal = {
 export function inspect(
   s: Settings,
   m: LabMarket,
-  mode: { empty?: boolean; limited?: boolean; connected?: boolean; opportunity?: boolean } = {},
+  mode: {
+    empty?: boolean;
+    limited?: boolean;
+    connected?: boolean;
+    opportunity?: boolean;
+    presets?: Target[];
+  } = {},
 ) {
   const shared = s.scope === "solo" ? null : s[s.scope];
   const allowed = shared ? (shared.stage === "accepted" ? shared.fields : []) : s.area;
   const active = s.area.filter((i) => allowed.includes(i) && permitted(s, i));
-  const sources = mode.limited
-    ? []
-    : shared
-      ? allowed
-      : [
-          ...new Set([
-            ...s.sources,
-            ...(mode.connected ? [5, 7] : []),
-            ...(mode.opportunity ? [0] : []),
-          ]),
-        ];
+  const presets: Target[] = [...(mode.presets ?? [])];
+  if (mode.connected) presets.push("bank");
+  if (mode.opportunity) presets.push("bill");
+  const links = presetLinks(m, s.links, presets, mode.limited);
+  const records = shared ? [] : collect(links);
+  const sources = mode.limited ? [] : shared ? allowed : coverage(records);
   const covered = active.filter((i) => sources.includes(i));
   const items: Signal[] = [];
   const examples: Record<number, number[]> =
@@ -107,9 +109,23 @@ export function inspect(
       const prices = examples[area];
       const key = s.scope + "-" + area;
       if (!prices || s.dismissed.includes(key)) continue;
-      const [baseline, alternative] = prices;
+      const alternative = prices[1];
+      const baseline =
+        records.find(
+          (r) =>
+            r.kind === ({ 0: "bill", 6: "subscription", 7: "fee" } as Record<number, string>)[area],
+        )?.minor ?? prices[0];
+      if (baseline <= alternative) continue;
       items.push({ key, area, baseline, alternative, annual: (baseline - alternative) * 12 });
     }
   items.sort((a, b) => b.annual - a.annual);
-  return { active, covered, sources, items, annual: items.reduce((sum, i) => sum + i.annual, 0) };
+  return {
+    active,
+    covered,
+    sources,
+    items,
+    links: shared ? {} : links,
+    records,
+    annual: items.reduce((sum, i) => sum + i.annual, 0),
+  };
 }

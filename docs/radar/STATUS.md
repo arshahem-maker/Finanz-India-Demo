@@ -86,3 +86,9 @@ The sample phone has 22 Italian positions and 17 Indian lesson IDs. My progress 
 #124 merged as d8935e2 with CI runs 50018627046 and 50019645453 green. Production dpl_4YXb9hC45Qeve4GPPq2D6SY5gNny passed first lesson, recap, reward, map return and both lab checks.
 
 Open the lab, select ten lessons and navigate to Radar. Standalone samples retain the ten-lesson unlock requirement. Sharing is fictional. Only approved example fields can contribute. A reload clears the Radar configuration, membership and examples.
+
+## P06 release and P07 sample connections
+
+#125 merged as 53b4d23. CI runs 50022769074 and 50024111387 passed. Production dpl_3shDMJGWxFniystkrXZrcbyexfqF passed family bill approval, annual calculation and removal in both markets.
+
+Select ten lessons in the lab and open Radar, then Connections. The connected fixture supplies four sources and suggests Mail next. The list displays evidence for six checks separately from coverage of selected Radar areas. No provider account is used.

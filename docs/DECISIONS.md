@@ -386,3 +386,5 @@ P04 sample first-run decision and data boundaries are recorded in docs/radar/DEC
 P05 temporary course state and lab clock decisions are in docs/radar/DECISIONS.md.
 
 P06 fictional sharing and evidence assumptions are in docs/radar/DECISIONS.md.
+
+P07 synthetic record and duplicate handling decisions are in docs/radar/DECISIONS.md.
