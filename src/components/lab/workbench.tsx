@@ -27,8 +27,8 @@ import {
   type ExperimentEvent,
 } from "@/lib/lab/experiment";
 import { english } from "@/lib/lab/english";
-import { Bank } from "./bank";
-import { categories, type SampleCard } from "@/lib/lab/catalog";
+import { Bank, useBank } from "./bank";
+import { Advice } from "@/features/radar/advice";
 import { Preview } from "./preview";
 import s from "./workbench.module.css";
 
@@ -65,7 +65,8 @@ export function LabWorkbench({
   const [panel, setPanel] = useState(query.get("view") !== "phone");
   const [reset, setReset] = useState(0);
   const [bank, setBank] = useState(false);
-  const [card, setCard] = useState<SampleCard | null>(null);
+  const deck = useBank(market, x.date);
+  const { card, set: setCard } = deck;
   const [copied, setCopied] = useState("");
   const audio = useRef<HTMLAudioElement | null>(null);
   useEffect(
@@ -97,6 +98,7 @@ export function LabWorkbench({
       setX(start(next));
       setFilter("");
       setBank(false);
+      deck.reset();
       setCard(null);
       setReset((r) => r + 1);
       audio.current?.pause();
@@ -221,15 +223,7 @@ export function LabWorkbench({
           <button aria-expanded={bank} onClick={() => setBank(!bank)}>
             {it ? "Banco consigli" : "Recommendation bank"}
           </button>
-          {bank && (
-            <Bank
-              market={market}
-              display={(choice) => {
-                send({ kind: "jump", key: "home" });
-                setCard(choice);
-              }}
-            />
-          )}
+          {bank && <Bank bank={deck} home={() => send({ kind: "jump", key: "home" })} />}
           {!filter && (
             <>
               <SegmentedControl<PresetId>
@@ -376,13 +370,14 @@ export function LabWorkbench({
           preview={
             <>
               {card && (
-                <div className={s.preview}>
-                  <b>
-                    {card.id} · {categories[market][card.kind]}
-                  </b>
-                  <p>{card[market]}</p>
-                  <button onClick={() => setCard(null)}>{it ? "Chiudi" : "Close"}</button>
-                </div>
+                <Advice
+                  key={card.e.id + card.route}
+                  e={card.e}
+                  day={x.date}
+                  route={card.route}
+                  close={() => setCard(null)}
+                  complete={deck.finish}
+                />
               )}
               {x.event && !card && !radarEvent && (
                 <Preview x={x} scenario={shown} dismiss={() => setX({ ...x, event: null })} />

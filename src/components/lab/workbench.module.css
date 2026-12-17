@@ -280,3 +280,17 @@
     position: static;
   }
 }
+.fields {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.fields dt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--r-forest);
+}
+.bank button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

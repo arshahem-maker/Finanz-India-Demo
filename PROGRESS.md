@@ -12,7 +12,7 @@ Last updated: 17 December 2026.
 
 ## Where we are
 
-**P05 first increment shipped in #117 at 09631c8. P00 lab isolation shipped in #118 at ee960a7. P01 recovery shipped in #119 at 83464f2. P02 native shell and Home repair released in #120 and #121. P03 workbench released in #122. P04 sample onboarding released in #123. P05 sample courses released in #124. P06 Radar released in #125. P07 connections released in #126. P08 wallet in review.**
+**P05 first increment shipped in #117 at 09631c8. P00 lab isolation shipped in #118 at ee960a7. P01 recovery shipped in #119 at 83464f2. P02 native shell and Home repair released in #120 and #121. P03 workbench released in #122. P04 sample onboarding released in #123. P05 sample courses released in #124. P06 Radar released in #125. P07 connections released in #126. P08 wallet released in #127. P09 recommendation workbench in review.**
 
 ## Radar programme
 
@@ -26,8 +26,9 @@ Last updated: 17 December 2026.
 | P05     | Academy, home path, streaks and unlock                                         | Learner resume released. Sample courses, rewards and Radar activation released.             | #117, #124 · `d8935e2`         |
 | P06     | Personal, family and group Radar                                               | Released, in-memory examples only                                                           | #125 · `53b4d23`               |
 | P07     | Sample connections and financial records                                       | Released, synthetic sources                                                                 | #126 · `d1a7aed`               |
-| P08     | Wallet, budget, projection and dry runs                                        | In review                                                                                   | —                              |
-| P09–P20 | See the brief                                                                  | Not started                                                                                 | —                              |
+| P08     | Wallet, budget, projection and dry runs                                        | Released, synthetic data                                                                    | #127 · `429a464`               |
+| P09     | Recommendation bank, routing and actions                                       | In review                                                                                   | —                              |
+| P10–P20 | See the brief                                                                  | Not started                                                                                 | —                              |
 
 Production deployments: each merge has its own `READY` deployment, recorded in the private release ledger and on each PR.
 

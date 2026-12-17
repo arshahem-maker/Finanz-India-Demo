@@ -168,3 +168,7 @@ records.test.ts covers market, schema, revision ordering, pagination, transfers,
 ### P08
 
 wallet-model.test.ts reconciles assets, refunds, transfers, coverage, editing and monthly projection rounding. wallet.spec.ts exercises the Italian fixture and disconnect, mobile and desktop transaction editing, budget navigation, pausing and replay protection, empty balances and section restoration.
+
+### P09
+
+rules.test.ts covers 608 routing combinations, each card with unknown impact, catalogue counts, conflicts, currency, dates, duplicates, reversals and the €30 boundary. advice.spec.ts opens every detail, completes a representative action from each category and tests blocked routes and queue deduplication.
