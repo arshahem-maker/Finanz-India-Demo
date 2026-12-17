@@ -102,6 +102,7 @@ const row = z
     related: token.optional(),
     frequency: z.enum(["monthly", "annual"]).optional(),
     next: z.iso.date().optional(),
+    unitPriceMinor: z.number().int().positive().max(100000).optional(),
     units: z.number().positive().max(1000000).optional(),
   })
   .strict();
@@ -182,7 +183,7 @@ export function fixture(m: LabMarket, target: Target, revision = 1): Entry[] {
         8600 + (revision - 1) * 100,
         250000 + (revision - 1) * 1000,
         it ? "Elettricità" : "Electricity",
-        monthly,
+        { ...monthly, unitPriceMinor: it ? 24 : 750 },
       ),
     ],
     broker: [

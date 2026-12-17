@@ -12,23 +12,27 @@ import {
   Route,
   Signal,
   UserRound,
-  Wallet,
+  Wallet as WalletIcon,
   Wifi,
   X,
 } from "lucide-react";
 import { Emoji } from "@/components/fz/emoji";
 import type { LabMarket } from "@/lib/lab/scenario";
-import { activeTab, examples, labels, money, tabs, type Tab } from "./model";
+import { activeTab, labels, tabs, type Tab } from "./model";
 import { Storage, Welcome, useWelcome } from "./welcome";
 import { courses } from "./courses";
 import { CourseMap, Rewards, Study, Unlock, useAcademy } from "./academy";
 import { ScopeView, useScope, type Mode } from "./scope-view";
+import { Wallet } from "./wallet";
+import { initialWallet, findSection, type Section } from "./wallet-model";
+import { inspect } from "./scopes";
+import type { Target } from "./records";
 import s from "./phone.module.css";
 
 const icons = {
   home: House,
   path: Route,
-  money: Wallet,
+  money: WalletIcon,
   tips: Lightbulb,
   space: UserRound,
   radar: Radar,
@@ -108,8 +112,7 @@ export function RadarPhone({
 }) {
   const query = useSearchParams();
   const it = market === "it";
-  const t = labels[market],
-    sample = examples[market];
+  const t = labels[market];
   const variant = query.get("nav") === "b",
     tab = activeTab(query.get("tab"), variant);
   const account = useWelcome(market, lab);
@@ -119,9 +122,18 @@ export function RadarPhone({
     (lab
       ? !!welcomeEvent && dismissed !== revision
       : !query.has("tab") && account.p.step !== "done") || editing;
+  const [wallet, saveWallet] = useState(initialWallet);
+  const section = findSection(query.get("section"));
+  const positionKey = tab === "money" ? tab + section : tab;
+  function changeSection(next: Section) {
+    const url = new URL(location.href);
+    url.searchParams.set("section", next);
+    if (url.href !== location.href) window.history.pushState(null, "", url);
+  }
   const detail = query.get("detail");
   const academy = useAcademy(market, lab, ten, date);
   const scope = useScope(mode?.checkup);
+  const personal = inspect({ ...scope.state, scope: "solo" }, market, mode);
   const unlocked = academy.p.radar === "active" || (lab && !!mode?.panel);
   const lesson = courses[market].find(
     (u, i) => detail === "lesson-" + u.id || detail === "lesson-" + i,
@@ -132,7 +144,7 @@ export function RadarPhone({
   const [scale, setScale] = useState(1);
   const viewport = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const positions = useRef<Partial<Record<Tab, number>>>({});
+  const positions = useRef<Partial<Record<string, number>>>({});
   const title = useRef<HTMLHeadingElement>(null);
   const last = useRef(tab);
   useLayoutEffect(() => {
@@ -147,15 +159,15 @@ export function RadarPhone({
   useLayoutEffect(() => {
     const el = body.current;
     if (!el) return;
-    el.scrollTop = positions.current[tab] ?? 0;
+    el.scrollTop = positions.current[positionKey] ?? 0;
     if (last.current !== tab) title.current?.focus({ preventScroll: true });
     last.current = tab;
     const remember = () => {
-      positions.current[tab] = el.scrollTop;
+      positions.current[positionKey] = el.scrollTop;
     };
     el.addEventListener("scroll", remember);
     return () => el.removeEventListener("scroll", remember);
-  }, [tab, showWelcome]);
+  }, [tab, showWelcome, positionKey]);
   useLayoutEffect(() => {
     if (revision && body.current) body.current.scrollTop = 0;
   }, [revision]);
@@ -175,8 +187,6 @@ export function RadarPhone({
   }
   const close = () =>
     window.history.state?.radarLayer ? window.history.back() : go(tab, variant, undefined, true);
-  const amount = (n: number) => money(market, n);
-  const rest = sample.income - sample.rent - sample.bills - sample.food;
   const tip = (
     <article className={s.card}>
       <Lightbulb />
@@ -284,28 +294,23 @@ export function RadarPhone({
                 </p>
               )}
               {tab === "money" && !limited && (
-                <section className={s.card}>
-                  <p>{it ? "Disponibile questo mese" : "Left this month"}</p>
-                  <strong>{amount(rest)}</strong>
-                  <dl>
-                    {(
-                      [
-                        [it ? "Entrate" : "Take-home pay", sample.income],
-                        [it ? "Affitto" : "Rent", -sample.rent],
-                        [it ? "Bollette" : "Bills", -sample.bills],
-                        [it ? "Spesa" : "Groceries", -sample.food],
-                      ] as const
-                    ).map(([label, n]) => (
-                      <div key={label}>
-                        <dt>{label}</dt>
-                        <dd>{amount(n)}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <button className={s.primary} onClick={() => go(variant ? "tips" : "radar")}>
-                    Smart Tips
-                  </button>
-                </section>
+                <Wallet
+                  key={section}
+                  market={market}
+                  state={wallet}
+                  save={saveWallet}
+                  section={section}
+                  go={changeSection}
+                  links={personal.links}
+                  today={date ?? "2026-12-16"}
+                  tips={() => go(variant ? "tips" : "radar")}
+                  update={(links) => {
+                    const copy = { ...scope.state.links };
+                    for (const k of Object.keys(links) as Target[])
+                      if (links[k] !== personal.links[k]) copy[k] = links[k];
+                    scope.set({ ...scope.state, links: copy });
+                  }}
+                />
               )}
               {tab === "space" && (
                 <>

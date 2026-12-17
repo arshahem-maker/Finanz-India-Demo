@@ -150,6 +150,7 @@ export function LabWorkbench({
     const params = encodeScenario(synced);
     const nav = event.kind === "select" && event.key === "nav" ? event.index === 1 : mode;
     if (nav) params.set("nav", "b");
+    if (event.key === "bills") params.set("section", "bills");
     params.set("tab", event.key === "areas" || event.key === "passport" ? "radar" : target(event));
     window.history.replaceState(null, "", "?" + params.toString());
     if (event.key === "sound") {

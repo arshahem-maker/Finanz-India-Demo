@@ -92,3 +92,9 @@ Open the lab, select ten lessons and navigate to Radar. Standalone samples retai
 #125 merged as 53b4d23. CI runs 50022769074 and 50024111387 passed. Production dpl_3shDMJGWxFniystkrXZrcbyexfqF passed family bill approval, annual calculation and removal in both markets.
 
 Select ten lessons in the lab and open Radar, then Connections. The connected fixture supplies four sources and suggests Mail next. The list displays evidence for six checks separately from coverage of selected Radar areas. No provider account is used.
+
+## P07 release and P08 wallet
+
+#126 merged as d1a7aed with runs 50026565936 and 50030895657 green. Production dpl_Cqjk7PqjcThxRDtGanPuz2wciayh passed both sample import, estimate and disconnect flows.
+
+Open /in?tab=money or /it?tab=money and select Connections. In the lab, enable the connected fixture and jump to Money. The wallet reads approved personal examples separately from the household view. The default sample date is 16 December 2026. Lab views follow the experiment date.

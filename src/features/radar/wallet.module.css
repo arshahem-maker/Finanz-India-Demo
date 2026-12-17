@@ -1,0 +1,107 @@
+.wrap {
+  min-width: 0;
+  padding-bottom: 24px;
+}
+.wrap > section {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wrap h3 {
+  font-weight: 700;
+}
+.wrap label {
+  display: grid;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 6px;
+  min-width: 0;
+}
+.wrap :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  min-height: 44px;
+  background: var(--r-paper);
+  color: var(--r-ink);
+  font-size: 16px;
+}
+.wrap button[aria-pressed="true"] {
+  background: var(--r-accent);
+  color: var(--r-ink);
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  background: var(--r-paper);
+  padding: 4px 0;
+  scrollbar-width: none;
+}
+.bar button {
+  flex: none;
+  padding: 0 16px;
+  font-weight: 600;
+  border-radius: 32px;
+  background: var(--r-soft);
+}
+.bar button[aria-current] {
+  background: var(--r-forest);
+  color: var(--r-pale);
+}
+.connect {
+  padding: 18px;
+  border-radius: 26px;
+  background: var(--r-dark);
+  color: var(--r-pale);
+  display: grid;
+  gap: 16px;
+}
+.entries button {
+  justify-content: space-between !important;
+  width: 100%;
+  text-align: left;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--r-muted);
+}
+.entries small {
+  display: block;
+  color: var(--r-secondary);
+}
+.entries b {
+  flex: none;
+}
+.chart {
+  display: grid;
+  gap: 8px;
+}
+.chart button {
+  display: grid !important;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  background: var(--r-paper);
+  padding: 10px;
+  border-radius: 14px;
+}
+.chart i {
+  height: 6px;
+  background: var(--r-forest);
+  border-radius: 8px;
+  grid-area: 2/1/3/3;
+}
+.table {
+  max-width: 100%;
+  overflow: auto;
+}
+.table :is(th, td) {
+  white-space: nowrap;
+  padding: 8px;
+  text-align: right;
+}
+.table tr {
+  border-bottom: 1px solid var(--r-muted);
+}

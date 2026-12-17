@@ -169,3 +169,7 @@ Use integer minor units. Monthly sample bill, subscription and fee differences a
 ### P07 · Read-only synthetic sources
 
 Eight sample sources are an implementation choice pending reference verification. Communication permissions are separate. A source must be ready before it can affect coverage or opportunities. Source revisions prevent an older response restoring revoked access. Bank and payslip share the same payroll event ID so only one copy counts. Local JSON review accepts at most 32 KiB and 100 strictly validated rows per import. The first amount is editable. No document, record or permission is sent or saved to disk by the app. A disconnected source loses all its records, while other independently approved copies remain.
+
+### P08 · Assets and cash flow
+
+The four-source Italian fixture reconciles €4,239.71 current, €6,120 savings and €6,300 holdings. These are sample components selected to match the observed total. No verified outstanding loan principal is available, so this is a partial asset view. Price per kWh is a fictional separate field. Wallet corrections affect only that source revision in the wallet. Dry runs use the lesser of monthly net flow and liquid balance less a reserve, floored at zero. Weekly proposals multiply by 12/52 and round down to a minor unit. No transfers occur. The 30-year model uses independent assumptions shown in the UI.

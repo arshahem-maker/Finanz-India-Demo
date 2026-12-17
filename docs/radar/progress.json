@@ -96,18 +96,26 @@
     {
       "id": "P07",
       "title": "Connections and financial record normalization",
-      "state": "in-review",
+      "state": "released-partial",
       "branch": "radar/p07-connections",
       "openItems": [
         "Confirm source membership in reference",
         "Wire records into wallet and six downstream flows",
         "Separate communication preferences in P12"
-      ]
+      ],
+      "pr": 126,
+      "mergeSha": "d1a7aed06ee98750672996e237945e5d66ab1671"
     },
     {
       "id": "P08",
       "title": "I miei soldi, wallet, budget, Passport and projections",
-      "state": "not-started"
+      "state": "in-review",
+      "branch": "radar/p08-money",
+      "openItems": [
+        "Visual comparison and section variants",
+        "Specialist bill, insurance, tax and pension detail in P13 and P14",
+        "Payday rehearsal in P17"
+      ]
     },
     {
       "id": "P09",
