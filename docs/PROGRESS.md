@@ -544,3 +544,5 @@ P04 released in #123. P05 adds two isolated courses. See docs/radar/STATUS.md.
 P05 released in #124. See docs/radar/STATUS.md for sample Radar access.
 
 P06 released in #125. See docs/radar/STATUS.md for sample connector access.
+
+P07 released in #126. See docs/radar/STATUS.md for the sample wallet.

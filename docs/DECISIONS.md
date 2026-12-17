@@ -388,3 +388,5 @@ P05 temporary course state and lab clock decisions are in docs/radar/DECISIONS.m
 P06 fictional sharing and evidence assumptions are in docs/radar/DECISIONS.md.
 
 P07 synthetic record and duplicate handling decisions are in docs/radar/DECISIONS.md.
+
+P08 accounting and projection assumptions are in docs/radar/DECISIONS.md.

@@ -164,3 +164,7 @@ scopes.test.ts checks amount derivation, duplicates, coverage, zero areas, confl
 ### P07
 
 records.test.ts covers market, schema, revision ordering, pagination, transfers, duplicate payroll records, disconnect and changed estimates. connections.spec.ts covers cancellation, file errors, discard, editing, pending imports, expiry, retry, duplicate delivery, revoke, disconnect and network isolation.
+
+### P08
+
+wallet-model.test.ts reconciles assets, refunds, transfers, coverage, editing and monthly projection rounding. wallet.spec.ts exercises the Italian fixture and disconnect, mobile and desktop transaction editing, budget navigation, pausing and replay protection, empty balances and section restoration.
