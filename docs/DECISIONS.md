@@ -390,3 +390,5 @@ P06 fictional sharing and evidence assumptions are in docs/radar/DECISIONS.md.
 P07 synthetic record and duplicate handling decisions are in docs/radar/DECISIONS.md.
 
 P08 accounting and projection assumptions are in docs/radar/DECISIONS.md.
+
+P09 lab evidence and ranking decisions are in docs/radar/DECISIONS.md.

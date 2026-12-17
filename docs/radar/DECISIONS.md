@@ -173,3 +173,7 @@ Eight sample sources are an implementation choice pending reference verification
 ### P08 · Assets and cash flow
 
 The four-source Italian fixture reconciles €4,239.71 current, €6,120 savings and €6,300 holdings. These are sample components selected to match the observed total. No verified outstanding loan principal is available, so this is a partial asset view. Price per kWh is a fictional separate field. Wallet corrections affect only that source revision in the wallet. Dry runs use the lesser of monthly net flow and liquid balance less a reserve, floored at zero. Weekly proposals multiply by 12/52 and round down to a minor unit. No transfers occur. The 30-year model uses independent assumptions shown in the UI.
+
+### P09 · Lab evidence
+
+The lab synthesizes a seven-day signal for each rule. The ₹300 materiality threshold is an experimental choice. All comparison amounts are illustrative inputs. They do not measure a user’s situation. Unknown values stay unknown. Queue ranking uses safety, severity, expiry, available net difference and ID. Duplicate event and conflict keys limit the ledger to one candidate per group. One-time and recurring totals remain separate. Completed reviews and paper jar actions cannot confirm real savings.

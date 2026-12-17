@@ -109,18 +109,26 @@
     {
       "id": "P08",
       "title": "I miei soldi, wallet, budget, Passport and projections",
-      "state": "in-review",
+      "state": "released-partial",
       "branch": "radar/p08-money",
       "openItems": [
         "Visual comparison and section variants",
         "Specialist bill, insurance, tax and pension detail in P13 and P14",
         "Payday rehearsal in P17"
-      ]
+      ],
+      "pr": 127,
+      "mergeSha": "429a464ea4a3853e5a0b236b7433803dcc5e02b6"
     },
     {
       "id": "P09",
       "title": "Recommendation engine, all 38 cards and workbench",
-      "state": "not-started"
+      "state": "in-review",
+      "branch": "radar/p09-recommendations",
+      "openItems": [
+        "Compare all five fields with reference",
+        "Connect source-specific rules to ordinary feed",
+        "Downstream specialist comparisons and lifecycle"
+      ]
     },
     {
       "id": "P10",
