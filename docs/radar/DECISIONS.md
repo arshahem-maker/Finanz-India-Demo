@@ -165,3 +165,7 @@ Use session storage per market for sample course state, including in-progress an
 ### P06 · Scope and evidence
 
 Use integer minor units. Monthly sample bill, subscription and fee differences are independent and annualised over twelve unchanged months. Other areas show coverage only. No realised saving is recorded. Household and group state is local to the current phone, with separate approval for bills and subscriptions. Declining, removing, leaving or revoking a field immediately excludes it. Never send invitations.
+
+### P07 · Read-only synthetic sources
+
+Eight sample sources are an implementation choice pending reference verification. Communication permissions are separate. A source must be ready before it can affect coverage or opportunities. Source revisions prevent an older response restoring revoked access. Bank and payslip share the same payroll event ID so only one copy counts. Local JSON review accepts at most 32 KiB and 100 strictly validated rows per import. The first amount is editable. No document, record or permission is sent or saved to disk by the app. A disconnected source loses all its records, while other independently approved copies remain.

@@ -542,3 +542,5 @@ P03 workbench shipped in #122. P04 adds sample exercises and assistant naming on
 P04 released in #123. P05 adds two isolated courses. See docs/radar/STATUS.md.
 
 P05 released in #124. See docs/radar/STATUS.md for sample Radar access.
+
+P06 released in #125. See docs/radar/STATUS.md for sample connector access.

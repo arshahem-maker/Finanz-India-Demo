@@ -160,3 +160,7 @@ learning.test.ts checks catalogue identity, shared welcome, bonus availability, 
 ### P06
 
 scopes.test.ts checks amount derivation, duplicates, coverage, zero areas, conflicting household choices, pending, approved, removed, declined and revoked fields. scopes.spec.ts exercises the sharing and setup journeys, reduced motion, axe and returning to personal data after leaving.
+
+### P07
+
+records.test.ts covers market, schema, revision ordering, pagination, transfers, duplicate payroll records, disconnect and changed estimates. connections.spec.ts covers cancellation, file errors, discard, editing, pending imports, expiry, retry, duplicate delivery, revoke, disconnect and network isolation.

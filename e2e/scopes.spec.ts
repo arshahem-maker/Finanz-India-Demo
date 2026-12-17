@@ -19,6 +19,10 @@ test("a household can decline, approve bills and leave without affecting private
   const { view, button } = await start(page);
   await button(/^Connections.*0/).click();
   await button(/^Bills.*Add/).click();
+  await button("Continue").click();
+  await button("Allow sample").click();
+  await button("Confirm import").click();
+  await expect(button(/^Bills.*Ready/)).toBeVisible();
   await button("Back").click();
   await expect(view.getByText("₹3,000", { exact: true })).toBeVisible();
   await button("Family").click();
