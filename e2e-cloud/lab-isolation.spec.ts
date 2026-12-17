@@ -56,7 +56,7 @@ test("the native sample routes and lab comparison never touch learner or service
     }
     return route.continue();
   });
-  for (const url of ["/in", "/it", "/lab/it?view=phone", "/lab/in?view=phone"]) {
+  for (const url of ["/in?tab=home", "/it?tab=home", "/lab/it?view=phone", "/lab/in?view=phone"]) {
     await page.goto(url);
     await page.getByRole("navigation").getByLabel("Radar").click();
     await expect(page.locator('[data-tab="radar"]')).toBeVisible();

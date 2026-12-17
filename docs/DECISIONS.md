@@ -151,6 +151,7 @@ Leads: at most 10 per visitor per IST day. Consents: at most 100 per visitor in 
 ## ADR-031 · Supabase security advisors triaged for handover (no ERROR)
 
 Run on the live project. No ERROR-level findings. Accepted WARN and INFO items:
+
 - `ai_usage` and `events` have RLS but no client policies. They are server-only by design, so clients should never read them.
 - `engine_overview` is SECURITY DEFINER and callable by anon and authenticated. The public console needs it, and it returns aggregates only (ADR-029 and the spec's section 6.2).
 - Anonymous-access policies on the per-user tables. Anonymous sign-in identifies a visitor, and each policy only exposes that visitor's own rows.
@@ -161,12 +162,14 @@ Run on the live project. No ERROR-level findings. Accepted WARN and INFO items:
 Scope: every API route, the admin-key usage, input validation, rendering of user text, client-side secrets, live headers and the dependency tree. Method: code survey, live probes of the production URL, and `npm audit`.
 
 Results:
+
 - Protected endpoints refuse anonymous calls with 401: export, erase, profile, simulator, the cron route (without its bearer token) and the lead read. Partner postbacks without a valid signature get 400 or 403.
 - No `dangerouslySetInnerHTML` or raw HTML rendering. No secret is referenced by client code. The dev-only kitchen sink returns 404 in production.
 - `npm audit --omit=dev`: 0 vulnerabilities.
 - Headers live: `nosniff`, a strict referrer, a permissions policy, `SAMEORIGIN` framing and a CSP.
 
 Findings:
+
 - Fixed: the production CSP allowed `'unsafe-eval'`. Production builds no longer include it. Test added for CSP violations on the journey.
 - Accepted, medium: the CSP still allows `'unsafe-inline'` for scripts, which Next's hydration needs without nonces. Nonce-based CSP would need dynamic rendering for every page, which the cache-components setup avoids. Revisit when nonces are compatible with the static shell.
 - Accepted, low: partner postbacks have a five-minute replay window with no nonce. Transitions are idempotent and terminal states cannot be left, so a replay can repeat an event but cannot reverse one.
@@ -174,7 +177,6 @@ Findings:
 - Accepted: local demo mode keeps name, stage, goal and income on the device, in the learner's own browser storage. Cloud mode stores them in the database, behind row-level security.
 - Accepted: the anonymous sign-up rate limit from Supabase applies per IP. The app backs off and retries.
 - Open: the independent review of the live URL. It needs a fresh reviewer with only the brief, which has not been run yet.
-
 
 ## ADR-033 · Practice to refill on the out-of-hearts screen (Phase 9 review fix)
 
@@ -378,3 +380,5 @@ Consequence. Finanz AI works for every learner with no key. The answers are retr
 - **Top bar.** Per §8.4 the top bar appears on Home, Academy, News and Shop only. Other learner screens have their own headers.
 - **Card helper.** The card tests step forward by waiting for the heading to change after each tap. The card change animates, so a second tap could land on the leaving card's button and skip a card.
 - **Database.** The +50 kiwis reward is migration 0017, applied to the live project after tests (`supabase/tests/path-reward.test.ts`).
+
+P04 sample first-run decision and data boundaries are recorded in docs/radar/DECISIONS.md.

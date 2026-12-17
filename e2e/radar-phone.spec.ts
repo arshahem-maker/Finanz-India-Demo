@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("one phone, URL selection, scroll and a single back action per sheet", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/it");
+  await page.goto("/it?tab=home");
   const nav = page.getByRole("navigation");
   const body = page.locator("[data-tab]");
   await expect(nav.getByRole("button")).toHaveCount(5);
@@ -53,7 +53,7 @@ test("phone and controls fit both variants through rotation and reduced motion",
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const nav of ["a", "b"]) {
-    await page.goto("/in?nav=" + nav);
+    await page.goto("/in?tab=home&nav=" + nav);
     const phone = page.locator("[data-phone]");
     await expect(phone).toBeVisible();
     for (const [width, height] of [

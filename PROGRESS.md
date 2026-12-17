@@ -8,11 +8,11 @@ Single current progress index. Each phase's full evidence lives in its PR and in
 - Machine-readable mirror: `docs/radar/progress.json`.
 - Detailed indexes: `docs/radar/STATUS.md`, `docs/radar/TESTS.md`, `docs/radar/DECISIONS.md`, `docs/PROGRESS.md` (legacy app log).
 
-Last updated: 16 December 2026.
+Last updated: 17 December 2026.
 
 ## Where we are
 
-**P05 first increment shipped in #117 at 09631c8. P00 lab isolation shipped in #118 at ee960a7. P01 recovery shipped in #119 at 83464f2. P02 native shell and Home repair released in #120 and #121. P03 workbench in review.**
+**P05 first increment shipped in #117 at 09631c8. P00 lab isolation shipped in #118 at ee960a7. P01 recovery shipped in #119 at 83464f2. P02 native shell and Home repair released in #120 and #121. P03 workbench released in #122. P04 sample onboarding in review.**
 
 ## Radar programme
 
@@ -21,8 +21,8 @@ Last updated: 16 December 2026.
 | P00     | Baseline, release identity, smoke check                                        | Merged, partial                                                                             | #109, #118 · `ee960a7`         |
 | P01     | Progress, rewards, erasure, queues, purchases, two tabs, cloud-boundary checks | Released. Migrations `0018`, `0019` applied to production. Hosted staging run still open.   | #110–112, #119 · `83464f2`     |
 | P02     | Design system and shell                                                        | Two sample routes, responsive device, variants and detail sheets. Full parity remains open. | #113–114, #120–121 · `c98c25d` |
-| P03     | Experiment workbench and fixture clock                                         | Live phone and scenario controls in review. Later product flows use sample previews.        | #115 · `ae6b3c3`               |
-| P04     | Acquisition, first launch and identity                                         | First slice released: sample-lesson shortcut, first-run checks                              | PR #116                        |
+| P03     | Experiment workbench and fixture clock                                         | Live phone and scenario controls released. Later product flows use sample previews.         | #115, #122 · `e979472`         |
+| P04     | Acquisition, first launch and identity                                         | Sample shortcut released. Two-market naming, exercises and opt-in resume in review.         | PR #116                        |
 | P05     | Academy, home path, streaks and unlock                                         | First slice: lesson resume, Radar unlock rule (flag off), fraud path without hearts stop    | PR #117 · `09631c8`            |
 | P06–P20 | See the brief                                                                  | Not started                                                                                 | —                              |
 

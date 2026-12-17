@@ -20,6 +20,7 @@ import {
 import { Emoji } from "@/components/fz/emoji";
 import type { LabMarket } from "@/lib/lab/scenario";
 import { activeTab, examples, labels, money, tabs, type Tab } from "./model";
+import { Storage, Welcome, useWelcome } from "./welcome";
 import s from "./phone.module.css";
 
 const icons = {
@@ -89,6 +90,7 @@ export function RadarPhone({
   limited = false,
   preview,
   revision = 0,
+  welcomeEvent,
 }: {
   market: LabMarket;
   lab?: boolean;
@@ -96,6 +98,7 @@ export function RadarPhone({
   limited?: boolean;
   preview?: ReactNode;
   revision?: number;
+  welcomeEvent?: string;
 }) {
   const query = useSearchParams();
   const it = market === "it";
@@ -103,6 +106,13 @@ export function RadarPhone({
     sample = examples[market];
   const variant = query.get("nav") === "b",
     tab = activeTab(query.get("tab"), variant);
+  const account = useWelcome(market, lab);
+  const [editing, setEditing] = useState(false);
+  const [dismissed, dismiss] = useState(-1);
+  const showWelcome =
+    (lab
+      ? !!welcomeEvent && dismissed !== revision
+      : !query.has("tab") && account.p.step !== "done") || editing;
   const detail = query.get("detail");
   const lesson = sample.lessons.find((_, i) => detail === "lesson-" + i);
   const panel = lesson ?? (detail === "stats" ? (it ? "I tuoi risultati" : "Your progress") : null);
@@ -123,7 +133,8 @@ export function RadarPhone({
     return () => observer.disconnect();
   }, []);
   useLayoutEffect(() => {
-    const el = body.current!;
+    const el = body.current;
+    if (!el) return;
     el.scrollTop = positions.current[tab] ?? 0;
     if (last.current !== tab) title.current?.focus({ preventScroll: true });
     last.current = tab;
@@ -132,7 +143,7 @@ export function RadarPhone({
     };
     el.addEventListener("scroll", remember);
     return () => el.removeEventListener("scroll", remember);
-  }, [tab]);
+  }, [tab, showWelcome]);
   useLayoutEffect(() => {
     if (revision && body.current) body.current.scrollTop = 0;
   }, [revision]);
@@ -183,232 +194,261 @@ export function RadarPhone({
         style={{ "--fit": scale } as React.CSSProperties}
       >
         <Status />
-        <div className={s.top}>
-          <button
-            className={s.circle}
-            aria-label={it ? "Apri percorso" : "Open learning path"}
-            onClick={() => go("path")}
-          >
-            <Menu size={18} />
-          </button>
-          <span hidden id="counter-legend">
-            {it ? "Giorni di fila, gemme e kiwi" : "Streak days, gems and kiwis"}
-          </span>
-          <button
-            className={s.stats}
-            onClick={() => go(tab, variant, "stats")}
-            aria-describedby="counter-legend"
-          >
-            <b className="sr-only">{it ? "I tuoi risultati" : "Your progress"}</b>
-            <span>
-              5 <Emoji name="fire" size={17} />
-            </span>
-            <span>
-              5 <Emoji name="gem" size={17} />
-            </span>
-            <span>
-              18,000 <Emoji name="kiwi" size={18} />
-            </span>
-          </button>
-          <button
-            className={s.circle}
-            aria-label={it ? "Profilo" : "Profile"}
-            onClick={() => go("space")}
-          >
-            <UserRound size={18} />
-          </button>
-        </div>
-        <div
-          ref={body}
-          className={s.body}
-          role="region"
-          aria-label={t[tab]}
-          tabIndex={0}
-          data-tab={tab}
-        >
-          <h1 className={tab === "home" ? s.hidden : s.title} tabIndex={-1} ref={title}>
-            {t[tab]}
-          </h1>
-          <p className={s.sample}>
-            {it ? "Simulazione · Dati di esempio" : "Simulation · Sample data"}
-          </p>
-          {preview}
-          {tab === "home" && (
-            <>
-              <h2 className={s.chapter}>
-                {it ? "Fai il tuo primo investimento" : "Plan your first salary"}
-              </h2>
-              <ol className={s.map}>
-                {sample.lessons.map((label, i) => (
-                  <li key={label}>
-                    <button onClick={() => openLesson(i)}>
-                      <span>
-                        <BookOpen size={48} strokeWidth={1.25} />
-                      </span>
-                      {label}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
-          {tab === "path" && (
-            <ol className={s.list}>
-              {sample.lessons.map((label, i) => (
-                <li key={label}>
-                  <button onClick={() => openLesson(i)}>
-                    <b>{i + 1}</b>
-                    {label}
-                    <ChevronRight size={18} />
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
-          {tab === "money" && limited && (
-            <p>
-              {it
-                ? "Dati locali non disponibili per questo scenario."
-                : "Local figures are unavailable in this scenario."}
-            </p>
-          )}
-          {tab === "money" && !limited && (
-            <section className={s.card}>
-              <p>{it ? "Disponibile questo mese" : "Left this month"}</p>
-              <strong>{amount(rest)}</strong>
-              <dl>
-                {(
-                  [
-                    [it ? "Entrate" : "Take-home pay", sample.income],
-                    [it ? "Affitto" : "Rent", -sample.rent],
-                    [it ? "Bollette" : "Bills", -sample.bills],
-                    [it ? "Spesa" : "Groceries", -sample.food],
-                  ] as const
-                ).map(([label, n]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{amount(n)}</dd>
-                  </div>
-                ))}
-              </dl>
-              <button className={s.primary} onClick={() => go(variant ? "tips" : "radar")}>
-                Smart Tips
+        {showWelcome ? (
+          <Welcome
+            account={account}
+            event={welcomeEvent}
+            exit={() => {
+              setEditing(false);
+              dismiss(revision);
+              if (tab !== "home") go("home");
+            }}
+          />
+        ) : (
+          <>
+            <div className={s.top}>
+              <button
+                className={s.circle}
+                aria-label={it ? "Apri percorso" : "Open learning path"}
+                onClick={() => go("path")}
+              >
+                <Menu size={18} />
               </button>
-            </section>
-          )}
-          {tab === "space" && (
-            <>
-              <section className={s.card}>
-                <h2>{it ? "Navigazione" : "Navigation"}</h2>
-                <div className={s.switches}>
-                  {[false, true].map((mode) => (
-                    <button
-                      key={String(mode)}
-                      aria-pressed={variant === mode}
-                      onClick={() => go("space", mode)}
-                    >
-                      {mode
-                        ? it
-                          ? "B · Tips nella barra"
-                          : "B · Tips in tab bar"
-                        : it
-                          ? "A · Tips nel Radar"
-                          : "A · Tips in Radar"}
-                    </button>
+              <span hidden id="counter-legend">
+                {it ? "Giorni di fila, gemme e kiwi" : "Streak days, gems and kiwis"}
+              </span>
+              <button
+                className={s.stats}
+                onClick={() => go(tab, variant, "stats")}
+                aria-describedby="counter-legend"
+              >
+                <b className="sr-only">{it ? "I tuoi risultati" : "Your progress"}</b>
+                <span>
+                  5 <Emoji name="fire" size={17} />
+                </span>
+                <span>
+                  5 <Emoji name="gem" size={17} />
+                </span>
+                <span>
+                  18,000 <Emoji name="kiwi" size={18} />
+                </span>
+              </button>
+              <button
+                className={s.circle}
+                aria-label={it ? "Profilo" : "Profile"}
+                onClick={() => go("space")}
+              >
+                <UserRound size={18} />
+              </button>
+            </div>
+            <div
+              ref={body}
+              className={s.body}
+              role="region"
+              aria-label={t[tab]}
+              tabIndex={0}
+              data-tab={tab}
+            >
+              <h1 className={tab === "home" ? s.hidden : s.title} tabIndex={-1} ref={title}>
+                {t[tab]}
+              </h1>
+              <p className={s.sample}>
+                {it ? "Simulazione · Dati di esempio" : "Simulation · Sample data"}
+              </p>
+              {preview}
+              {tab === "home" && (
+                <>
+                  <h2 className={s.chapter}>
+                    {it ? "Fai il tuo primo investimento" : "Plan your first salary"}
+                  </h2>
+                  <ol className={s.map}>
+                    {sample.lessons.map((label, i) => (
+                      <li key={label}>
+                        <button onClick={() => openLesson(i)}>
+                          <span>
+                            <BookOpen size={48} strokeWidth={1.25} />
+                          </span>
+                          {label}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
+              {tab === "path" && (
+                <ol className={s.list}>
+                  {sample.lessons.map((label, i) => (
+                    <li key={label}>
+                      <button onClick={() => openLesson(i)}>
+                        <b>{i + 1}</b>
+                        {label}
+                        <ChevronRight size={18} />
+                      </button>
+                    </li>
                   ))}
-                </div>
-                <a href={lab ? "/lab/" + (it ? "in" : "it") : it ? "/in" : "/it"}>
-                  {it ? "India · English" : "Italia · Italiano"}
-                  <ChevronRight size={18} />
-                </a>
-              </section>
-              <h2 className={s.title}>{it ? "Salvati" : "Saved"}</h2>
-              {saved ? tip : <p>{it ? "Nessun consiglio salvato." : "No saved tips yet."}</p>}
-            </>
-          )}
-          {tab === "radar" && unlocked && (
-            <section className={s.dark}>
-              <Radar size={68} />
-              <h2>{it ? "Radar acceso" : "Radar unlocked"}</h2>
-              <p>10 / 10</p>
-            </section>
-          )}
-          {tab === "radar" && !unlocked && (
-            <>
-              <section className={s.dark}>
-                <Radar size={68} />
-                <h2>{it ? "Attiva il Radar" : "Unlock Radar"}</h2>
+                </ol>
+              )}
+              {tab === "money" && limited && (
                 <p>
-                  {it ? "Completa 10 lezioni per attivarlo." : "Complete 10 lessons to unlock it."}
+                  {it
+                    ? "Dati locali non disponibili per questo scenario."
+                    : "Local figures are unavailable in this scenario."}
                 </p>
-                <button className={s.primary} onClick={() => go("path")}>
-                  {t.path}
-                </button>
-              </section>
-              {!variant && tip}
-            </>
-          )}
-          {tab === "tips" && tip}
-        </div>
-        <nav className={s.nav} aria-label={it ? "Navigazione principale" : "Main navigation"}>
-          <button
-            className={s.orb}
-            aria-label="Radar"
-            aria-current={tab === "radar" ? "page" : undefined}
-            onClick={() => go("radar")}
-          >
-            <Radar size={38} />
-            {!unlocked && <LockKeyhole size={15} />}
-          </button>
-          <div className={s.bar}>
-            {tabs(variant).map((id) => {
-              const Icon = icons[id];
-              return (
-                <button
-                  key={id}
-                  aria-label={t[id]}
-                  title={t[id]}
-                  aria-current={tab === id ? "page" : undefined}
-                  onClick={() => go(id)}
-                >
-                  <Icon size={24} strokeWidth={1.9} />
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-        {panel && (
-          <Sheet title={panel} close={close} it={it}>
-            {lesson ? (
-              <>
-                <p>
-                  {it ? "Lezione di esempio" : "Sample lesson"} {sample.lessons.indexOf(lesson) + 1}{" "}
-                  / {sample.lessons.length}
-                </p>
-                <button
-                  className={s.primary}
-                  onClick={() => go(tab === "path" ? "home" : "path", variant, undefined, true)}
-                >
-                  {tab === "path" ? t.home : t.path}
-                </button>
-              </>
-            ) : (
-              <dl>
-                <div>
-                  <dt>{it ? "Giorni di fila" : "Day streak"}</dt>
-                  <dd>5</dd>
-                </div>
-                <div>
-                  <dt>{it ? "Gemme" : "Gems"}</dt>
-                  <dd>5</dd>
-                </div>
-                <div>
-                  <dt>Kiwi</dt>
-                  <dd>18,000</dd>
-                </div>
-              </dl>
+              )}
+              {tab === "money" && !limited && (
+                <section className={s.card}>
+                  <p>{it ? "Disponibile questo mese" : "Left this month"}</p>
+                  <strong>{amount(rest)}</strong>
+                  <dl>
+                    {(
+                      [
+                        [it ? "Entrate" : "Take-home pay", sample.income],
+                        [it ? "Affitto" : "Rent", -sample.rent],
+                        [it ? "Bollette" : "Bills", -sample.bills],
+                        [it ? "Spesa" : "Groceries", -sample.food],
+                      ] as const
+                    ).map(([label, n]) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{amount(n)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <button className={s.primary} onClick={() => go(variant ? "tips" : "radar")}>
+                    Smart Tips
+                  </button>
+                </section>
+              )}
+              {tab === "space" && (
+                <>
+                  <section className={s.card}>
+                    <h2>
+                      {it ? "Assistente" : "Assistant"} · {account.p.name}
+                    </h2>
+                    <button
+                      className={s.primary}
+                      onClick={() => {
+                        account.save({ ...account.p, step: "choose" });
+                        setEditing(true);
+                      }}
+                    >
+                      {it ? "Riprendi la conversazione" : "Return to starter exercises"}
+                    </button>
+                    <Storage account={account} />
+                    <h2>{it ? "Navigazione" : "Navigation"}</h2>
+                    <div className={s.switches}>
+                      {[false, true].map((mode) => (
+                        <button
+                          key={String(mode)}
+                          aria-pressed={variant === mode}
+                          onClick={() => go("space", mode)}
+                        >
+                          {mode
+                            ? it
+                              ? "B · Tips nella barra"
+                              : "B · Tips in tab bar"
+                            : it
+                              ? "A · Tips nel Radar"
+                              : "A · Tips in Radar"}
+                        </button>
+                      ))}
+                    </div>
+                    <a href={lab ? "/lab/" + (it ? "in" : "it") : it ? "/in" : "/it"}>
+                      {it ? "India · English" : "Italia · Italiano"}
+                      <ChevronRight size={18} />
+                    </a>
+                  </section>
+                  <h2 className={s.title}>{it ? "Salvati" : "Saved"}</h2>
+                  {saved ? tip : <p>{it ? "Nessun consiglio salvato." : "No saved tips yet."}</p>}
+                </>
+              )}
+              {tab === "radar" && unlocked && (
+                <section className={s.dark}>
+                  <Radar size={68} />
+                  <h2>{it ? "Radar acceso" : "Radar unlocked"}</h2>
+                  <p>10 / 10</p>
+                </section>
+              )}
+              {tab === "radar" && !unlocked && (
+                <>
+                  <section className={s.dark}>
+                    <Radar size={68} />
+                    <h2>{it ? "Attiva il Radar" : "Unlock Radar"}</h2>
+                    <p>
+                      {it
+                        ? "Completa 10 lezioni per attivarlo."
+                        : "Complete 10 lessons to unlock it."}
+                    </p>
+                    <button className={s.primary} onClick={() => go("path")}>
+                      {t.path}
+                    </button>
+                  </section>
+                  {!variant && tip}
+                </>
+              )}
+              {tab === "tips" && tip}
+            </div>
+            <nav className={s.nav} aria-label={it ? "Navigazione principale" : "Main navigation"}>
+              <button
+                className={s.orb}
+                aria-label="Radar"
+                aria-current={tab === "radar" ? "page" : undefined}
+                onClick={() => go("radar")}
+              >
+                <Radar size={38} />
+                {!unlocked && <LockKeyhole size={15} />}
+              </button>
+              <div className={s.bar}>
+                {tabs(variant).map((id) => {
+                  const Icon = icons[id];
+                  return (
+                    <button
+                      key={id}
+                      aria-label={t[id]}
+                      title={t[id]}
+                      aria-current={tab === id ? "page" : undefined}
+                      onClick={() => go(id)}
+                    >
+                      <Icon size={24} strokeWidth={1.9} />
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+            {panel && (
+              <Sheet title={panel} close={close} it={it}>
+                {lesson ? (
+                  <>
+                    <p>
+                      {it ? "Lezione di esempio" : "Sample lesson"}{" "}
+                      {sample.lessons.indexOf(lesson) + 1} / {sample.lessons.length}
+                    </p>
+                    <button
+                      className={s.primary}
+                      onClick={() => go(tab === "path" ? "home" : "path", variant, undefined, true)}
+                    >
+                      {tab === "path" ? t.home : t.path}
+                    </button>
+                  </>
+                ) : (
+                  <dl>
+                    <div>
+                      <dt>{it ? "Giorni di fila" : "Day streak"}</dt>
+                      <dd>5</dd>
+                    </div>
+                    <div>
+                      <dt>{it ? "Gemme" : "Gems"}</dt>
+                      <dd>5</dd>
+                    </div>
+                    <div>
+                      <dt>Kiwi</dt>
+                      <dd>18,000</dd>
+                    </div>
+                  </dl>
+                )}
+              </Sheet>
             )}
-          </Sheet>
+          </>
         )}
       </div>
     </div>
