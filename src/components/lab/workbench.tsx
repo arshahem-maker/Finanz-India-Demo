@@ -316,7 +316,18 @@ export function LabWorkbench({
       )}
       <div className={s.device}>
         <RadarPhone
-          key={reset}
+          key={
+            reset +
+            "-" +
+            (x.event && ["first", "replay", "onboarding"].includes(x.event.key) && !card
+              ? x.revision
+              : "main")
+          }
+          welcomeEvent={
+            x.event && ["first", "replay", "onboarding"].includes(x.event.key) && !card
+              ? x.event.key
+              : undefined
+          }
           market={market}
           lab
           unlocked={info.unlocked}

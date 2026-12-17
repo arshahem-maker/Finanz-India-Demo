@@ -153,3 +153,7 @@ The normal mobile viewport omits pretend system chrome. Larger displays fit a 39
 ## Workbench boundaries
 
 The clipboard action shares only a public preset. Legacy allowlisted query options remain readable for compatibility. Changes to live scenario controls are ephemeral. Clock arithmetic operates on calendar dates, clamping month-end dates, with no background scheduling. A seeded appointment hour is illustrative. Simulated news uses fictional cases. LATAM disables connections and suppresses local amounts. US suppresses the ordinary wallet and previews USD investing. No provider, real call, booking, or broker action is available.
+
+### P04 · Guest data
+
+The guest sample has no age-dependent features, account creation, advice, identity checks, credit eligibility, external sharing or partner permissions. The fictional Italian sign-up is labelled. Indian guests see no inferred name. The optional local sample record contains only assistant nickname, topic index and step, validated per market. Unchecking clears that record. No typed nickname enters analytics, query strings or lab exports. A lab replay always starts fresh.

@@ -1,0 +1,101 @@
+.chat {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px 44px;
+  overflow-wrap: anywhere;
+}
+.chat header,
+.row,
+.chat form,
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chat header {
+  padding: 10px 0 16px;
+}
+.chat header strong {
+  font-size: 18px;
+}
+.chat header button:last-child {
+  margin-left: auto;
+}
+.chat small,
+.remember {
+  color: var(--r-secondary);
+  font-size: 12px;
+}
+.chat p,
+.chat h1 {
+  padding: 14px 16px;
+  background: var(--r-pale);
+  margin: 14px 12px 0 0;
+  border-radius: 20px 20px 20px 4px;
+}
+.chat h1 {
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+.options {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.chat button {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--r-forest);
+}
+.chat .options button,
+.row button {
+  border: 1px solid var(--r-map);
+  border-radius: 24px;
+  padding: 10px 14px;
+}
+.chat .options button {
+  justify-content: flex-start;
+  text-align: left;
+  padding-left: 20px;
+}
+.row button {
+  flex: 1;
+}
+.chat form {
+  margin: 22px 0 8px;
+  border-radius: 28px;
+  background: var(--r-soft);
+  padding: 4px;
+}
+.chat form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 14px;
+  font-size: 16px;
+}
+.chat form button,
+.chat .next,
+.chat button[aria-pressed="true"] {
+  background: var(--r-accent);
+  border-radius: 24px;
+  min-width: 44px;
+}
+.chat .next {
+  width: 100%;
+  margin-top: 16px;
+}
+.remember {
+  margin-top: 26px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.remember input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--r-forest);
+}

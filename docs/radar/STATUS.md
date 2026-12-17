@@ -68,3 +68,9 @@ The new sample entry points are /it and /in. Lab reviewers can open the same com
 P02 [native shell](https://github.com/arshahem-maker/Finanz-India-Demo/pull/120#issuecomment-7779561676) and [paint repair](https://github.com/arshahem-maker/Finanz-India-Demo/pull/121#issuecomment-7779766088) shipped. Main at c98c25d passed with retained Lighthouse reports and a Home LCP of 1285 ms in CI.
 
 Both labs mount the shared phone. The searchable panel controls the active sample and supports a public preset link. A 38-item catalog previews the selected subject. Product-specific eligibility, recommendations, first launch and downstream partner experiences are separate phases.
+
+## P03 release and P04 follow-up
+
+#122 merged as e979472. CI runs 49862692617 and 49864072138 passed. Production dpl_2v7Pv91Bj25AgQ5HTtz3uMzVvGbr served the expected revision. Both labs passed the month, lessons, card, reset and isolation smoke checks.
+
+P04 adds guest exercises to /in and fictional assistant naming to /it. Add ?tab=home to open the map directly. Lab First open, Replay onboarding and Onboarding use the same flow in memory. The launch route at / is unchanged.

@@ -536,3 +536,5 @@ Framework (React and Next.js) alone is about 147 KB. Adding the class-merge help
   - The Lesson 1 intro headline is lime (§9.3).
 - **Not closed, from the reviewer's list:** the lesson summary card type and NumberedCard summary (pairs 06 and 11), the sticky Continue and Check footers (06, 07, 09), the red inflation tile and dashed "you save" line on the savings chart (09), the FZ flag illustration on the onboarding grid (04), the shop price format (15), the Profile header card and back chevron (16), the Kiwi Party header height (17). Each is a layout or content change on a screen that the e2e tests depend on, so each needs its own step.
 - **+50 kiwis path reward:** approved and built. The rule is migration 0017 (`supabase/migrations/0017_path_completion_reward.sql`), applied to the live project (finanz-india). The device pays the same amount in demo mode.
+
+P03 workbench shipped in #122. P04 adds sample exercises and assistant naming on the separate market routes. See docs/radar/STATUS.md.

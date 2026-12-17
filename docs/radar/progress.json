@@ -1,6 +1,6 @@
 {
   "programme": "Finanz Radar v100 rebuild",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "baselineMain": "6e07743810b9ce1a6beab9b54d5fee6df0a70ebb",
   "phases": [
     {
@@ -46,8 +46,8 @@
       "title": "Complete experiment workbench and fixture clock",
       "state": "released-partial",
       "branch": "radar/p03-lab",
-      "pr": 115,
-      "mergeSha": "ae6b3c366b7bb92b7216ced42da794013d835b75",
+      "pr": 122,
+      "mergeSha": "e9794724a24b3e28117b417b3df3c6b7c51149bd",
       "openItems": [
         "Route scenario previews into product journeys as P04 to P16 ship",
         "Full recommendation decisions and deck in P09",
@@ -62,11 +62,9 @@
       "pr": 116,
       "mergeSha": "45412617dbc5df9d58a06a9ae287f065a3c07a69",
       "openItems": [
-        "India first-job choices and wording review",
-        "assistant naming",
-        "skip and return, resume",
-        "screen-reader and identity checks",
-        "consent-step measurement"
+        "Visual comparison and manual screen-reader review",
+        "Revisit optional storage on final cutover",
+        "Assistant history and voice alternatives in P11"
       ]
     },
     {
