@@ -161,3 +161,7 @@ The guest sample has no age-dependent features, account creation, advice, identi
 ### P05 · Isolated learning
 
 Use session storage per market for sample course state, including in-progress answers. Temporary memory is the fallback. The optional welcome preference remains separate. Lab toggles seed an in-memory copy with the reference counters. Resetting that copy cannot affect a standalone sample. Practice and first completions reuse the existing reward, hearts and streak rules. Replays never earn currency. Lab time advances from its scenario. Standalone days follow Rome and Kolkata.
+
+### P06 · Scope and evidence
+
+Use integer minor units. Monthly sample bill, subscription and fee differences are independent and annualised over twelve unchanged months. Other areas show coverage only. No realised saving is recorded. Household and group state is local to the current phone, with separate approval for bills and subscriptions. Declining, removing, leaving or revoking a field immediately excludes it. Never send invitations.

@@ -80,3 +80,9 @@ P04 adds guest exercises to /in and fictional assistant naming to /it. Add ?tab=
 #123 merged as a82555c. Runs 50015018316 and 50016074720 passed. Deployment dpl_2YRS3rnvYwTQ1LDn31W9aCfudmuz served the new welcome experience. Both markets passed a live guest exercise and returned to Home.
 
 The sample phone has 22 Italian positions and 17 Indian lesson IDs. My progress opens practice, freeze purchases and reset. The India learner experience still owns its full lesson cards, existing awards and cloud progress. The two samples never submit completions or imply partner eligibility.
+
+## P05 release and P06 Radar
+
+#124 merged as d8935e2 with CI runs 50018627046 and 50019645453 green. Production dpl_4YXb9hC45Qeve4GPPq2D6SY5gNny passed first lesson, recap, reward, map return and both lab checks.
+
+Open the lab, select ten lessons and navigate to Radar. Standalone samples retain the ten-lesson unlock requirement. Sharing is fictional. Only approved example fields can contribute. A reload clears the Radar configuration, membership and examples.

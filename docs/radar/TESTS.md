@@ -156,3 +156,7 @@ welcome.spec.ts exercises four guest topics, retry feedback, two actions to firs
 ### P05
 
 learning.test.ts checks catalogue identity, shared welcome, bonus availability, path rewards, no duplicate credit, review state, fraud access with no hearts, refill timing, streaks and invalid snapshots. course.spec.ts covers the ten-lesson Italian flow, later and activation, Indian answer resume, offline completion, replay, shared paths and fraud help.
+
+### P06
+
+scopes.test.ts checks amount derivation, duplicates, coverage, zero areas, conflicting household choices, pending, approved, removed, declined and revoked fields. scopes.spec.ts exercises the sharing and setup journeys, reduced motion, axe and returning to personal data after leaving.

@@ -540,3 +540,5 @@ Framework (React and Next.js) alone is about 147 KB. Adding the class-merge help
 P03 workbench shipped in #122. P04 adds sample exercises and assistant naming on the separate market routes. See docs/radar/STATUS.md.
 
 P04 released in #123. P05 adds two isolated courses. See docs/radar/STATUS.md.
+
+P05 released in #124. See docs/radar/STATUS.md for sample Radar access.
