@@ -62,6 +62,7 @@ type Props = {
   go: (v: Section) => void;
   today: string;
   tips: () => void;
+  specialist?: React.ReactNode;
 };
 export function Wallet(props: Props) {
   const { market: m, links, update, state, save, section, go, today, tips } = props;
@@ -202,6 +203,7 @@ export function Wallet(props: Props) {
           </button>
         ))}
       </div>
+      {props.specialist}
       {section === "connections" && (
         <section className={w.connect}>
           <Connections market={m} links={links} update={update} />

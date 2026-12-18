@@ -161,17 +161,24 @@
     {
       "id": "P12",
       "title": "Preferences, spaces, automations and communication",
-      "state": "in-review",
+      "state": "released-partial",
       "branch": "radar/p12-automations",
       "openItems": [
         "Review simulated messages and artwork against the reference",
         "Connect specialist product data as journeys ship"
-      ]
+      ],
+      "pr": 131,
+      "mergeSha": "6ee792c3d021aacc152bf45363ddfaedb0a106c3"
     },
     {
       "id": "P13",
       "title": "Utilities, motor cover and insurance",
-      "state": "not-started"
+      "state": "in-review",
+      "branch": "radar/p13-bills-and-insurance",
+      "openItems": [
+        "Compare provider and policy layouts with reference",
+        "Connect the specialist callbacks to the broader P16 journey"
+      ]
     },
     {
       "id": "P14",

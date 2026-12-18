@@ -81,6 +81,7 @@ export function useFeed(
   };
 }
 type Feed = ReturnType<typeof useFeed> & {
+  linked?: React.ReactNode;
   delivery?: { personal: boolean; prefs: import("./automation-model").Prefs };
 };
 const stories = [
@@ -204,6 +205,7 @@ export function FeedDeck({ feed: f, compact = false }: { feed: Feed; compact?: b
         : "";
   return (
     <section className={w.feed} data-feed="" aria-label={title}>
+      {f.linked}
       {summary && (
         <article className={s.card}>
           <h2>{summary}</h2>

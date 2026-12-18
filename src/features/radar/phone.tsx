@@ -23,6 +23,8 @@ import { Storage, Welcome, useWelcome } from "./welcome";
 import { courses } from "./courses";
 import { CourseMap, Rewards, Study, Unlock, useAcademy } from "./academy";
 import { ScopeView, useScope, type Mode } from "./scope-view";
+import { Protection, Receipts, SharedCases } from "./protection";
+import { initialFolder, type Product } from "./protection-model";
 import { Wallet } from "./wallet";
 import { Kiwi, Flame, useJournal } from "./kiwi";
 import { corrected, initialWallet, findSection, type Section } from "./wallet-model";
@@ -170,7 +172,26 @@ export function RadarPhone({
     },
     lab,
   );
+  const [folder, saveFolder] = useState(initialFolder);
+  const [selected, selectProduct] = useState<Product>(0);
+  const desk = { areas: personal.active, market, day: feed.day, folder, save: saveFolder };
+  const visibleDocs = automation.world.personal
+    ? Object.values(folder.docs).filter((d) => d.linked && personal.active.includes(d.bill ? 0 : 2))
+    : [];
+  const linked = automation.world.personal ? (
+    <SharedCases
+      desk={desk}
+      open={(id) => {
+        selectProduct(id);
+        const url = new URL(location.href);
+        url.searchParams.set("tab", "money");
+        url.searchParams.set("section", id < 4 ? "bills" : "insurance");
+        window.history.pushState(null, "", url);
+      }}
+    />
+  ) : null;
   const notifications = {
+    linked,
     ...feed,
     delivery: { personal: automation.world.personal, prefs: automation.book.prefs },
   };
@@ -285,6 +306,7 @@ export function RadarPhone({
         market,
         day: date ?? "2026-12-16",
         lesson: target.title,
+        documents: visibleDocs,
         entries: limited ? [] : corrected(personal.records, wallet),
         areas: personal.active,
         shared: scope.state.scope !== "solo",
@@ -308,6 +330,10 @@ export function RadarPhone({
         else {
           url.searchParams.set("tab", "money");
           url.searchParams.set("section", dest);
+          if (dest === "bills" || dest === "insurance") {
+            const first = visibleDocs.find((d) => (dest === "bills" ? d.bill : d.terms));
+            if (first) selectProduct(first.id);
+          }
         }
         window.history[chatting ? "replaceState" : "pushState"](
           dest === "lesson" ? { radarLayer: true } : null,
@@ -417,6 +443,20 @@ export function RadarPhone({
                   state={wallet}
                   save={saveWallet}
                   section={section}
+                  specialist={
+                    automation.world.personal &&
+                    (section === "bills" || section === "insurance") ? (
+                      <Protection
+                        key={section}
+                        desk={desk}
+                        insurance={section === "insurance"}
+                        selected={selected}
+                        onSelect={selectProduct}
+                      />
+                    ) : section === "recap" || section === "wallet" ? (
+                      linked
+                    ) : null
+                  }
                   go={changeSection}
                   links={personal.links}
                   today={date ?? "2026-12-16"}
@@ -431,6 +471,9 @@ export function RadarPhone({
               )}
               {tab === "space" && (
                 <>
+                  {automation.world.personal && !!folder.receipts.length && (
+                    <Receipts desk={desk} />
+                  )}
                   {automation.ready && (
                     <Spaces
                       control={automation}
@@ -497,6 +540,7 @@ export function RadarPhone({
                   {saved ? tip : <p>{it ? "Nessun consiglio salvato." : "No saved tips yet."}</p>}
                 </>
               )}
+              {tab === "radar" && variant && linked}
               {tab === "radar" && unlocked && (
                 <ScopeView
                   key={mode?.panel ? mode.revision : "main"}

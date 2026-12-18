@@ -558,3 +558,7 @@ P10 released in #129 at 8df3c81. P11 adds contextual sample answers, conversatio
 ## Radar P12 · Personal spaces and automations
 
 P11 released in #130 at bc1f0b3. Open My space on /it or /in. Preview 15 rules, save preferences, opt into simulated alerts and compare a lock screen with the in-app WhatsApp view. Kiwi can open the template list. Advance the lab month with the Monday rule active to inspect bounded catch-up.
+
+## Radar P13 · Bills and protection
+
+P12 released in #131 at 6ee792c. Open My money and choose Bills or Insurance. Verify an independent sample, compare equivalent inputs and explicitly link a document to share a result with Radar, Home, tips and Kiwi. My space shows sample receipts.

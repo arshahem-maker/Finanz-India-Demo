@@ -189,3 +189,7 @@ Keep up to 12 threads of 20 topic keys in market-specific session storage. Only 
 ## Radar P12 · Personal spaces and automations
 
 Use versioned, allowlisted rules. The clock evaluates at 09:00 market time for at most seven simulated dates. Standalone history is per tab, lab state stays in memory. Rule examples use separate synthetic inputs and check source availability. No external scheduler, contact, bank operation or actual mobile notification.
+
+## Radar P13 · Bills and protection
+
+Keep reviewed utility and cover documents separate from wallet transactions. Corrected the Italian wallet premium from EUR 480 to EUR 486. The standalone motor example starts at EUR 520 with 88 days remaining. No double counting. Records and receipts expire on reload. Callback states are local.

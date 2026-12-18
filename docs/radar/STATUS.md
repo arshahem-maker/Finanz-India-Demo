@@ -122,3 +122,9 @@ Open chat from the sample phone or an active lesson. Try a connected lab and rem
 #130 merged as bc1f0b3. CI runs 50293439224 and 50294676340 passed. Production dpl_EasGqHDfb2yqn7w9xB7ZtkgqFVMo verified on both markets.
 
 Open My space on /it or /in. Preview 15 rules, save preferences, opt into simulated alerts and compare a lock screen with the in-app WhatsApp view. Kiwi can open the template list. Advance the lab month with the Monday rule active to inspect bounded catch-up.
+
+## Radar P13 · Bills and protection
+
+#131 merged as 6ee792c. CI runs 50298113406 and 50299125445 passed. Production dpl_35oDPqM8nB1k1Xi91mC5i6yQ9guz verified on both markets.
+
+Open My money and choose Bills or Insurance. Verify an independent sample, compare equivalent inputs and explicitly link a document to share a result with Radar, Home, tips and Kiwi. My space shows sample receipts.
