@@ -332,6 +332,12 @@ export function LabWorkbench({
               ? x.revision
               : "main")
           }
+          face={x.selection.expression}
+          assistantEvent={
+            !card && (x.event?.key === "ai" || x.event?.key === "expression")
+              ? x.event.key
+              : undefined
+          }
           welcomeEvent={
             x.event && ["first", "replay", "onboarding"].includes(x.event.key) && !card
               ? x.event.key
@@ -391,7 +397,7 @@ export function LabWorkbench({
                   complete={deck.finish}
                 />
               )}
-              {x.event && !card && !radarEvent && (
+              {x.event && !card && !radarEvent && !["ai", "expression"].includes(x.event.key) && (
                 <Preview x={x} scenario={shown} dismiss={() => setX({ ...x, event: null })} />
               )}
               {x.selection.version === 1 && (

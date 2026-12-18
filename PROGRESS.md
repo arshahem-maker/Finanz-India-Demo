@@ -12,7 +12,7 @@ Last updated: 18 December 2026.
 
 ## Where we are
 
-**P05 first increment shipped in #117 at 09631c8. P00 lab isolation shipped in #118 at ee960a7. P01 recovery shipped in #119 at 83464f2. P02 native shell and Home repair released in #120 and #121. P03 workbench released in #122. P04 sample onboarding released in #123. P05 sample courses released in #124. P06 Radar released in #125. P07 connections released in #126. P08 wallet released in #127. P09 recommendation workbench released in #128. P10 feed in review.**
+**P05 first increment shipped in #117 at 09631c8. P00 lab isolation shipped in #118 at ee960a7. P01 recovery shipped in #119 at 83464f2. P02 native shell and Home repair released in #120 and #121. P03 workbench released in #122. P04 sample onboarding released in #123. P05 sample courses released in #124. P06 Radar released in #125. P07 connections released in #126. P08 wallet released in #127. P09 recommendation workbench released in #128. P10 feed released in #129. P11 Kiwi in review.**
 
 ## Radar programme
 
@@ -28,8 +28,9 @@ Last updated: 18 December 2026.
 | P07     | Sample connections and financial records                                       | Released, synthetic sources                                                                 | #126 · `d1a7aed`               |
 | P08     | Wallet, budget, projection and dry runs                                        | Released, synthetic data                                                                    | #127 · `429a464`               |
 | P09     | Recommendation bank, routing and actions                                       | Released, lab scenarios                                                                     | #128 · `e1e8712`               |
-| P10     | Shared feed, news and notifications                                            | In review                                                                                   | —                              |
-| P11–P20 | See the brief                                                                  | Not started                                                                                 | —                              |
+| P10     | Shared feed, news and notifications                                            | Released, sample notifications                                                              | #129 · `8df3c81`               |
+| P11     | Kiwi assistant and history                                                     | In review                                                                                   | —                              |
+| P12–P20 | See the brief                                                                  | Not started                                                                                 | —                              |
 
 Production deployments: each merge has its own `READY` deployment, recorded in the private release ledger and on each PR.
 
@@ -82,11 +83,11 @@ Everything below is not done. Each item is tied to the phase that owns it.
 **P03 (lab)**
 
 - Replace scenario previews with the destination journeys in P04 through P16.
-- Full recommendation decisions and deck in P09. Finished expression artwork in P11.
+- Recommendation, feed and Kiwi artwork comparison remains open.
 
 **P04 through P07**
 
-- P04 wording and manual screen reader review, assistant history and voice in P11.
+- P04 wording and manual screen reader review. P11 specialist links for drafts in P12 to P16.
 - P05 editorial comparison of Italian and Indian exercises. Existing full India cards stay on the learner routes until cutover.
 - P06 full visual comparison and integration with P09 recommendation decisions.
 - P07 source membership comparison, downstream product journeys, and communications in P12.

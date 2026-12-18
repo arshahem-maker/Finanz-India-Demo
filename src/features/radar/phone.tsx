@@ -24,7 +24,8 @@ import { courses } from "./courses";
 import { CourseMap, Rewards, Study, Unlock, useAcademy } from "./academy";
 import { ScopeView, useScope, type Mode } from "./scope-view";
 import { Wallet } from "./wallet";
-import { initialWallet, findSection, type Section } from "./wallet-model";
+import { Kiwi, Flame, useJournal } from "./kiwi";
+import { corrected, initialWallet, findSection, type Section } from "./wallet-model";
 import { inspect } from "./scopes";
 import type { Target } from "./records";
 import { useFeed, FeedDeck, News } from "./feed";
@@ -52,11 +53,13 @@ function Sheet({
   close,
   title,
   children,
+  compact,
   it,
 }: {
   close: () => void;
   title: string;
   children: ReactNode;
+  compact?: boolean;
   it: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -68,7 +71,7 @@ function Sheet({
   return (
     <dialog
       ref={ref}
-      aria-labelledby="sample-sheet-title"
+      aria-label={title}
       className={s.sheet}
       onCancel={(e) => {
         e.preventDefault();
@@ -79,12 +82,14 @@ function Sheet({
       }}
     >
       <div>
-        <header>
-          <h2 id="sample-sheet-title">{title}</h2>
-          <button className={s.circle} aria-label={it ? "Chiudi" : "Close"} onClick={close}>
-            <X size={20} />
-          </button>
-        </header>
+        {!compact && (
+          <header>
+            <h2>{title}</h2>
+            <button className={s.circle} aria-label={it ? "Chiudi" : "Close"} onClick={close}>
+              <X size={20} />
+            </button>
+          </header>
+        )}
         {children}
       </div>
     </dialog>
@@ -102,6 +107,8 @@ export function RadarPhone({
   preview,
   revision = 0,
   welcomeEvent,
+  face,
+  assistantEvent,
 }: {
   market: LabMarket;
   lab?: boolean;
@@ -113,6 +120,8 @@ export function RadarPhone({
   preview?: ReactNode;
   revision?: number;
   welcomeEvent?: string;
+  face?: number;
+  assistantEvent?: string;
 }) {
   const query = useSearchParams();
   const it = market === "it";
@@ -220,6 +229,71 @@ export function RadarPhone({
     </article>
   );
   const openLesson = (id: string) => go(tab, variant, "lesson-" + id, !!lesson);
+  const journal = useJournal(market, lab);
+  const chatting = query.get("kiwi") === "1";
+  const [closed, hide] = useState(-1);
+  const inline = assistantEvent && closed !== revision && !chatting;
+  const target =
+    lesson ?? courses[market].find((u) => !academy.p.done.includes(u.id)) ?? courses[market][0];
+  function toggleChat(open: boolean) {
+    const url = new URL(location.href);
+    if (open) {
+      url.searchParams.set("kiwi", "1");
+      window.history.pushState({ kiwi: true }, "", url);
+    } else if (window.history.state?.kiwi) window.history.back();
+    else {
+      url.searchParams.delete("kiwi");
+      window.history.replaceState(null, "", url);
+    }
+  }
+  const launcher = (
+    <button
+      className={s.circle}
+      aria-label={it ? "Apri chat" : "Open chat"}
+      onClick={() => toggleChat(true)}
+    >
+      <Flame face={face} />
+    </button>
+  );
+  const chat = (
+    <Kiwi
+      store={journal}
+      face={face}
+      event={inline ? assistantEvent : undefined}
+      name={account.p.name}
+      ctx={{
+        market,
+        day: date ?? "2026-12-16",
+        lesson: target.title,
+        entries: limited ? [] : corrected(personal.records, wallet),
+        areas: personal.active,
+        shared: scope.state.scope !== "solo",
+        tip: limited ? undefined : feed.live[0],
+      }}
+      close={() => (inline ? hide(revision) : toggleChat(false))}
+      move={(dest) => {
+        if (inline) hide(revision);
+        if (dest === "lesson" && lesson) {
+          if (chatting) toggleChat(false);
+          return;
+        }
+        const url = new URL(location.href);
+        url.searchParams.delete("kiwi");
+        url.searchParams.delete("detail");
+        if (dest === "lesson") url.searchParams.set("detail", "lesson-" + target.id);
+        else if (dest === "tips") url.searchParams.set("tab", variant ? "tips" : "radar");
+        else {
+          url.searchParams.set("tab", "money");
+          url.searchParams.set("section", dest);
+        }
+        window.history[chatting ? "replaceState" : "pushState"](
+          dest === "lesson" ? { radarLayer: true } : null,
+          "",
+          url,
+        );
+      }}
+    />
+  );
   return (
     <div data-radar="" lang={it ? "it" : "en-IN"} className={s.stage} ref={viewport}>
       <div
@@ -267,6 +341,7 @@ export function RadarPhone({
                   {academy.p.kiwis.toLocaleString("en-IN")} <Emoji name="kiwi" size={18} />
                 </span>
               </button>
+              {!panel && launcher}
               <button
                 className={s.circle}
                 aria-label={it ? "Profilo" : "Profile"}
@@ -294,6 +369,7 @@ export function RadarPhone({
               <p className={s.sample}>
                 {it ? "Simulazione · Dati di esempio" : "Simulation · Sample data"}
               </p>
+              {inline && chat}
               {preview}
               {tab === "home" && (
                 <>
@@ -440,11 +516,17 @@ export function RadarPhone({
             </nav>
             {panel && (
               <Sheet title={panel} close={close} it={it}>
+                {launcher}
                 {lesson ? (
                   <Study key={lesson.id} a={academy} u={lesson} close={close} open={openLesson} />
                 ) : (
                   <Rewards a={academy} />
                 )}
+              </Sheet>
+            )}
+            {chatting && (
+              <Sheet compact title={account.p.name} close={() => toggleChat(false)} it={it}>
+                {chat}
               </Sheet>
             )}
           </>

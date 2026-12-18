@@ -181,3 +181,7 @@ The lab synthesizes a seven-day signal for each rule. The ₹300 materiality thr
 ### P10 · Shared tips
 
 Home, Radar and Smart Tips use a single decision state per sample phone. Only ID, lifecycle, dates, preferences and simulated delivery identifiers are retained in tab storage. No transaction amount or description goes into links or notification preferences. Lab time advances only when selected. The standalone sample day is fixed. Notifications require local opt-in and simulated time outside quiet hours.
+
+## Radar P11 · Kiwi
+
+Keep up to 12 threads of 20 topic keys in market-specific session storage. Only optional user-supplied names and titles are free text. Reconstruct answers on access. Source details omit merchant text and identifiers. Labs use memory. No remote model or microphone.

@@ -1,0 +1,104 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: min(68dvh, 580px);
+  color: var(--r-ink);
+  background: var(--r-paper);
+  min-width: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.chat small {
+  display: block;
+  font-size: 0.75rem;
+}
+.head,
+.chat form,
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.head > div {
+  flex: 1;
+  min-width: 0;
+}
+.chat button,
+.chat input,
+.chat summary {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 22px;
+  padding: 8px;
+  background: var(--r-soft);
+  color: var(--r-ink);
+  cursor: pointer;
+}
+.chat input {
+  width: 100%;
+  flex: 1;
+  cursor: text;
+  font-size: 1rem;
+}
+.chat button:active,
+.chat form button,
+.chat article > strong {
+  background: var(--r-accent);
+}
+.log,
+.chips {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.log {
+  flex: 1;
+  min-height: 110px;
+}
+.log article {
+  margin: 12px 0;
+  display: grid;
+  gap: 6px;
+}
+.log article > strong {
+  justify-self: end;
+  padding: 10px 14px;
+  border-radius: 18px 18px 4px 18px;
+}
+.log article p {
+  padding: 12px;
+  margin: 0;
+  background: var(--r-soft);
+  border-radius: 18px 18px 18px 4px;
+}
+.chips {
+  max-height: 140px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.chips button {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+@media (max-width: 359px) {
+  .head {
+    gap: 0;
+  }
+  .head button {
+    padding: 4px;
+  }
+  .chat {
+    gap: 4px;
+  }
+}
+@media (max-height: 700px) {
+  .chat {
+    height: 76dvh;
+  }
+  .chips[data-expanded="false"] {
+    flex-wrap: nowrap;
+  }
+  .chips button {
+    flex-shrink: 0;
+  }
+}

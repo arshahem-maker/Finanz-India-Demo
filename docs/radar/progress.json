@@ -135,18 +135,26 @@
     {
       "id": "P10",
       "title": "Feed, Smart Tips, editorial news and re-engagement",
-      "state": "in-review",
+      "state": "released-partial",
       "branch": "radar/p10-feed",
       "openItems": [
         "News editorial comparison",
         "Complete source-specific routing and automation preferences",
         "Calendar export remains optional"
-      ]
+      ],
+      "pr": 129,
+      "mergeSha": "8df3c816431f3ad4595f9691fd603387d34817b2"
     },
     {
       "id": "P11",
       "title": "Kiwi assistant, conversations and contextual actions",
-      "state": "not-started"
+      "state": "in-review",
+      "branch": "radar/p11-kiwi",
+      "openItems": [
+        "Reference avatar comparison",
+        "Link appointment and automation drafts to specialist journeys in P12–P16",
+        "Broader conversational wording and editorial review"
+      ]
     },
     {
       "id": "P12",

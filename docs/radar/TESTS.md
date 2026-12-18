@@ -176,3 +176,7 @@ rules.test.ts covers 608 routing combinations, each card with unknown impact, ca
 ### P10
 
 feed-model.test.ts checks snooze across year end, expiry, consent, duplicate delivery, access removal and quiet hours. feed.spec.ts covers optional news, source removal, test notifications, open, refresh, placement changes, undo and decline.
+
+## Radar P11 · Kiwi
+
+kiwi-model.test.ts checks 14 intents across markets, wrong currency, revoked access, household scope, dates, source labels, malformed history, refunds and transfers. e2e/kiwi.spec.ts covers offline recovery, search, rename, delete, clear, voice refusal, timeout, stop, lesson restoration and lab disconnection.
