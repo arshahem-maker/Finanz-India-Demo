@@ -550,3 +550,7 @@ P07 released in #126. See docs/radar/STATUS.md for the sample wallet.
 P08 released in #127. See docs/radar/STATUS.md for the recommendation bank.
 
 P09 released in #128. See docs/radar/STATUS.md for feed access.
+
+## Radar P11 · Kiwi
+
+P10 released in #129 at 8df3c81. P11 adds contextual sample answers, conversation history and mock calls to both sample phones and labs. The legacy learner routes are unchanged.

@@ -110,3 +110,9 @@ The recommendation bank is available in both labs. Select a card, change test in
 #128 merged as e1e8712. Runs 50036956710 and 50038123720 passed. Production dpl_81RHsX6igcp7Czyarc2Pm9khF7bQ passed deduplication and a sample review in both labs. The health endpoint passed on retry after a transient timeout.
 
 Try /in?tab=tips&nav=b and /it?tab=radar. Standalone sample read state uses tab storage. The lab uses memory and the scenario clock. No system notification API is called.
+
+## Radar P11 · Kiwi
+
+#129 merged as 8df3c81. CI runs 50289200913 and 50290392943 passed. Production dpl_7dpZCjubbZGBtFUSNhUMWmPppGjL passed snooze, archive, undo and reload on both markets.
+
+Open chat from the sample phone or an active lesson. Try a connected lab and remove the source. Appointment drafts remain text only. Calls simulate a state change without capturing audio.

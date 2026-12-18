@@ -394,3 +394,7 @@ P08 accounting and projection assumptions are in docs/radar/DECISIONS.md.
 P09 lab evidence and ranking decisions are in docs/radar/DECISIONS.md.
 
 P10 read state, sample clock and delivery decisions are in docs/radar/DECISIONS.md.
+
+## Radar P11 · Kiwi
+
+Kiwi uses a fixed local topic catalogue and scoped record calculations. A call demo never requests microphone access. Opening a destination does not authorize an action.
