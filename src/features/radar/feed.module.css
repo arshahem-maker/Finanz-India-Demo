@@ -1,0 +1,46 @@
+.feed,
+.news {
+  padding: 10px 0;
+  color: var(--r-ink);
+  background: var(--r-paper);
+  text-align: left;
+}
+.feed h2,
+.feed h3,
+.news b {
+  font-size: 16px;
+  font-weight: 700;
+}
+.feed summary,
+.feed label,
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  cursor: pointer;
+}
+.feed select {
+  padding: 10px;
+  background: var(--r-soft);
+  border-radius: 16px;
+}
+.feed button,
+.news button {
+  font-weight: 600;
+}
+.feed button[aria-pressed="true"],
+.news button[aria-pressed="true"] {
+  color: var(--r-forest);
+  background: var(--r-accent);
+  padding: 8px 14px;
+  border-radius: 20px;
+}
+.feed details {
+  border-top: 1px solid var(--r-soft);
+  margin-top: 8px;
+}
+.news {
+  display: grid;
+  justify-items: center;
+}

@@ -104,3 +104,9 @@ Open /in?tab=money or /it?tab=money and select Connections. In the lab, enable t
 #127 merged as 429a464. Runs 50033346762 and 50034582476 passed. Production dpl_8zdzeD7e95Pc6vXpWcAUxvMkKxN2 passed both wallet totals, projection table, simulated Autopilot and duplicate dry run checks.
 
 The recommendation bank is available in both labs. Select a card, change test inputs and request a route. Full list, detail, enqueue, fill, open and clear use the same catalogue. Delivery is simulated in the phone only.
+
+## P09 release and P10 feed
+
+#128 merged as e1e8712. Runs 50036956710 and 50038123720 passed. Production dpl_81RHsX6igcp7Czyarc2Pm9khF7bQ passed deduplication and a sample review in both labs. The health endpoint passed on retry after a transient timeout.
+
+Try /in?tab=tips&nav=b and /it?tab=radar. Standalone sample read state uses tab storage. The lab uses memory and the scenario clock. No system notification API is called.
