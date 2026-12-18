@@ -185,3 +185,7 @@ Home, Radar and Smart Tips use a single decision state per sample phone. Only ID
 ## Radar P11 · Kiwi
 
 Keep up to 12 threads of 20 topic keys in market-specific session storage. Only optional user-supplied names and titles are free text. Reconstruct answers on access. Source details omit merchant text and identifiers. Labs use memory. No remote model or microphone.
+
+## Radar P12 · Personal spaces and automations
+
+Use versioned, allowlisted rules. The clock evaluates at 09:00 market time for at most seven simulated dates. Standalone history is per tab, lab state stays in memory. Rule examples use separate synthetic inputs and check source availability. No external scheduler, contact, bank operation or actual mobile notification.

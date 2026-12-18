@@ -554,3 +554,7 @@ P09 released in #128. See docs/radar/STATUS.md for feed access.
 ## Radar P11 · Kiwi
 
 P10 released in #129 at 8df3c81. P11 adds contextual sample answers, conversation history and mock calls to both sample phones and labs. The legacy learner routes are unchanged.
+
+## Radar P12 · Personal spaces and automations
+
+P11 released in #130 at bc1f0b3. Open My space on /it or /in. Preview 15 rules, save preferences, opt into simulated alerts and compare a lock screen with the in-app WhatsApp view. Kiwi can open the template list. Advance the lab month with the Monday rule active to inspect bounded catch-up.

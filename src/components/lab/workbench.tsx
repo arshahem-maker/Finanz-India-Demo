@@ -332,6 +332,11 @@ export function LabWorkbench({
               ? x.revision
               : "main")
           }
+          spaceEvent={
+            !card && x.event && ["automations", "preferences", "whatsapp"].includes(x.event.key)
+              ? x.event.key
+              : undefined
+          }
           face={x.selection.expression}
           assistantEvent={
             !card && (x.event?.key === "ai" || x.event?.key === "expression")
@@ -397,9 +402,12 @@ export function LabWorkbench({
                   complete={deck.finish}
                 />
               )}
-              {x.event && !card && !radarEvent && !["ai", "expression"].includes(x.event.key) && (
-                <Preview x={x} scenario={shown} dismiss={() => setX({ ...x, event: null })} />
-              )}
+              {x.event &&
+                !card &&
+                !radarEvent &&
+                !["ai", "expression", "automations", "preferences", "whatsapp"].includes(
+                  x.event.key,
+                ) && <Preview x={x} scenario={shown} dismiss={() => setX({ ...x, event: null })} />}
               {x.selection.version === 1 && (
                 <div className={s.discover}>
                   {(["radar", "feed", "invest", "ai"] as const).map((key) => (

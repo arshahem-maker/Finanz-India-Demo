@@ -116,3 +116,9 @@ Try /in?tab=tips&nav=b and /it?tab=radar. Standalone sample read state uses tab 
 #129 merged as 8df3c81. CI runs 50289200913 and 50290392943 passed. Production dpl_7dpZCjubbZGBtFUSNhUMWmPppGjL passed snooze, archive, undo and reload on both markets.
 
 Open chat from the sample phone or an active lesson. Try a connected lab and remove the source. Appointment drafts remain text only. Calls simulate a state change without capturing audio.
+
+## Radar P12 · Personal spaces and automations
+
+#130 merged as bc1f0b3. CI runs 50293439224 and 50294676340 passed. Production dpl_EasGqHDfb2yqn7w9xB7ZtkgqFVMo verified on both markets.
+
+Open My space on /it or /in. Preview 15 rules, save preferences, opt into simulated alerts and compare a lock screen with the in-app WhatsApp view. Kiwi can open the template list. Advance the lab month with the Monday rule active to inspect bounded catch-up.

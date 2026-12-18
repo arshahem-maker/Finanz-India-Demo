@@ -180,3 +180,7 @@ feed-model.test.ts checks snooze across year end, expiry, consent, duplicate del
 ## Radar P11 · Kiwi
 
 kiwi-model.test.ts checks 14 intents across markets, wrong currency, revoked access, household scope, dates, source labels, malformed history, refunds and transfers. e2e/kiwi.spec.ts covers offline recovery, search, rename, delete, clear, voice refusal, timeout, stop, lesson restoration and lab disconnection.
+
+## Radar P12 · Personal spaces and automations
+
+automation-model.test.ts checks 15 rules in both markets plus scheduler and parser boundaries. e2e/automations.spec.ts covers activation, pause, duplicate runs, consent, shared reads, search by command, goals, disconnection and Kiwi routing.

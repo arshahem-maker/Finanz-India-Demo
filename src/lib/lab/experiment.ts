@@ -235,6 +235,7 @@ export function eventName(event: ExperimentEvent) {
 export function target(event: ExperimentEvent): Tab {
   switch (event.kind) {
     case "jump":
+      if (["automations", "preferences", "whatsapp"].includes(event.key)) return "space";
       return (["home", "money", "space", "path", "radar"] as string[]).includes(event.key)
         ? (event.key as Tab)
         : event.key === "bills" || event.key === "passport"
