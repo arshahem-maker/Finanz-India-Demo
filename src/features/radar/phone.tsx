@@ -27,6 +27,8 @@ import { Wallet } from "./wallet";
 import { initialWallet, findSection, type Section } from "./wallet-model";
 import { inspect } from "./scopes";
 import type { Target } from "./records";
+import { useFeed, FeedDeck, News } from "./feed";
+import type { FeedMode } from "./feed-model";
 import s from "./phone.module.css";
 
 const icons = {
@@ -95,6 +97,7 @@ export function RadarPhone({
   unlocked: ten = false,
   date,
   mode,
+  feedMode,
   limited = false,
   preview,
   revision = 0,
@@ -105,6 +108,7 @@ export function RadarPhone({
   unlocked?: boolean;
   date?: string;
   mode?: Mode;
+  feedMode?: FeedMode;
   limited?: boolean;
   preview?: ReactNode;
   revision?: number;
@@ -134,6 +138,14 @@ export function RadarPhone({
   const academy = useAcademy(market, lab, ten, date);
   const scope = useScope(mode?.checkup);
   const personal = inspect({ ...scope.state, scope: "solo" }, market, mode);
+  const feed = useFeed(
+    market,
+    lab,
+    date ?? "2026-12-16",
+    personal.records,
+    personal.active,
+    feedMode,
+  );
   const unlocked = academy.p.radar === "active" || (lab && !!mode?.panel);
   const lesson = courses[market].find(
     (u, i) => detail === "lesson-" + u.id || detail === "lesson-" + i,
@@ -283,6 +295,12 @@ export function RadarPhone({
                 {it ? "Simulazione · Dati di esempio" : "Simulation · Sample data"}
               </p>
               {preview}
+              {tab === "home" && (
+                <>
+                  <News key={feedMode?.news} feed={feed} />
+                  <FeedDeck feed={feed} compact />
+                </>
+              )}
               {(tab === "home" || tab === "path") && (
                 <CourseMap a={academy} map={tab === "home"} open={openLesson} />
               )}
@@ -383,10 +401,15 @@ export function RadarPhone({
                       {t.path}
                     </button>
                   </section>
-                  {!variant && tip}
                 </>
               )}
-              {tab === "tips" && tip}
+              {(tab === "tips" ||
+                (tab === "radar" && !variant && scope.state.scope === "solo")) && (
+                <>
+                  <FeedDeck feed={feed} />
+                  {tip}
+                </>
+              )}
             </div>
             <nav className={s.nav} aria-label={it ? "Navigazione principale" : "Main navigation"}>
               <button

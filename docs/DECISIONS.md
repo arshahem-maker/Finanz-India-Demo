@@ -392,3 +392,5 @@ P07 synthetic record and duplicate handling decisions are in docs/radar/DECISION
 P08 accounting and projection assumptions are in docs/radar/DECISIONS.md.
 
 P09 lab evidence and ranking decisions are in docs/radar/DECISIONS.md.
+
+P10 read state, sample clock and delivery decisions are in docs/radar/DECISIONS.md.

@@ -1,6 +1,6 @@
 {
   "programme": "Finanz Radar v100 rebuild",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "baselineMain": "6e07743810b9ce1a6beab9b54d5fee6df0a70ebb",
   "phases": [
     {
@@ -122,18 +122,26 @@
     {
       "id": "P09",
       "title": "Recommendation engine, all 38 cards and workbench",
-      "state": "in-review",
+      "state": "released-partial",
       "branch": "radar/p09-recommendations",
       "openItems": [
         "Compare all five fields with reference",
         "Connect source-specific rules to ordinary feed",
         "Downstream specialist comparisons and lifecycle"
-      ]
+      ],
+      "pr": 128,
+      "mergeSha": "e1e8712c8de0a652aa0d80b11e0183b061fb6ce3"
     },
     {
       "id": "P10",
       "title": "Feed, Smart Tips, editorial news and re-engagement",
-      "state": "not-started"
+      "state": "in-review",
+      "branch": "radar/p10-feed",
+      "openItems": [
+        "News editorial comparison",
+        "Complete source-specific routing and automation preferences",
+        "Calendar export remains optional"
+      ]
     },
     {
       "id": "P11",

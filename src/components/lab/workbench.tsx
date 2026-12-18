@@ -152,6 +152,8 @@ export function LabWorkbench({
     const params = encodeScenario(synced);
     const nav = event.kind === "select" && event.key === "nav" ? event.index === 1 : mode;
     if (nav) params.set("nav", "b");
+    if (query.has("tip") && event.kind === "select" && event.key === "nav")
+      params.set("tip", query.get("tip")!);
     if (event.key === "bills") params.set("section", "bills");
     params.set("tab", event.key === "areas" || event.key === "passport" ? "radar" : target(event));
     window.history.replaceState(null, "", "?" + params.toString());
@@ -363,6 +365,16 @@ export function LabWorkbench({
                     ? "passport"
                     : undefined,
           }}
+          feedMode={{
+            queue: deck.sorted,
+            base: shown.clock,
+            headlines: x.enabled.headlines,
+            news: x.selection.news,
+            recap: x.selection.recap,
+            tip: x.selection.tip,
+            follow: x.event?.key,
+            empty: x.selection.region === 1,
+          }}
           date={x.date}
           unlocked={info.unlocked}
           revision={x.revision}
@@ -390,11 +402,6 @@ export function LabWorkbench({
                     </button>
                   ))}
                 </div>
-              )}
-              {x.enabled.headlines && (
-                <p className={s.notice}>
-                  {copy.groups.news[x.selection.news + 1]} · {it ? "Esempio" : "Sample"}
-                </p>
               )}
               {shown.switches["tax-season"] && (
                 <p className={s.notice}>

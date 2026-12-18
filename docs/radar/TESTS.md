@@ -172,3 +172,7 @@ wallet-model.test.ts reconciles assets, refunds, transfers, coverage, editing an
 ### P09
 
 rules.test.ts covers 608 routing combinations, each card with unknown impact, catalogue counts, conflicts, currency, dates, duplicates, reversals and the €30 boundary. advice.spec.ts opens every detail, completes a representative action from each category and tests blocked routes and queue deduplication.
+
+### P10
+
+feed-model.test.ts checks snooze across year end, expiry, consent, duplicate delivery, access removal and quiet hours. feed.spec.ts covers optional news, source removal, test notifications, open, refresh, placement changes, undo and decline.

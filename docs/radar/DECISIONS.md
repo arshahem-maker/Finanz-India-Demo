@@ -177,3 +177,7 @@ The four-source Italian fixture reconciles €4,239.71 current, €6,120 savings
 ### P09 · Lab evidence
 
 The lab synthesizes a seven-day signal for each rule. The ₹300 materiality threshold is an experimental choice. All comparison amounts are illustrative inputs. They do not measure a user’s situation. Unknown values stay unknown. Queue ranking uses safety, severity, expiry, available net difference and ID. Duplicate event and conflict keys limit the ledger to one candidate per group. One-time and recurring totals remain separate. Completed reviews and paper jar actions cannot confirm real savings.
+
+### P10 · Shared tips
+
+Home, Radar and Smart Tips use a single decision state per sample phone. Only ID, lifecycle, dates, preferences and simulated delivery identifiers are retained in tab storage. No transaction amount or description goes into links or notification preferences. Lab time advances only when selected. The standalone sample day is fixed. Notifications require local opt-in and simulated time outside quiet hours.

@@ -548,3 +548,5 @@ P06 released in #125. See docs/radar/STATUS.md for sample connector access.
 P07 released in #126. See docs/radar/STATUS.md for the sample wallet.
 
 P08 released in #127. See docs/radar/STATUS.md for the recommendation bank.
+
+P09 released in #128. See docs/radar/STATUS.md for feed access.

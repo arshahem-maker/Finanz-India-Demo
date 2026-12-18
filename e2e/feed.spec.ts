@@ -1,0 +1,61 @@
+import { test, expect } from "@playwright/test";
+test("opt in, quiet hours, push, snooze, archive, undo and placement changes share one record", async ({
+  page,
+}) => {
+  await page.goto("/in?tab=tips&nav=b");
+  const view = page.locator("[data-feed]");
+  const click = (name: string) => view.getByRole("button", { name, exact: true }).click();
+  await view.getByText("In-app notifications").click();
+  await click("Test notification");
+  await expect(view.getByRole("status")).toContainText("No delivery");
+  await click("Allow notifications");
+  await view.getByLabel("Sample hour").selectOption("23");
+  await click("Test notification");
+  await expect(view.getByRole("status")).toContainText("No delivery");
+  await view.getByLabel("Sample hour").selectOption("12");
+  await click("Test notification");
+  await click("Test notification");
+  const push = view.getByRole("button", { name: /^Sample notification/ });
+  await expect(push).toHaveCount(1);
+  await push.click();
+  await expect(push).toHaveCount(0);
+  await expect(view.locator("small").first()).toContainText("Read");
+  await page.reload();
+  await click("Snooze one day");
+  await expect(view.getByText(/Archive · 1/)).toBeVisible();
+  await page.getByRole("navigation").getByLabel("My space").click();
+  await page.getByRole("button", { name: /A · Tips/ }).click();
+  await page.getByRole("navigation").getByLabel("Radar").click();
+  await expect(view.getByText(/Archive · 1/)).toBeVisible();
+  await click("Undo last action");
+  await expect(view.getByText(/Archive · 0/)).toBeVisible();
+  await click("Open tip");
+  await click("Not interested");
+  await page.reload();
+  await expect(view.getByText(/Archive · 1/)).toBeVisible();
+});
+test("Home news is optional and a withdrawn source cannot supply an alert", async ({ page }) => {
+  await page.goto("/in?tab=home");
+  await expect(page.getByText(/Fictional news/)).toHaveCount(0);
+  await page.getByRole("button", { name: /Home news/ }).click();
+  await expect(page.getByText(/Fictional news/)).toBeVisible();
+  await page.getByRole("button", { name: "Next story" }).click();
+  await expect(page.getByText(/Vela earnings/)).toBeVisible();
+  const nav = page.getByRole("navigation");
+  await nav.getByLabel("My money").click();
+  const money = page.locator("[data-tab=money]");
+  const click = (name: string | RegExp) =>
+    money.getByRole("button", { name, exact: typeof name === "string" }).click();
+  await click("Connections");
+  await click(/^Bills.*Add/);
+  await click("Continue");
+  await click("Allow sample");
+  await click("Confirm import");
+  await nav.getByLabel("Home").click();
+  await expect(page.locator("[data-feed] small").first()).toContainText("B4");
+  await nav.getByLabel("My money").click();
+  await click(/^Bills.*Ready/);
+  await click("Disconnect");
+  await nav.getByLabel("Home").click();
+  await expect(page.locator("[data-feed] small").first()).not.toContainText("B4");
+});
