@@ -19,6 +19,7 @@ const settings = z.object({
   permission: z.enum(["unknown", "allowed", "denied"]),
   from: hour,
   to: hour,
+  lastAlert: z.iso.date().optional(),
   delivered: z.array(z.string().max(32)).max(100),
 });
 export type FeedState = z.infer<typeof settings>;

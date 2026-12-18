@@ -398,3 +398,7 @@ P10 read state, sample clock and delivery decisions are in docs/radar/DECISIONS.
 ## Radar P11 · Kiwi
 
 Kiwi uses a fixed local topic catalogue and scoped record calculations. A call demo never requests microphone access. Opening a destination does not authorize an action.
+
+## Radar P12 · Personal spaces and automations
+
+Use versioned, allowlisted rules. The clock evaluates at 09:00 market time for at most seven simulated dates. Standalone history is per tab, lab state stays in memory. Rule examples use separate synthetic inputs and check source availability. No external scheduler, contact, bank operation or actual mobile notification.

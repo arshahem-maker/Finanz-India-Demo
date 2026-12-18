@@ -324,7 +324,9 @@ export function Kiwi({
                         ? label("lesson")
                         : action === "tips"
                           ? "Smart Tips"
-                          : sections[action][loc]}
+                          : action === "automations"
+                            ? t("Automazioni", "Automations")
+                            : sections[action][loc]}
                     </button>
                   )}
                 </article>

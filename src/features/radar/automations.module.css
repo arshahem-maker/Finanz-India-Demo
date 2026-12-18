@@ -1,0 +1,75 @@
+.space,
+.space form,
+.space label,
+.thread,
+.lock {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.space {
+  padding: 16px;
+  margin: 12px 0;
+  background: var(--r-paper);
+  border: 1px solid var(--r-soft);
+  border-radius: 24px;
+  color: var(--r-ink);
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.space :is(input, select, button, summary) {
+  background: var(--r-soft);
+  padding: 10px 12px;
+  border-radius: 18px;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 600;
+  color: var(--r-ink);
+}
+.space input,
+.space select {
+  font-size: 1rem;
+}
+.space summary {
+  cursor: pointer;
+}
+.space .primary,
+.space [aria-pressed="true"] {
+  background: var(--r-accent);
+  color: var(--r-forest);
+}
+.header,
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.header {
+  justify-content: space-between;
+  font-size: 1rem;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.thread,
+.lock {
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--r-pale);
+}
+.thread button {
+  background: var(--r-paper);
+  border-bottom-left-radius: 3px;
+}
+.lock {
+  text-align: center;
+  background: var(--r-forest);
+  color: var(--r-paper);
+}
+.lock strong {
+  font-size: 2rem;
+}

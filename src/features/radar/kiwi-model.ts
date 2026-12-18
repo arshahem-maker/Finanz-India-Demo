@@ -79,7 +79,7 @@ export type Context = {
   shared: boolean;
   lesson: string;
 };
-export type Destination = Section | "lesson" | "tips";
+export type Destination = Section | "lesson" | "tips" | "automations";
 export function reply(intent: Intent, c: Context) {
   const it = c.market === "it",
     t = (a: string, b: string) => (it ? a : b);
@@ -121,7 +121,7 @@ export function reply(intent: Intent, c: Context) {
           "Preview · When a deadline approaches, show a reminder. No rule created.",
         ),
         [],
-        "autopilot",
+        "automations",
       );
   }
   const missing = answer(

@@ -148,18 +148,25 @@
     {
       "id": "P11",
       "title": "Kiwi assistant, conversations and contextual actions",
-      "state": "in-review",
+      "state": "released-partial",
       "branch": "radar/p11-kiwi",
       "openItems": [
         "Reference avatar comparison",
         "Link appointment and automation drafts to specialist journeys in P12–P16",
         "Broader conversational wording and editorial review"
-      ]
+      ],
+      "pr": 130,
+      "mergeSha": "bc1f0b3f25acfbbed2012a5e7d44d6ef94758131"
     },
     {
       "id": "P12",
       "title": "Preferences, spaces, automations and communication",
-      "state": "not-started"
+      "state": "in-review",
+      "branch": "radar/p12-automations",
+      "openItems": [
+        "Review simulated messages and artwork against the reference",
+        "Connect specialist product data as journeys ship"
+      ]
     },
     {
       "id": "P13",

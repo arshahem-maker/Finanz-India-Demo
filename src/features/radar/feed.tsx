@@ -80,7 +80,9 @@ export function useFeed(
     revert,
   };
 }
-type Feed = ReturnType<typeof useFeed>;
+type Feed = ReturnType<typeof useFeed> & {
+  delivery?: { personal: boolean; prefs: import("./automation-model").Prefs };
+};
 const stories = [
   [
     "Aster perde il 12% dopo un ritardo. Un singolo titolo non descrive tutto il mercato.",
@@ -149,8 +151,26 @@ export function FeedDeck({ feed: f, compact = false }: { feed: Feed; compact?: b
     f.act(current, status, n);
     change();
   }
+  function permitted(e: Evidence) {
+    if (!f.delivery) return true;
+    const { personal, prefs } = f.delivery;
+    const source = rules[e.id][0];
+    const topic =
+      source === "bill" || source === "mail"
+        ? 1
+        : source === "tax"
+          ? 2
+          : source === "broker"
+            ? 4
+            : 0;
+    return personal && !prefs.muted && prefs.topics.includes(topic) && prefs.frequency !== 0;
+  }
   function notify() {
-    if (!canNotify(state, current, day, hour)) {
+    if (f.delivery?.prefs.frequency === 1 && state.lastAlert && state.lastAlert > after(day, -7)) {
+      report(t("Limite settimanale", "Weekly delivery limit"));
+      return;
+    }
+    if (!permitted(current) || !canNotify(state, current, day, hour)) {
       report(
         t(
           "Nessun invio. Controlla orario, stato e consenso.",
@@ -160,7 +180,7 @@ export function FeedDeck({ feed: f, compact = false }: { feed: Feed; compact?: b
       return;
     }
     const key = current.origin + current.date;
-    f.save({ ...state, delivered: [...state.delivered, key].slice(-100) });
+    f.save({ ...state, lastAlert: day, delivered: [...state.delivered, key].slice(-100) });
     report("");
   }
   const labels = {
@@ -199,7 +219,10 @@ export function FeedDeck({ feed: f, compact = false }: { feed: Feed; compact?: b
       </h2>
       {live
         .filter(
-          (e) => state.delivered.includes(e.origin + e.date) && lifecycle(e, state, day) === "new",
+          (e) =>
+            permitted(e) &&
+            state.delivered.includes(e.origin + e.date) &&
+            lifecycle(e, state, day) === "new",
         )
         .map((e) => (
           <button key={e.id} onClick={() => open(e)}>

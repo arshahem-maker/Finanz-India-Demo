@@ -15,6 +15,7 @@ for (const [config, file, minimum] of [
   ["playwright.config.ts", "advice.spec.ts", 2],
   ["playwright.config.ts", "feed.spec.ts", 2],
   ["playwright.config.ts", "kiwi.spec.ts", 3],
+  ["playwright.config.ts", "automations.spec.ts", 4],
 ]) {
   const output = execFileSync(
     "node_modules/.bin/playwright",

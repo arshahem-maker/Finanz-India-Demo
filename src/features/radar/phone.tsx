@@ -27,6 +27,7 @@ import { Wallet } from "./wallet";
 import { Kiwi, Flame, useJournal } from "./kiwi";
 import { corrected, initialWallet, findSection, type Section } from "./wallet-model";
 import { inspect } from "./scopes";
+import { Spaces, useAutomation } from "./automations";
 import type { Target } from "./records";
 import { useFeed, FeedDeck, News } from "./feed";
 import type { FeedMode } from "./feed-model";
@@ -109,6 +110,7 @@ export function RadarPhone({
   welcomeEvent,
   face,
   assistantEvent,
+  spaceEvent,
 }: {
   market: LabMarket;
   lab?: boolean;
@@ -122,6 +124,7 @@ export function RadarPhone({
   welcomeEvent?: string;
   face?: number;
   assistantEvent?: string;
+  spaceEvent?: string;
 }) {
   const query = useSearchParams();
   const it = market === "it";
@@ -155,6 +158,22 @@ export function RadarPhone({
     personal.active,
     feedMode,
   );
+  const automation = useAutomation(
+    {
+      market,
+      date: feed.day,
+      personal: !limited && scope.state.scope === "solo",
+      sources: personal.records.map((r) => r.source),
+      hour: 9,
+      quietFrom: feed.state.from,
+      quietTo: feed.state.to,
+    },
+    lab,
+  );
+  const notifications = {
+    ...feed,
+    delivery: { personal: automation.world.personal, prefs: automation.book.prefs },
+  };
   const unlocked = academy.p.radar === "active" || (lab && !!mode?.panel);
   const lesson = courses[market].find(
     (u, i) => detail === "lesson-" + u.id || detail === "lesson-" + i,
@@ -195,6 +214,7 @@ export function RadarPhone({
   function go(next: Tab, mode = variant, layer?: string, replace = false) {
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
+    url.searchParams.delete("space");
     if (mode) url.searchParams.set("nav", "b");
     else url.searchParams.delete("nav");
     if (layer) url.searchParams.set("detail", layer);
@@ -281,7 +301,10 @@ export function RadarPhone({
         url.searchParams.delete("kiwi");
         url.searchParams.delete("detail");
         if (dest === "lesson") url.searchParams.set("detail", "lesson-" + target.id);
-        else if (dest === "tips") url.searchParams.set("tab", variant ? "tips" : "radar");
+        else if (dest === "automations") {
+          url.searchParams.set("tab", "space");
+          url.searchParams.set("space", "automations");
+        } else if (dest === "tips") url.searchParams.set("tab", variant ? "tips" : "radar");
         else {
           url.searchParams.set("tab", "money");
           url.searchParams.set("section", dest);
@@ -374,7 +397,7 @@ export function RadarPhone({
               {tab === "home" && (
                 <>
                   <News key={feedMode?.news} feed={feed} />
-                  <FeedDeck feed={feed} compact />
+                  <FeedDeck feed={notifications} compact />
                 </>
               )}
               {(tab === "home" || tab === "path") && (
@@ -408,6 +431,31 @@ export function RadarPhone({
               )}
               {tab === "space" && (
                 <>
+                  {automation.ready && (
+                    <Spaces
+                      control={automation}
+                      key={
+                        spaceEvent
+                          ? revision
+                          : query.get("space") === "automations"
+                            ? "rules"
+                            : "default"
+                      }
+                      startRules={query.get("space") === "automations"}
+                      event={spaceEvent}
+                      entries={corrected(personal.records, wallet)}
+                      open={(key) => {
+                        if (key === "path") {
+                          go("path");
+                          return;
+                        }
+                        const url = new URL(location.href);
+                        url.searchParams.set("tab", "money");
+                        url.searchParams.set("section", key);
+                        window.history.pushState(null, "", url);
+                      }}
+                    />
+                  )}
                   <section className={s.card}>
                     <h2>
                       {it ? "Assistente" : "Assistant"} · {account.p.name}
@@ -482,7 +530,7 @@ export function RadarPhone({
               {(tab === "tips" ||
                 (tab === "radar" && !variant && scope.state.scope === "solo")) && (
                 <>
-                  <FeedDeck feed={feed} />
+                  <FeedDeck feed={notifications} />
                   {tip}
                 </>
               )}
