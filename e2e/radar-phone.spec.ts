@@ -38,6 +38,9 @@ test("one phone, URL selection, scroll and a single back action per sheet", asyn
 test("market examples, keyboard, deep links and accessible navigation", async ({ page }) => {
   await page.goto("/in?tab=money&detail=stats");
   await page.getByRole("button", { name: "Close" }).press("Enter");
+  // The balance is already rendered beneath the native modal while the route updates.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).not.toHaveURL(/detail=stats/);
   await expect(page.getByText("₹15,000")).toBeVisible();
   await page.getByRole("navigation").getByLabel("Radar").press("Enter");
   await expect(page.getByText("Unlock Radar")).toBeVisible();

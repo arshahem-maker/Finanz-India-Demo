@@ -1,3 +1,4 @@
+import { status, type Document } from "./protection-model";
 import { z } from "zod";
 import type { LabMarket } from "@/lib/lab/scenario";
 import { nickname } from "./welcome-model";
@@ -19,6 +20,7 @@ export const questions = {
   why: ["Perché il consiglio?", "Why this tip?"],
   rule: ["Anteprima automazione", "Preview automation"],
   call: ["Bozza appuntamento", "Draft appointment"],
+  policy: ["Polizze", "Insurance policies"],
   wrong: ["Altra valuta", "Other currency"],
   unknown: ["Altra domanda", "Other question"],
 } as const;
@@ -29,6 +31,7 @@ const patterns: [Intent, RegExp][] = [
   ["week", /week|settiman/],
   ["category", /categor/],
   ["lesson", /lesson|lezion|learn|impar/],
+  ["policy", /assicuraz|polizz|insurance|policy|policies/],
   ["bill", /bill|bollett/],
   ["due", /deadline|due date|scadenz|renewal/],
   ["news", /portfolio|invest|portafoglio|news|notizie/],
@@ -77,6 +80,7 @@ export type Context = {
   areas: number[];
   tip?: Evidence;
   shared: boolean;
+  documents?: Document[];
   lesson: string;
 };
 export type Destination = Section | "lesson" | "tips" | "automations";
@@ -136,6 +140,23 @@ export function reply(intent: Intent, c: Context) {
         "Switch to personal scope to review your records.",
       ),
     );
+  if (intent === "policy" || intent === "bill") {
+    const list =
+      c.documents?.filter(
+        (d) =>
+          d.linked &&
+          c.areas.includes(intent === "policy" ? 2 : 0) &&
+          (intent === "policy" ? d.terms : d.bill),
+      ) ?? [];
+    if (list.length)
+      return answer(
+        list.map((d) => status(d, c.market, c.day)).join(" · "),
+        [],
+        intent === "policy" ? "insurance" : "bills",
+      );
+    if (intent === "policy")
+      return answer(t("Nessuna polizza collegata.", "No linked policies."), [], "insurance");
+  }
   const rows = c.entries.filter(
     (r) =>
       r.currency === currency &&

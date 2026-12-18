@@ -193,7 +193,7 @@ export function fixture(m: LabMarket, target: Target, revision = 1): Entry[] {
       }),
     ],
     cover: [
-      item("motor", "renewal", 48000, 1200000, it ? "Premio auto" : "Motor premium", {
+      item("motor", "renewal", 48600, 1200000, it ? "Premio auto" : "Motor premium", {
         next: "2027-12-01",
         frequency: "annual",
       }),

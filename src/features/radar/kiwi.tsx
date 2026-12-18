@@ -358,7 +358,7 @@ export function Kiwi({
             </div>
           )}
           <div className={k.chips} data-expanded={expanded}>
-            {intents.slice(0, expanded ? 12 : 3).map((id) => (
+            {intents.slice(0, expanded ? intents.length - 2 : 3).map((id) => (
               <button key={id} onClick={() => send(id)}>
                 {label(id)}
               </button>

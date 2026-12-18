@@ -9,7 +9,7 @@ it("reconciles reference assets, repayments, refunds and paired transfers withou
   expect(view.total).toBe(1665971);
   expect(view.liquid).toBe(1035971);
   expect(view.income).toBe(180000);
-  expect(view.expense).toBe(32000 - 2000 + 8500 + 72000 + 500 + 8600 + 48000);
+  expect(view.expense).toBe(32000 - 2000 + 8500 + 72000 + 500 + 8600 + 48600);
   expect(view.flow).toBe(view.income - view.expense);
   expect(view.unmatched).toEqual([]);
   expect(

@@ -184,3 +184,7 @@ kiwi-model.test.ts checks 14 intents across markets, wrong currency, revoked acc
 ## Radar P12 · Personal spaces and automations
 
 automation-model.test.ts checks 15 rules in both markets plus scheduler and parser boundaries. e2e/automations.spec.ts covers activation, pause, duplicate runs, consent, shared reads, search by command, goals, disconnection and Kiwi routing.
+
+## Radar P13 · Bills and protection
+
+protection-model.test.ts checks units, period bounds, freshness, annual rounding, fee reversal, policy terms and cancellation. e2e/protection.spec.ts verifies linked routes, stale answer removal, unknown deductibles, duplicate upload, edit and decline.
