@@ -192,3 +192,7 @@ protection-model.test.ts checks units, period bounds, freshness, annual rounding
 ## Radar P14 · Debt, tax and pension
 
 planning-model.test.ts checks 39.99%, 40% and 40.01%, deduplication, zero interest, switched terms, unknown fees, 730 cutoff and contribution costs. planning.spec.ts covers both markets, withdrawn payslip permissions and missing data.
+
+## Radar P15 · Investi portfolio
+
+invest-model.test.ts checks precision, fees, dates, quote and region limits, repeat confirmation and reversal, watch and broker exclusions. invest.spec.ts exercises India, broker, LATAM and US on desktop and mobile, including a network write assertion.

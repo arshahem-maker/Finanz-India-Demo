@@ -297,6 +297,9 @@ export function Wallet(props: Props) {
       {section === "wallet" && (
         <>
           <section className={s.card}>
+            <button className={s.primary} onClick={() => go("invest")}>
+              {t("Apri i tuoi investimenti", "Open your holdings")}
+            </button>
             <h2>{t("Attività incluse", "Included assets")}</h2>
             <strong>{view.assets.length ? fmt(view.total) : "—"}</strong>
             <p>

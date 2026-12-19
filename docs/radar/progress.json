@@ -185,14 +185,22 @@
     {
       "id": "P14",
       "title": "Debt, mortgages, payslips, taxation and pension",
-      "state": "in-review",
+      "state": "released-partial",
       "branch": "radar/p14-debt-tax-pension",
-      "openItems": ["Verify €1,130 and €190 field labels before displaying or interpreting"]
+      "openItems": ["Verify €1,130 and €190 field labels before displaying or interpreting"],
+      "pr": 133,
+      "mergeSha": "b77b31bf2cb84faa4198574468888623cac20aba"
     },
     {
       "id": "P15",
       "title": "Investi, broker views and market behavior",
-      "state": "not-started"
+      "state": "in-review",
+      "branch": "radar/p15-investi",
+      "openItems": [
+        "Private visual comparison pending",
+        "Device session only, fictional sample series, no live trading",
+        "Beyond-prototype detail and ledger are derived interactions"
+      ]
     },
     {
       "id": "P16",

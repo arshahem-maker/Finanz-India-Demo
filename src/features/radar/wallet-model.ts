@@ -3,6 +3,7 @@ export const sections = {
   recap: ["Recap", "Recap"],
   budget: ["Budget", "Budget"],
   wallet: ["Portafoglio", "Wallet"],
+  invest: ["Investi", "Investing"],
   autopilot: ["Autopilot", "Autopilot"],
   bills: ["Bollette", "Bills"],
   insurance: ["Assicurazioni", "Insurance"],

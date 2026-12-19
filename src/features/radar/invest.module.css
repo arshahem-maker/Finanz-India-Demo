@@ -1,0 +1,82 @@
+.invest,
+.invest article,
+.invest label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.invest {
+  padding: 16px 0;
+}
+.invest article {
+  padding: 16px;
+  border: 1px solid var(--r-soft);
+  border-radius: 24px;
+}
+.line,
+.period,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.invest h2 {
+  flex: 1;
+  font-size: 1.32rem;
+  font-weight: 700;
+}
+.invest small {
+  display: block;
+  font-size: 0.75rem;
+}
+.invest button,
+.invest summary,
+.invest label :is(input, select) {
+  min-height: 44px;
+  background: var(--r-soft);
+  padding: 10px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+  min-width: 0;
+}
+.invest button[aria-pressed="true"],
+.invest button.lime {
+  background: var(--r-accent);
+  color: var(--r-ink);
+}
+.invest .row {
+  justify-content: space-between;
+  text-align: left;
+}
+.row span:last-child {
+  text-align: right;
+}
+.hero {
+  background: var(--r-forest);
+  color: var(--r-paper);
+}
+.hero strong {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.hero svg {
+  width: 100%;
+  color: var(--r-accent);
+}
+.period {
+  gap: 2px;
+  flex-wrap: nowrap;
+}
+.invest .period button {
+  transition: none;
+  background: transparent;
+  padding: 4px;
+  flex: 1;
+  font-size: 0.78rem;
+}

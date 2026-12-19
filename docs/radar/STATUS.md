@@ -134,3 +134,9 @@ Open My money and choose Bills or Insurance. Verify an independent sample, compa
 radar/p13-bills-and-insurance head b56ea7df12a38b1cde8d007ea5220ded7c0c7068 merged as b99c0771544b38fc7150c86eba8bf87852bc4321 with parents 6ee792c and b56ea7d. [PR](https://github.com/arshahem-maker/Finanz-India-Demo/actions/runs/50302548798) and [main](https://github.com/arshahem-maker/Finanz-India-Demo/actions/runs/50303953426) green. Local 1,133 tests, 108 content, 37 database, 248 browser passes with 26 skips and 14 cloud boundary tests. Main 258 browser passes with 16 skips and 14 cloud boundary. Production dpl_76xbNiqrLV2FAsc4JKLmtEj6FPQE verified.
 
 Open My money on /it or /in to review instalments, compare mortgage costs and check payslip permissions, paperwork and pension projections. Lab result controls open the corresponding module.
+
+## Radar P15 · Investi portfolio
+
+radar/p14-debt-tax-pension head cebb07e2b3c96a4666e82e43e3e3276738bc604a merged as b77b31bf2cb84faa4198574468888623cac20aba with parents b99c077 and cebb07e. [PR](https://github.com/arshahem-maker/Finanz-India-Demo/actions/runs/50544630699) and [main](https://github.com/arshahem-maker/Finanz-India-Demo/actions/runs/50545422566) green. Local 1,145 tests, 108 content, 37 database, 254 browser passes with 26 skips and 14 cloud boundary tests. Main 264 browser passes with 16 skips and 14 cloud boundary. Production dpl_7sKsWdJ6qxgyAXkmhZf7wyRsxoRa verified.
+
+Open My money → Investing in the personal sample or jump to Investi in the lab. Six fictional themes, watch and manual records, broker snapshots, dated sample stories, allocation and a US paper ledger. India remains educational.

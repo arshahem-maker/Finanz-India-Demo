@@ -410,3 +410,7 @@ Keep reviewed utility and cover documents separate from wallet transactions. Cor
 ## Radar P14 · Debt, tax and pension
 
 Model only fictional loan and pension inputs. The 730 example is tied to 2026. No payment, refund or tax filing. The 40% marker is a demo control. Unknown rates do not imply zero interest.
+
+## Radar P15 · Investi portfolio
+
+Keep paper cash separate from the wallet. Use millionths of units, round lots in minor currency units, include fees in basis and reverse by ledger ID. Never synthesize broker performance or blend currencies. No order API or external calls.

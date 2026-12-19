@@ -566,3 +566,7 @@ P12 released in #131 at 6ee792c. Open My money and choose Bills or Insurance. Ve
 ## Radar P14 · Debt, tax and pension
 
 Open My money on /it or /in to review instalments, compare mortgage costs and check payslip permissions, paperwork and pension projections. Lab result controls open the corresponding module.
+
+## Radar P15 · Investi portfolio
+
+Open My money → Investing in the personal sample or jump to Investi in the lab. Six fictional themes, watch and manual records, broker snapshots, dated sample stories, allocation and a US paper ledger. India remains educational.
