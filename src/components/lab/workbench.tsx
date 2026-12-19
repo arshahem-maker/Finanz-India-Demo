@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { routes } from "@/features/radar/planning-model";
 import { RadarPhone } from "@/features/radar/phone";
 import { SegmentedControl } from "@/components/fz/segmented-control";
 import {
@@ -156,6 +157,10 @@ export function LabWorkbench({
       params.set("tip", query.get("tip")!);
     if (event.key === "bills") params.set("section", "bills");
     params.set("tab", event.key === "areas" || event.key === "passport" ? "radar" : target(event));
+    if (["tax", "funnel", "result"].includes(event.key)) {
+      params.set("tab", "money");
+      params.set("section", event.key === "tax" ? "tax" : routes[next.selection.funnel]);
+    }
     window.history.replaceState(null, "", "?" + params.toString());
     if (event.key === "sound") {
       audio.current?.pause();
@@ -337,6 +342,15 @@ export function LabWorkbench({
               ? x.event.key
               : undefined
           }
+          planning={{
+            high: shown.switches["debt-over-40"],
+            season: shown.switches["tax-season"],
+            tax: x.selection.tax,
+            result:
+              x.event?.key === "result" || x.event?.key === "funnel"
+                ? x.selection.result
+                : undefined,
+          }}
           face={x.selection.expression}
           assistantEvent={
             !card && (x.event?.key === "ai" || x.event?.key === "expression")

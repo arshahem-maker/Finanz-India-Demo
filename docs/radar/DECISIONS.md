@@ -193,3 +193,7 @@ Use versioned, allowlisted rules. The clock evaluates at 09:00 market time for a
 ## Radar P13 · Bills and protection
 
 Keep reviewed utility and cover documents separate from wallet transactions. Corrected the Italian wallet premium from EUR 480 to EUR 486. The standalone motor example starts at EUR 520 with 88 days remaining. No double counting. Records and receipts expire on reload. Callback states are local.
+
+## Radar P14 · Debt, tax and pension
+
+Model only fictional loan and pension inputs. The 730 example is tied to 2026. No payment, refund or tax filing. The 40% marker is a demo control. Unknown rates do not imply zero interest.

@@ -25,6 +25,7 @@ import { CourseMap, Rewards, Study, Unlock, useAcademy } from "./academy";
 import { ScopeView, useScope, type Mode } from "./scope-view";
 import { Protection, Receipts, SharedCases } from "./protection";
 import { initialFolder, type Product } from "./protection-model";
+import { Planning, type Plans, type ScenarioPlan } from "./planning";
 import { Wallet } from "./wallet";
 import { Kiwi, Flame, useJournal } from "./kiwi";
 import { corrected, initialWallet, findSection, type Section } from "./wallet-model";
@@ -113,6 +114,7 @@ export function RadarPhone({
   face,
   assistantEvent,
   spaceEvent,
+  planning,
 }: {
   market: LabMarket;
   lab?: boolean;
@@ -127,6 +129,7 @@ export function RadarPhone({
   face?: number;
   assistantEvent?: string;
   spaceEvent?: string;
+  planning?: ScenarioPlan;
 }) {
   const query = useSearchParams();
   const it = market === "it";
@@ -172,6 +175,7 @@ export function RadarPhone({
     },
     lab,
   );
+  const [plans, savePlans] = useState<Plans>({ watch: [], checked: [] });
   const [folder, saveFolder] = useState(initialFolder);
   const [selected, selectProduct] = useState<Product>(0);
   const desk = { areas: personal.active, market, day: feed.day, folder, save: saveFolder };
@@ -455,6 +459,30 @@ export function RadarPhone({
                       />
                     ) : section === "recap" || section === "wallet" ? (
                       linked
+                    ) : automation.world.personal ? (
+                      <Planning
+                        key={
+                          section +
+                          "-" +
+                          (planning?.result ?? "") +
+                          "-" +
+                          planning?.tax +
+                          "-" +
+                          planning?.high +
+                          "-" +
+                          planning?.season
+                        }
+                        section={section}
+                        p={{
+                          state: plans,
+                          save: savePlans,
+                          links: personal.links,
+                          market,
+                          day: feed.day,
+                          go: changeSection,
+                          demo: planning,
+                        }}
+                      />
                     ) : null
                   }
                   go={changeSection}
