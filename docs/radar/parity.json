@@ -100,5 +100,11 @@
     "route": "/lab/in",
     "observation": "Derived India first salary fixture",
     "status": "partial controls"
+  },
+  {
+    "key": "it-invest",
+    "route": "/it?tab=money&section=invest",
+    "observation": "Full sample via My money and portfolio. Empty account branches to connection or no broker. Connected sample showed €4,314.81 against €6,300 in wallet, six periods, allocation, tax, stories and risk metrics. Open investments and See all ended outside the prototype. Separate full Investi entry unconfirmed.",
+    "status": "Derived position details, consistent broker totals from wallet, no invented broker history. US lab simulation only. Visual comparison pending."
   }
 ]

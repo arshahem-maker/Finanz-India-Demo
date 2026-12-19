@@ -25,6 +25,8 @@ import { CourseMap, Rewards, Study, Unlock, useAcademy } from "./academy";
 import { ScopeView, useScope, type Mode } from "./scope-view";
 import { Protection, Receipts, SharedCases } from "./protection";
 import { initialFolder, type Product } from "./protection-model";
+import { Invest } from "./invest";
+import { emptyPortfolio, type Portfolio, type Region } from "./invest-model";
 import { Planning, type Plans, type ScenarioPlan } from "./planning";
 import { Wallet } from "./wallet";
 import { Kiwi, Flame, useJournal } from "./kiwi";
@@ -115,6 +117,8 @@ export function RadarPhone({
   assistantEvent,
   spaceEvent,
   planning,
+  region = "local",
+  investEvent,
 }: {
   market: LabMarket;
   lab?: boolean;
@@ -130,6 +134,8 @@ export function RadarPhone({
   assistantEvent?: string;
   spaceEvent?: string;
   planning?: ScenarioPlan;
+  region?: Region;
+  investEvent?: string;
 }) {
   const query = useSearchParams();
   const it = market === "it";
@@ -274,6 +280,27 @@ export function RadarPhone({
     </article>
   );
   const openLesson = (id: string) => go(tab, variant, "lesson-" + id, !!lesson);
+  const [accounts, storeAccounts] = useState<Partial<Record<Region, Portfolio>>>({});
+  const investing =
+    scope.state.scope === "solo" ? (
+      <Invest
+        key={region}
+        event={investEvent}
+        c={{ market, region, day: feed.day, stamp: feedMode?.base ?? "2026-12-16" }}
+        p={accounts[region] ?? emptyPortfolio()}
+        update={(fn) =>
+          storeAccounts((old) => ({ ...old, [region]: fn(old[region] ?? emptyPortfolio()) }))
+        }
+        broker={corrected(personal.records, wallet)}
+        connect={() => changeSection("connections")}
+        learn={() => openLesson(it ? "it-5" : "sip-when-markets-dip")}
+        tax={() => (limited ? go("path") : changeSection("tax"))}
+      />
+    ) : (
+      <p data-event={investEvent}>
+        {it ? "Torna al profilo personale." : "Switch to personal scope."}
+      </p>
+    );
   const journal = useJournal(market, lab);
   const chatting = query.get("kiwi") === "1";
   const [closed, hide] = useState(-1);
@@ -433,7 +460,8 @@ export function RadarPhone({
               {(tab === "home" || tab === "path") && (
                 <CourseMap a={academy} map={tab === "home"} open={openLesson} />
               )}
-              {tab === "money" && limited && (
+              {tab === "money" && limited && section === "invest" && investing}
+              {tab === "money" && limited && section !== "invest" && (
                 <p>
                   {it
                     ? "Dati locali non disponibili per questo scenario."
@@ -448,8 +476,10 @@ export function RadarPhone({
                   save={saveWallet}
                   section={section}
                   specialist={
-                    automation.world.personal &&
-                    (section === "bills" || section === "insurance") ? (
+                    section === "invest" ? (
+                      investing
+                    ) : automation.world.personal &&
+                      (section === "bills" || section === "insurance") ? (
                       <Protection
                         key={section}
                         desk={desk}

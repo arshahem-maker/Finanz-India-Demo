@@ -157,6 +157,10 @@ export function LabWorkbench({
       params.set("tip", query.get("tip")!);
     if (event.key === "bills") params.set("section", "bills");
     params.set("tab", event.key === "areas" || event.key === "passport" ? "radar" : target(event));
+    if (event.key === "invest") {
+      params.set("tab", "money");
+      params.set("section", "invest");
+    }
     if (["tax", "funnel", "result"].includes(event.key)) {
       params.set("tab", "money");
       params.set("section", event.key === "tax" ? "tax" : routes[next.selection.funnel]);
@@ -342,6 +346,16 @@ export function LabWorkbench({
               ? x.event.key
               : undefined
           }
+          region={
+            x.selection.region === 3
+              ? "us"
+              : x.selection.region === 2
+                ? "latam"
+                : x.selection.region === 1
+                  ? "empty"
+                  : "local"
+          }
+          investEvent={!card && x.event?.key === "invest" ? "invest" : undefined}
           planning={{
             high: shown.switches["debt-over-40"],
             season: shown.switches["tax-season"],
@@ -419,7 +433,7 @@ export function LabWorkbench({
               {x.event &&
                 !card &&
                 !radarEvent &&
-                !["ai", "expression", "automations", "preferences", "whatsapp"].includes(
+                !["ai", "expression", "automations", "preferences", "whatsapp", "invest"].includes(
                   x.event.key,
                 ) && <Preview x={x} scenario={shown} dismiss={() => setX({ ...x, event: null })} />}
               {x.selection.version === 1 && (

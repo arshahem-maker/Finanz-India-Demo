@@ -19,7 +19,6 @@ import {
   cadence,
   status,
   type Product,
-  type Bill,
   type Folder,
   type Document,
   type Terms,
