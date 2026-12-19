@@ -1,6 +1,6 @@
 {
   "programme": "Finanz Radar v100 rebuild",
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "baselineMain": "6e07743810b9ce1a6beab9b54d5fee6df0a70ebb",
   "phases": [
     {
@@ -173,17 +173,21 @@
     {
       "id": "P13",
       "title": "Utilities, motor cover and insurance",
-      "state": "in-review",
+      "state": "released-partial",
       "branch": "radar/p13-bills-and-insurance",
       "openItems": [
         "Compare provider and policy layouts with reference",
         "Connect the specialist callbacks to the broader P16 journey"
-      ]
+      ],
+      "pr": 132,
+      "mergeSha": "b99c0771544b38fc7150c86eba8bf87852bc4321"
     },
     {
       "id": "P14",
       "title": "Debt, mortgages, payslips, taxation and pension",
-      "state": "not-started"
+      "state": "in-review",
+      "branch": "radar/p14-debt-tax-pension",
+      "openItems": ["Verify €1,130 and €190 field labels before displaying or interpreting"]
     },
     {
       "id": "P15",

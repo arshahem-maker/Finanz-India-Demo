@@ -6,6 +6,8 @@ export const sections = {
   autopilot: ["Autopilot", "Autopilot"],
   bills: ["Bollette", "Bills"],
   insurance: ["Assicurazioni", "Insurance"],
+  debt: ["Rate", "EMIs"],
+  payslip: ["Busta paga", "Payslip"],
   pension: ["Pensione", "Pension"],
   loans: ["Mutui", "Home loans"],
   tax: ["Tasse", "Taxes"],

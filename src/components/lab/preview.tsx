@@ -1,3 +1,4 @@
+import { followUp, routes } from "@/features/radar/planning-model";
 import { groups, flags, eventName, snapshot, type Experiment } from "@/lib/lab/experiment";
 import type { Scenario } from "@/lib/lab/scenario";
 import {
@@ -170,7 +171,9 @@ export function Preview({
           " · " +
           copy.groups.result[g.result + 1] +
           " · " +
-          (it ? questions : answers)[g.funnel]
+          (it ? questions : answers)[g.funnel] +
+          " · " +
+          followUp(routes[g.funnel], g.result, it ? "it" : "in")
         );
       case "booking":
         return (

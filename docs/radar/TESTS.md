@@ -188,3 +188,7 @@ automation-model.test.ts checks 15 rules in both markets plus scheduler and pars
 ## Radar P13 · Bills and protection
 
 protection-model.test.ts checks units, period bounds, freshness, annual rounding, fee reversal, policy terms and cancellation. e2e/protection.spec.ts verifies linked routes, stale answer removal, unknown deductibles, duplicate upload, edit and decline.
+
+## Radar P14 · Debt, tax and pension
+
+planning-model.test.ts checks 39.99%, 40% and 40.01%, deduplication, zero interest, switched terms, unknown fees, 730 cutoff and contribution costs. planning.spec.ts covers both markets, withdrawn payslip permissions and missing data.

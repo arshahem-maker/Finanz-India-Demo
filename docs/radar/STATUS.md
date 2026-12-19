@@ -128,3 +128,9 @@ Open My space on /it or /in. Preview 15 rules, save preferences, opt into simula
 #131 merged as 6ee792c. CI runs 50298113406 and 50299125445 passed. Production dpl_35oDPqM8nB1k1Xi91mC5i6yQ9guz verified on both markets.
 
 Open My money and choose Bills or Insurance. Verify an independent sample, compare equivalent inputs and explicitly link a document to share a result with Radar, Home, tips and Kiwi. My space shows sample receipts.
+
+## Radar P14 · Debt, tax and pension
+
+radar/p13-bills-and-insurance head b56ea7df12a38b1cde8d007ea5220ded7c0c7068 merged as b99c0771544b38fc7150c86eba8bf87852bc4321 with parents 6ee792c and b56ea7d. [PR](https://github.com/arshahem-maker/Finanz-India-Demo/actions/runs/50302548798) and [main](https://github.com/arshahem-maker/Finanz-India-Demo/actions/runs/50303953426) green. Local 1,133 tests, 108 content, 37 database, 248 browser passes with 26 skips and 14 cloud boundary tests. Main 258 browser passes with 16 skips and 14 cloud boundary. Production dpl_76xbNiqrLV2FAsc4JKLmtEj6FPQE verified.
+
+Open My money on /it or /in to review instalments, compare mortgage costs and check payslip permissions, paperwork and pension projections. Lab result controls open the corresponding module.
